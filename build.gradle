@@ -2,6 +2,7 @@
 plugins {
     id 'org.springframework.boot' version '3.5.7' apply false
     id 'io.spring.dependency-management' version '1.1.7' apply false
+    id 'com.diffplug.spotless' version '7.2.1' apply false
 }
 
 ext {
@@ -21,6 +22,20 @@ allprojects {
 subprojects {
     apply plugin: 'java'
     apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.spotless'
+
+    // 코드 포맷 강제 (docs/14-code-convention.md 0장)
+    // 고치기: ./gradlew spotlessApply  /  검사: ./gradlew build 에 포함 (spotlessCheck)
+    spotless {
+        java {
+            target 'src/*/java/**/*.java'
+            googleJavaFormat('1.28.0').aosp().reflowLongStrings()   // AOSP = 들여쓰기 4칸
+            removeUnusedImports()
+            formatAnnotations()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
 
     java {
         toolchain {
