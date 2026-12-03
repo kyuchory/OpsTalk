@@ -1,38 +1,38 @@
 # 담당 구역별 자동 리뷰 요청 (docs/12-branch-plan.md 2장)
-# TODO: @person1, @person2 를 실제 GitHub 아이디로 바꾸세요. (사람 1 = 주문 축, 사람 2 = 재고 축)
+# 사람 1 (주문 축) = 이민준 @leeminjxun / 사람 2 (재고 축) = 신규철 @kyuchory
 # 아래쪽 규칙이 위쪽보다 우선합니다.
 
 # 기본: 둘 다
-*                                   @person1 @person2
+*                                   @leeminjxun @kyuchory
 
-# 사람 1 (주문 축)
-/order-service/                     @person1
-/notification-service/              @person1
-/infra/                             @person1
-/Dockerfile                         @person1
-/common/**/outbox/                  @person1
-/common/**/inbox/                   @person1
-/common/**/kafka/                   @person1
-/agent-service/**/action/           @person1
-/agent-service/**/tools/ProposalTools.java  @person1
-/frontend/src/components/layout/    @person1
-/frontend/src/components/notification/ @person1
-/frontend/src/components/action/    @person1
+# 사람 1 (주문 축) · 이민준
+/order-service/                     @leeminjxun
+/notification-service/              @leeminjxun
+/infra/                             @leeminjxun
+/Dockerfile                         @leeminjxun
+/common/**/outbox/                  @leeminjxun
+/common/**/inbox/                   @leeminjxun
+/common/**/kafka/                   @leeminjxun
+/agent-service/**/action/           @leeminjxun
+/agent-service/**/tools/ProposalTools.java  @leeminjxun
+/frontend/src/components/layout/    @leeminjxun
+/frontend/src/components/notification/ @leeminjxun
+/frontend/src/components/action/    @leeminjxun
 
-# 사람 2 (재고 축)
-/stock-service/                     @person2
-/readmodel-projector/               @person2
-/gateway/                           @person2
-/simulator/                         @person2
-/common/**/web/                     @person2
-/common/**/idempotency/             @person2
-/agent-service/**/chat/             @person2
-/agent-service/**/rag/              @person2
-/agent-service/**/readmodel/        @person2
-/frontend/src/components/chat/      @person2
+# 사람 2 (재고 축) · 신규철
+/stock-service/                     @kyuchory
+/readmodel-projector/               @kyuchory
+/gateway/                           @kyuchory
+/simulator/                         @kyuchory
+/common/**/web/                     @kyuchory
+/common/**/idempotency/             @kyuchory
+/agent-service/**/chat/             @kyuchory
+/agent-service/**/rag/              @kyuchory
+/agent-service/**/readmodel/        @kyuchory
+/frontend/src/components/chat/      @kyuchory
 
 # 계약: 반드시 둘 다 리뷰
-/docs/04-event-contract.md          @person1 @person2
-/docs/06-api-spec.md                @person1 @person2
-/common/**/event/                   @person1 @person2
-/frontend/src/api/types.ts          @person1 @person2
+/docs/04-event-contract.md          @leeminjxun @kyuchory
+/docs/06-api-spec.md                @leeminjxun @kyuchory
+/common/**/event/                   @leeminjxun @kyuchory
+/frontend/src/api/types.ts          @leeminjxun @kyuchory

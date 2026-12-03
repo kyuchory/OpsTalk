@@ -258,7 +258,7 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 fr
 
 자세한 내용은 [docs/12-branch-plan.md](docs/12-branch-plan.md). 각자 맡은 기능을 **백엔드부터 화면까지** 끝까지 만듭니다.
 
-| | 사람 1 (주문 축) | 사람 2 (재고 축) |
+| | 사람 1 (주문 축) · 이민준 [@leeminjxun](https://github.com/leeminjxun) | 사람 2 (재고 축) · 신규철 [@kyuchory](https://github.com/kyuchory) |
 |---|---|---|
 | 서비스 | order-service, notification-service | stock-service, readmodel-projector |
 | 공통 | Outbox, Inbox, Kafka 설정 | 에러 형식, traceId, 멱등성 |
@@ -273,5 +273,5 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 fr
 - 상대 PR은 **당일 리뷰** · 공통 모듈 변경은 기능 브랜치에 섞지 않고 작은 PR로 따로
 - 커밋 메시지: `type(scope): 요약` — 예: `feat(order): 출고 API 추가`
 - 이벤트 계약(docs/04)·API 명세(docs/06)는 **문서 PR 먼저 → 상대 승인 → 코드 변경**
-- 리뷰어 자동 지정: [.github/CODEOWNERS](.github/CODEOWNERS) (`@person1`, `@person2`를 실제 아이디로 바꿔야 동작)
+- 리뷰어 자동 지정: [.github/CODEOWNERS](.github/CODEOWNERS) — 담당 구역 파일을 고치면 해당 담당자가 리뷰어로 자동 지정됩니다
 - 상대 작업이 아직 없을 때는 가짜 이벤트(`EventFixtures`)·WireMock·`FakeChatStreamSink`로 개발합니다. ([docs/13-testing.md](docs/13-testing.md) 7장)
