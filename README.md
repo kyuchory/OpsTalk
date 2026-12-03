@@ -159,7 +159,8 @@ cd frontend && npm install && npm run dev      # http://localhost:5173 (/api 는
 ### 빌드·테스트
 
 ```bash
-./gradlew build                       # 전체 빌드 + 테스트
+./gradlew build                       # 전체 빌드 + 테스트 + 포맷 검사
+./gradlew spotlessApply               # Java 포맷 자동 정리 (포맷 검사 실패 시)
 ./gradlew :order-service:test         # 모듈 하나만 테스트
 ./gradlew :order-service:bootJar      # 실행 jar → order-service/build/libs/app.jar
 ```
@@ -271,7 +272,10 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 fr
   - 브랜치는 **3일 넘게 들고 있지 않습니다.** 크면 `feat/22a-...`, `feat/22b-...`로 쪼갭니다.
 - 매일 시작 전: `git fetch && git rebase origin/develop`
 - 상대 PR은 **당일 리뷰** · 공통 모듈 변경은 기능 브랜치에 섞지 않고 작은 PR로 따로
-- 커밋 메시지: `type(scope): 요약` — 예: `feat(order): 출고 API 추가`
+- **PR 제목 = develop에 남는 커밋 메시지** (Squash merge): `type(scope): 요약` — 예: `feat(order): 주문 출고 API 추가`, 계약을 깨면 `feat(order)!: ...`
+- PR 본문은 템플릿의 `(필수)` 칸을 모두 채웁니다. 제목·본문 형식은 GitHub Action이 검사합니다. ([docs/14](docs/14-code-convention.md) 12장)
+- **코드 컨벤션: [docs/14-code-convention.md](docs/14-code-convention.md)** — 포맷은 빌드가 검사합니다 (Java: `./gradlew spotlessApply`, 프론트: `npm run format`)
+  - IntelliJ: `google-java-format` 플러그인 설치 → 스타일 **AOSP**로 켜면 저장 결과가 빌드 검사와 같아집니다.
 - 이벤트 계약(docs/04)·API 명세(docs/06)는 **문서 PR 먼저 → 상대 승인 → 코드 변경**
 - 리뷰어 자동 지정: [.github/CODEOWNERS](.github/CODEOWNERS) — 담당 구역 파일을 고치면 해당 담당자가 리뷰어로 자동 지정됩니다
 - 상대 작업이 아직 없을 때는 가짜 이벤트(`EventFixtures`)·WireMock·`FakeChatStreamSink`로 개발합니다. ([docs/13-testing.md](docs/13-testing.md) 7장)

@@ -19,6 +19,8 @@ onMounted(async () => {
     <h1>OpsTalk</h1>
     <p>서버를 몰라도 말로 하는 재고·주문 운영</p>
     <p>프론트엔드 뼈대가 실행 중입니다.</p>
-    <p>Gateway 상태: <strong>{{ gateway }}</strong></p>
+    <p>
+      Gateway 상태: <strong>{{ gateway }}</strong>
+    </p>
   </main>
 </template>

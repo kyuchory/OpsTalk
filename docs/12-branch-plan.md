@@ -31,7 +31,7 @@ develop ──●──●──●──●──●──●──●──●
 | PR | 리뷰 1명(상대방) + 빌드·테스트 통과. **상대 PR은 당일 리뷰** |
 | 수명 | 3일 넘게 들고 있지 않음. 크면 쪼갬 (`feat/22a-...`, `feat/22b-...`) |
 | 동기화 | 매일 작업 시작 전 `git fetch && git rebase origin/develop` |
-| 커밋 | `type(scope): 요약` · scope: `order` `stock` `noti` `agent` `proj` `gw` `common` `infra` `fe` `docs` |
+| 커밋·PR | **PR 제목** `type(scope): 요약` = Squash 후 develop 커밋 메시지. 형식·PR 본문 규칙은 [14](14-code-convention.md) 12장 (Action이 검사) |
 | 공통 모듈 | 기능 브랜치에 섞지 않고 작은 PR로 따로 |
 | 계약 변경 | 04·06 문서 PR 먼저 → 상대 승인 → 코드 변경 |
 
