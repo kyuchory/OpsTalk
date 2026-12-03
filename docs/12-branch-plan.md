@@ -1,12 +1,12 @@
 # 12. 브랜치 계획 (사람별·주차별)
 
-> v0.3.4
+> v0.4.1
 
 ## 1. 분담 원칙
 
 프론트·백엔드로 나누지 않고, **각자 맡은 기능을 백엔드부터 화면까지 끝까지 만듭니다.** 둘 다 Saga, 공통 인프라, 이벤트 소비자, AI, 화면, 인프라를 한 파트씩 경험하도록 나눴습니다.
 
-| 경험 영역 | 사람 1 (주문 축) | 사람 2 (재고 축) |
+| 경험 영역 | 사람 1 (주문 축) · **이민준** `@leeminjxun` | 사람 2 (재고 축) · **신규철** `@kyuchory` |
 |---|---|---|
 | Saga | 주문 서비스: Saga 시작, 상태 전이, 보상 시작, 타임아웃 | 재고 서비스: 예약, 보상 수행(해제), 출고 차감, 입고 |
 | 공통 모듈 | Outbox, Inbox, Kafka 설정 | 에러 형식, traceId, 멱등성 키 |
@@ -31,7 +31,7 @@ develop ──●──●──●──●──●──●──●──●
 | PR | 리뷰 1명(상대방) + 빌드·테스트 통과. **상대 PR은 당일 리뷰** |
 | 수명 | 3일 넘게 들고 있지 않음. 크면 쪼갬 (`feat/22a-...`, `feat/22b-...`) |
 | 동기화 | 매일 작업 시작 전 `git fetch && git rebase origin/develop` |
-| 커밋 | `type(scope): 요약` · scope: `order` `stock` `noti` `agent` `proj` `gw` `common` `infra` `fe` `docs` |
+| 커밋·PR | **PR 제목** `type(scope): 요약` = Squash 후 develop 커밋 메시지. 형식·PR 본문 규칙은 [14](14-code-convention.md) 12장 (Action이 검사) |
 | 공통 모듈 | 기능 브랜치에 섞지 않고 작은 PR로 따로 |
 | 계약 변경 | 04·06 문서 PR 먼저 → 상대 승인 → 코드 변경 |
 
@@ -39,41 +39,41 @@ develop ──●──●──●──●──●──●──●──●
 
 ```
 # 기본: 둘 다
-*                                   @person1 @person2
+*                                   @leeminjxun @kyuchory
 
 # 사람 1
-/order-service/                     @person1
-/notification-service/              @person1
-/infra/                             @person1
-/common/**/outbox/                  @person1
-/common/**/inbox/                   @person1
-/common/**/kafka/                   @person1
-/agent-service/**/action/           @person1
-/agent-service/**/tools/ProposalTools.java  @person1
-/frontend/src/components/layout/    @person1
-/frontend/src/components/notification/ @person1
-/frontend/src/components/action/    @person1
+/order-service/                     @leeminjxun
+/notification-service/              @leeminjxun
+/infra/                             @leeminjxun
+/common/**/outbox/                  @leeminjxun
+/common/**/inbox/                   @leeminjxun
+/common/**/kafka/                   @leeminjxun
+/agent-service/**/action/           @leeminjxun
+/agent-service/**/tools/ProposalTools.java  @leeminjxun
+/frontend/src/components/layout/    @leeminjxun
+/frontend/src/components/notification/ @leeminjxun
+/frontend/src/components/action/    @leeminjxun
 
 # 사람 2
-/stock-service/                     @person2
-/readmodel-projector/               @person2
-/gateway/                           @person2
-/simulator/                         @person2
-/common/**/web/                     @person2
-/common/**/idempotency/             @person2
-/agent-service/**/chat/             @person2
-/agent-service/**/rag/              @person2
-/agent-service/**/readmodel/        @person2
-/frontend/src/components/chat/      @person2
+/stock-service/                     @kyuchory
+/readmodel-projector/               @kyuchory
+/gateway/                           @kyuchory
+/simulator/                         @kyuchory
+/common/**/web/                     @kyuchory
+/common/**/idempotency/             @kyuchory
+/agent-service/**/chat/             @kyuchory
+/agent-service/**/rag/              @kyuchory
+/agent-service/**/readmodel/        @kyuchory
+/frontend/src/components/chat/      @kyuchory
 
 # 계약: 반드시 둘 다 리뷰
-/docs/04-event-contract.md          @person1 @person2
-/docs/06-api-spec.md                @person1 @person2
-/common/**/event/                   @person1 @person2
-/frontend/src/api/types.ts          @person1 @person2
+/docs/04-event-contract.md          @leeminjxun @kyuchory
+/docs/06-api-spec.md                @leeminjxun @kyuchory
+/common/**/event/                   @leeminjxun @kyuchory
+/frontend/src/api/types.ts          @leeminjxun @kyuchory
 ```
 
-`@person1`, `@person2`는 실제 계정 ID로 바꿉니다.
+사람 1 = 이민준 `@leeminjxun`, 사람 2 = 신규철 `@kyuchory`. 실제 파일은 [`.github/CODEOWNERS`](../.github/CODEOWNERS)입니다.
 
 ## 3. 주차별 한눈에 보기
 
@@ -222,7 +222,7 @@ flowchart LR
 - [x] 루트 `build.gradle`: Java 21, Spring Boot 3.5·Spring Cloud 2025.0·Spring AI 1.0 BOM, 공통 의존성
 - [x] 서비스별 `Application` 클래스, `application.yml` (포트 + DB·Kafka 로컬 기본값, [01](01-architecture.md) 2장)
 - [x] **모든 서비스 항목을 지금 다 넣어 둠** (이후 `settings.gradle` 충돌 방지)
-- [x] `.gitignore`, `.editorconfig`, `docs/`, PR 템플릿, CODEOWNERS (`@person1`·`@person2`를 실제 아이디로 바꿔야 함)
+- [x] `.gitignore`, `.editorconfig`, `docs/`, PR 템플릿, CODEOWNERS (사람 1 `@leeminjxun`, 사람 2 `@kyuchory`)
 
 **DoD**: `./gradlew build` 성공, 모든 서비스 빈 상태로 기동 → 확인함
 
