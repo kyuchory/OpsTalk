@@ -1,0 +1,30 @@
+# Gradle / Java
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+bin/
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+
+# 비밀 값 (절대 커밋 금지)
+.env
+infra/.env
+**/application-local.yml
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo

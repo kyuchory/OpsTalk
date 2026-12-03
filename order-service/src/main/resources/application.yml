@@ -1,0 +1,37 @@
+# 기본값은 "인프라는 Docker, 서비스는 IDE" 로컬 개발 기준입니다.
+# Docker로 띄울 때는 infra/docker-compose.yml 의 환경 변수가 덮어씁니다.
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/opstalk}
+    username: ${DB_USER:order_user}
+    password: ${DB_PASSWORD:order_pw}
+  jpa:
+    open-in-view: false            # 컨트롤러까지 영속성 컨텍스트 유지하지 않음
+    hibernate:
+      ddl-auto: validate           # 스키마는 Flyway만 변경
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    schemas: order_svc
+    default-schema: order_svc
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"   # 모든 로그에 traceId

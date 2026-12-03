@@ -1,0 +1,231 @@
+# 11. 로컬 인프라
+
+> v0.3.2 · 위치: `infra/`
+>
+> **실제 설정의 기준은 `infra/docker-compose.yml`, 사용법은 루트 `README.md`입니다.** 이 문서는 설계 의도와 주요 설정을 설명합니다.
+
+## 1. 실행 방식
+
+| 방식 | 명령 | 쓰는 때 |
+|---|---|---|
+| 인프라만 | `docker compose -f infra/docker-compose.yml up -d` | 평소 개발. 서비스는 IDE에서 실행 |
+| 전체 | `docker compose -f infra/docker-compose.yml --profile app up -d --build` | 통합 확인, 시연 |
+| 초기화 | `docker compose -f infra/docker-compose.yml --profile app down -v` | DB 데이터까지 삭제 후 다시 시작 (`--profile app`이 없으면 앱 컨테이너가 남음) |
+
+### 이미지 구성 (뼈대에서 확정)
+
+| 대상 | 방식 |
+|---|---|
+| 백엔드 7개 | **루트 `Dockerfile` 하나를 공유**. compose가 `build.args.MODULE`로 모듈 지정 → 1단계 JDK 21에서 `./gradlew :<모듈>:bootJar`, 2단계 JRE 21에서 `app.jar` 실행. Gradle 캐시는 BuildKit 캐시 마운트로 재사용 |
+| 프론트 | `frontend/Dockerfile`: Node 22로 빌드 → Nginx 서빙(:3000), `/api/**`는 gateway로 프록시(SSE 위해 버퍼링 끔) |
+| 기동 순서 | 앱 서비스마다 actuator healthcheck. postgres·kafka healthy → kafka-init 완료 → 서비스 → 전부 healthy → gateway → frontend |
+| 메모리 | 서비스마다 `JAVA_TOOL_OPTIONS=-Xmx320m`. 전체 약 3GB, Docker Desktop 6GB 이상 권장 |
+| 외부 포트 | gateway 8080, frontend 3000, postgres 5432, kafka 9092, kafka-ui 8090. 서비스 개별 포트는 Docker에서 열지 않음 |
+
+## 2. 환경 변수 (`infra/.env`, git 제외 / `.env.example`만 커밋)
+
+```dotenv
+# DB
+POSTGRES_PASSWORD=postgres
+ORDER_DB_PASSWORD=order_pw
+STOCK_DB_PASSWORD=stock_pw
+NOTIFICATION_DB_PASSWORD=notification_pw
+AGENT_DB_PASSWORD=agent_pw
+PROJECTOR_DB_PASSWORD=projector_pw
+
+# AI
+ANTHROPIC_API_KEY=
+ANTHROPIC_MODEL=
+OPENAI_API_KEY=
+
+# 인증
+JWT_SECRET=change-me-to-32-bytes-or-longer-secret
+```
+
+API 키는 절대 커밋하지 않습니다. `.gitignore`에 `infra/.env`, `**/application-local.yml`을 넣습니다.
+
+## 3. docker-compose.yml
+
+```yaml
+name: opstalk
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16              # PostgreSQL 16 + pgvector 확장 포함
+    environment:
+      POSTGRES_DB: opstalk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: UTC
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro   # 00-init.sql: 스키마·계정 (최초 1회만 실행)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.8.0                  # KRaft 모드 (Zookeeper 없음)
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"  # 토픽은 스크립트로만 생성 (오타 토픽 방지)
+      KAFKA_LOG_RETENTION_HOURS: 168            # 7일
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      retries: 10
+
+  kafka-init:                                   # 토픽 생성 후 종료
+    image: apache/kafka:3.8.0
+    depends_on: { kafka: { condition: service_healthy } }
+    volumes: ["./kafka/create-topics.sh:/create-topics.sh:ro"]
+    entrypoint: ["/bin/bash", "/create-topics.sh"]
+
+  kafka-ui:
+    image: kafbat/kafka-ui:latest               # provectuslabs/kafka-ui 의 후속 (유지보수 중)
+    ports: ["8090:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on: [kafka]
+
+  # ── 아래는 --profile app 일 때만 (요약, 전체는 infra/docker-compose.yml) ──
+  order-service:
+    <<: *service                                # profiles: [app], healthcheck(actuator) 공통 앵커
+    build: { context: .., args: { MODULE: order-service } }   # 루트 Dockerfile 공유
+    environment:
+      <<: *java-env                             # SPRING_PROFILES_ACTIVE, JAVA_TOOL_OPTIONS
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://postgres:5432/opstalk
+      DB_USER: order_user
+      DB_PASSWORD: ${ORDER_DB_PASSWORD:-order_pw}
+      KAFKA_BOOTSTRAP: kafka:29092
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+
+  # stock-service, notification-service, readmodel-projector 도 같은 형태
+  # agent-service 는 ANTHROPIC_API_KEY, ANTHROPIC_MODEL, OPENAI_API_KEY, 주문·재고 URL 추가
+  # simulator 는 DB·Kafka 없이 주문·재고 URL만
+
+  gateway:
+    <<: *service
+    build: { context: .., args: { MODULE: gateway } }
+    ports: ["8080:8080"]
+    environment:
+      <<: *java-env
+      SERVER_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-32-bytes-or-longer-secret}
+      ORDER_SERVICE_URL: http://order-service:8081   # 나머지 서비스 URL도 같은 방식
+    depends_on:                                 # 모든 서비스가 healthy 된 뒤 기동
+      order-service: { condition: service_healthy }
+      # ... stock, notification, agent, simulator
+
+  frontend:
+    profiles: ["app"]
+    build: { context: ../frontend }             # Node 빌드 → Nginx
+    ports: ["3000:80"]
+    depends_on:
+      gateway: { condition: service_healthy }
+
+volumes:
+  pgdata:
+```
+
+## 4. Kafka 토픽 생성 (`infra/kafka/create-topics.sh`)
+
+```bash
+#!/bin/bash
+set -e
+BS=kafka:29092
+for t in order-events stock-events; do
+  /opt/kafka/bin/kafka-topics.sh --bootstrap-server $BS --create --if-not-exists \
+    --topic "$t" --partitions 3 --replication-factor 1 \
+    --config retention.ms=604800000          # 7일
+done
+/opt/kafka/bin/kafka-topics.sh --bootstrap-server $BS --list
+```
+
+## 5. 서비스 공통 application.yml
+
+```yaml
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/opstalk}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false                       # 컨트롤러까지 영속성 컨텍스트 유지하지 않음
+    hibernate.ddl-auto: validate              # 스키마는 Flyway만 변경
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    schemas: ${DB_SCHEMA}                     # order_svc 등
+    default-schema: ${DB_SCHEMA}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"      # 모든 로그에 traceId
+```
+
+## 6. 운영자 계정 (Gateway 설정)
+
+```yaml
+# gateway/src/main/resources/application.yml
+auth:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: PT8H
+  operators:                                  # 범위상 설정 파일 기반 (회원 관리 없음)
+    - id: 1
+      username: operator1
+      name: 김운영
+      password-hash: "{bcrypt}$2a$10$..."     # BCrypt 해시만 저장
+    - id: 2
+      username: operator2
+      name: 이물류
+      password-hash: "{bcrypt}$2a$10$..."
+```
+
+## 7. 자주 쓰는 확인 명령
+
+```bash
+# 토픽 메시지 보기 (Kafka UI http://localhost:8090 에서도 가능)
+docker exec -it opstalk-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic order-events --from-beginning --property print.key=true
+
+# 컨슈머 그룹 지연 확인 (알림 서비스가 밀려 있는지)
+docker exec -it opstalk-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:9092 --describe --group notification-service
+
+# 서비스 계정으로 접속해 권한 분리 확인
+docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select * from stock_svc.stock;"
+# → ERROR: permission denied for schema stock_svc  (정상)
+
+# 미발행 outbox 확인
+docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk \
+  -c "select id, event_type, attempt_count, last_error from outbox where published_at is null;"
+```
+
+## 8. 문제 해결
+
+| 증상 | 원인 | 조치 |
+|---|---|---|
+| 서비스 기동 시 `schema "order_svc" does not exist` | init 스크립트가 실행 안 됨 (볼륨이 이미 있음) | `down -v` 후 다시 `up` |
+| IDE 실행 서비스가 Kafka에 연결 못 함 | 내부 주소(kafka:29092)를 씀 | 로컬은 `localhost:9092` |
+| SSE가 30초마다 끊김 | Gateway 응답 타임아웃 | Gateway 라우트에 `response-timeout` 연장, 하트비트 확인 |
+| 이벤트가 안 감 | outbox에 쌓여 있음 | 위 미발행 outbox 쿼리로 `last_error` 확인 |
+| `permission denied for table` (에이전트 → readmodel) | DEFAULT PRIVILEGES 이전에 만든 테이블 | `GRANT SELECT ON ALL TABLES IN SCHEMA readmodel TO agent_user;` |

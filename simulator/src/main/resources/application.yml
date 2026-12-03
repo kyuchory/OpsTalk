@@ -1,0 +1,16 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: simulator
+
+services:
+  order-url: ${ORDER_SERVICE_URL:http://localhost:8081}
+  stock-url: ${STOCK_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

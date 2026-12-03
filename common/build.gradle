@@ -1,0 +1,10 @@
+// 공통 라이브러리 (실행 X): 이벤트 봉투, Outbox, Inbox, 멱등성, 공통 에러/traceId
+// 실제 구현은 feat/03~05 브랜치에서 채웁니다. (docs/12-branch-plan.md)
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // 서비스들이 공통으로 쓰게 될 의존성은 여기서 api 로 노출합니다.
+    compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
+}

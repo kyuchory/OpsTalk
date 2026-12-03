@@ -1,0 +1,62 @@
+# 기본값은 "인프라는 Docker, 서비스는 IDE" 로컬 개발 기준입니다.
+server:
+  port: 8084
+
+spring:
+  application:
+    name: agent-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/opstalk}
+    username: ${DB_USER:agent_user}
+    password: ${DB_PASSWORD:agent_pw}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    schemas: agent_svc
+    default-schema: agent_svc
+  ai:
+    model:
+      chat: anthropic              # 채팅 = Claude
+      embedding: openai            # 임베딩 = OpenAI
+      image: none
+      audio.speech: none
+      audio.transcription: none
+      moderation: none
+    anthropic:
+      # 키가 비어 있어도 서버는 뜨도록 기본값을 둡니다. 실제 호출하려면 infra/.env 에 키를 넣으세요.
+      api-key: ${ANTHROPIC_API_KEY:not-set}
+      chat:
+        options:
+          model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
+    openai:
+      api-key: ${OPENAI_API_KEY:not-set}
+      embedding:
+        options:
+          model: text-embedding-3-small
+    vectorstore:
+      pgvector:
+        schema-name: agent_svc
+        table-name: vector_store
+        dimensions: 1536
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        initialize-schema: false   # 테이블은 Flyway로 생성 (docs/ddl/agent_svc.sql)
+
+services:
+  order-url: ${ORDER_SERVICE_URL:http://localhost:8081}
+  stock-url: ${STOCK_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"

@@ -1,0 +1,55 @@
+# 외부 요청은 모두 /api/** 로 들어오고, Gateway가 /api 를 떼고 서비스로 넘깁니다. (docs/06-api-spec.md)
+server:
+  port: 8080
+
+services:
+  order-url: ${ORDER_SERVICE_URL:http://localhost:8081}
+  stock-url: ${STOCK_SERVICE_URL:http://localhost:8082}
+  notification-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+  agent-url: ${AGENT_SERVICE_URL:http://localhost:8084}
+  simulator-url: ${SIMULATOR_SERVICE_URL:http://localhost:8086}
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - StripPrefix=1
+          routes:
+            - id: health                # 프론트·시연 확인용: /api/health → Gateway 자신의 actuator
+              uri: forward:///
+              predicates: [ "Path=/api/health" ]
+              filters: [ "SetPath=/actuator/health" ]
+            - id: order
+              uri: ${services.order-url}
+              predicates: [ "Path=/api/orders/**,/api/customers/**" ]
+            - id: stock
+              uri: ${services.stock-url}
+              predicates: [ "Path=/api/stocks/**,/api/products/**" ]
+            - id: notification
+              uri: ${services.notification-url}
+              predicates: [ "Path=/api/notifications/**" ]
+              metadata:
+                response-timeout: -1    # SSE 연결은 끊지 않음
+            - id: agent
+              uri: ${services.agent-url}
+              predicates: [ "Path=/api/agent/**" ]
+              metadata:
+                response-timeout: -1    # 채팅 스트리밍
+            - id: simulator
+              uri: ${services.simulator-url}
+              predicates: [ "Path=/api/simulator/**" ]
+
+# 로그인·JWT 설정(auth.jwt, auth.operators)은 feat/08-gateway-auth 에서 추가 (docs/11-infra-local.md 6장)
+auth:
+  jwt:
+    secret: ${JWT_SECRET:change-me-to-32-bytes-or-longer-secret}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

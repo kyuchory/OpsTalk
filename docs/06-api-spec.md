@@ -1,0 +1,317 @@
+# 06. API 명세
+
+> v0.2.0
+
+## 1. 공통
+
+### 1.1 경로
+
+외부(화면·시뮬레이터)는 Gateway(`:8080`)의 `/api/**`로만 호출합니다. Gateway는 `/api` 접두어를 떼고 서비스로 넘깁니다.
+
+| Gateway 경로 | 대상 서비스 | 서비스 내부 경로 |
+|---|---|---|
+| `/api/auth/**` | Gateway 자체 | - |
+| `/api/orders/**`, `/api/customers/**` | 주문 `:8081` | `/orders/**`, `/customers/**` |
+| `/api/stocks/**`, `/api/products/**` | 재고 `:8082` | `/stocks/**`, `/products/**` |
+| `/api/notifications/**` | 알림 `:8083` | `/notifications/**` |
+| `/api/agent/**` | 에이전트 `:8084` | `/agent/**` |
+| `/api/simulator/**` | 시뮬레이터 `:8086` | `/simulator/**` |
+
+서비스 간 내부 호출(에이전트 → 주문 등)은 서비스 내부 경로를 직접 부릅니다.
+
+### 1.2 헤더
+
+| 헤더 | 방향 | 필수 | 설명 |
+|---|---|---|---|
+| `Cookie: ACCESS_TOKEN=...` | 화면 → Gateway | 로그인 외 전부 | JWT (HttpOnly). Gateway가 검증 |
+| `X-Operator-Id` | Gateway/서비스 → 서비스 | 내부 | Gateway가 JWT에서 꺼내 설정. **외부에서 들어온 값은 Gateway가 제거** |
+| `Idempotency-Key` | 호출자 → 서비스 | 쓰기 API 전부 (표의 🔑) | UUID 또는 `actionId:itemNo`. 최대 100자 |
+| `X-Trace-Id` | 양방향 | 없으면 Gateway가 생성 | 응답 헤더에도 실림. 로그·이벤트에 전파 |
+| `Last-Event-ID` | 브라우저 → 알림 | SSE 재연결 시 | 마지막으로 받은 알림 id |
+
+### 1.3 에러 응답
+
+```json
+{
+  "code": "INVALID_ORDER_STATE",
+  "message": "주문 1023은(는) SHIPPED 상태라 CANCEL 할 수 없습니다.",
+  "traceId": "a1b2c3d4e5f6",
+  "details": { "orderId": 1023, "currentStatus": "SHIPPED", "action": "CANCEL" }
+}
+```
+
+| HTTP | code | 상황 |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | 요청 값 오류. `details.fields`에 필드별 사유 |
+| 400 | `IDEMPOTENCY_KEY_REQUIRED` | 쓰기 API에 키 없음 |
+| 401 | `UNAUTHENTICATED` | 토큰 없음·만료 |
+| 401 | `LOGIN_FAILED` | 아이디·비밀번호 불일치 |
+| 403 | `FORBIDDEN` | 다른 운영자의 확인 작업에 접근 |
+| 404 | `ORDER_NOT_FOUND` / `CUSTOMER_NOT_FOUND` / `PRODUCT_NOT_FOUND` / `ACTION_NOT_FOUND` / `CONVERSATION_NOT_FOUND` | 대상 없음 |
+| 409 | `INVALID_ORDER_STATE` | 상태 전이 규칙 위반 |
+| 409 | `ACTION_ALREADY_HANDLED` | 이미 확인·거절된 작업 (더블클릭, 동시 확인) |
+| 409 | `ACTION_EXPIRED` | 제안 후 5분 경과 |
+| 409 | `IDEMPOTENCY_IN_PROGRESS` | 같은 키의 첫 요청이 아직 처리 중 |
+| 422 | `IDEMPOTENCY_KEY_REUSED` | 같은 키로 다른 내용의 요청 |
+| 502 | `DOWNSTREAM_FAILED` | 에이전트가 호출한 서비스 오류 (항목별 결과에 담김) |
+| 503 | `LLM_UNAVAILABLE` | Claude API 오류 |
+| 500 | `INTERNAL_ERROR` | 그 외 |
+
+### 1.4 목록 응답
+
+```json
+{ "content": [ ... ], "page": 0, "size": 20, "totalElements": 57 }
+```
+쿼리: `page`(0부터), `size`(기본 20, 최대 100)
+
+### 1.5 시간·숫자
+
+- 시간: ISO-8601 UTC (`2026-12-03T05:05:11.123Z`). 화면에서 KST로 변환
+- 수량: 정수, 1 이상
+
+---
+
+## 2. 인증 (Gateway)
+
+### POST `/api/auth/login`
+```json
+// 요청
+{ "username": "operator1", "password": "****" }
+// 200 + Set-Cookie: ACCESS_TOKEN=<jwt>; HttpOnly; Path=/; SameSite=Lax; Max-Age=28800
+{ "operatorId": 1, "name": "김운영" }
+```
+계정은 `gateway/application.yml`의 `auth.operators` 목록(비밀번호는 BCrypt 해시)에서 확인합니다.
+
+### POST `/api/auth/logout` → 204 (쿠키 만료)
+### GET `/api/auth/me` → 200 `{ "operatorId": 1, "name": "김운영" }`
+
+---
+
+## 3. 주문 서비스
+
+### POST `/orders` 🔑 — 주문 등록
+```json
+// 요청
+{
+  "customerId": 1,
+  "sku": "A-100",
+  "productName": "무선 바코드 스캐너",   // 호출자가 재고 API로 확인한 품명 (스냅샷)
+  "quantity": 30,
+  "channel": "MANUAL"                  // MANUAL | EXTERNAL
+}
+// 202 Accepted  (예약 결과는 이벤트로 나중에 결정)
+{ "orderId": 1023, "status": "PENDING", "createdAt": "2026-12-03T05:05:11Z" }
+```
+- 404 `CUSTOMER_NOT_FOUND`
+- 품목 존재 여부는 검사하지 않습니다. 없는 품목이면 재고 서비스가 `UNKNOWN_SKU`로 실패시켜 STOCK_SHORT가 됩니다.
+
+### GET `/orders/{orderId}`
+```json
+{
+  "orderId": 1023, "customerId": 1, "customerName": "OO상사",
+  "sku": "A-100", "productName": "무선 바코드 스캐너", "quantity": 30,
+  "status": "STOCK_SHORT", "shortReason": "INSUFFICIENT", "retryCount": 0,
+  "channel": "MANUAL", "createdBy": 1,
+  "createdAt": "...", "updatedAt": "..."
+}
+```
+
+### GET `/orders` — 원본 목록·다건 조회
+쿼리: `ids=1023,1024` | `status` | `sku` | `customerId` | `page`, `size`
+- 에이전트가 제안 직전 대상 주문의 **원본 상태**를 확인할 때 `ids`로 씁니다.
+- 넓은 목록·집계는 readModel 조회 API(8장)를 씁니다.
+
+### POST `/orders/{orderId}/retry` 🔑 — 재처리 (STOCK_SHORT → PENDING)
+```json
+// 202
+{ "orderId": 1023, "status": "PENDING", "retryCount": 1 }
+```
+409 `INVALID_ORDER_STATE` (STOCK_SHORT 아님)
+
+### POST `/orders/{orderId}/ship` 🔑 — 출고 (CONFIRMED → SHIPPED)
+```json
+// 200
+{ "orderId": 1023, "status": "SHIPPED" }
+```
+
+### POST `/orders/{orderId}/cancel` 🔑 — 취소 (PENDING·STOCK_SHORT·CONFIRMED → CANCELLED)
+```json
+// 요청 (선택)
+{ "memo": "거래처 요청" }
+// 200
+{ "orderId": 1023, "status": "CANCELLED", "previousStatus": "CONFIRMED" }
+```
+
+### GET `/customers?name=OO` — 거래처 검색 (부분 일치)
+```json
+[ { "customerId": 1, "name": "OO상사", "grade": "PRIORITY" } ]
+```
+
+### GET `/customers/{customerId}`
+
+---
+
+## 4. 재고 서비스
+
+### GET `/stocks/{sku}` — 단건 원본
+```json
+{ "sku": "A-100", "productName": "무선 바코드 스캐너",
+  "onHand": 70, "reserved": 20, "available": 50, "updatedAt": "..." }
+```
+404 `PRODUCT_NOT_FOUND`
+
+### GET `/stocks?skus=A-100,B-200` — 다건 원본
+
+### GET `/products?q=스캐너` — 품목 검색 (sku 또는 이름 부분 일치)
+```json
+[ { "sku": "A-100", "name": "무선 바코드 스캐너" } ]
+```
+
+### POST `/stocks/{sku}/receipts` 🔑 — 입고
+```json
+// 요청
+{ "quantity": 50, "memo": "12/3 오전 입고" }
+// 201
+{ "receiptId": 12, "sku": "A-100", "quantity": 50,
+  "snapshot": { "onHand": 70, "reserved": 20, "available": 50 } }
+```
+404 `PRODUCT_NOT_FOUND`, 400 `VALIDATION_FAILED`(quantity ≤ 0)
+
+### GET `/stocks/{sku}/receipts` — 입고 이력 (목록 응답)
+
+---
+
+## 5. 알림 서비스
+
+### GET `/notifications/stream` — SSE
+- 응답 `Content-Type: text/event-stream`, 30분 후 서버가 종료 → 브라우저 자동 재연결
+- 재연결 시 `Last-Event-ID` 이후 알림을 먼저 보냅니다.
+- 25초마다 하트비트 주석(`: ping`)을 보내 프록시 타임아웃을 막습니다.
+
+```
+id: 381
+event: notification
+data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"sku":"A-100","message":"OO상사 주문 1023 (A-100 30개) 확정","createdAt":"..."}
+
+: ping
+```
+
+| eventType | level | 문구 예 |
+|---|---|---|
+| OrderConfirmed | SUCCESS | OO상사 주문 1023 (A-100 30개) 확정 |
+| OrderStockShort | WARN | OO상사 주문 1023 재고 부족으로 보류 (가용 3개) |
+| OrderCancelled | INFO | 주문 1023 취소 / 주문 1023 처리 시간 초과로 취소 |
+| OrderShipped | SUCCESS | 주문 1023 출고 완료 |
+| OrderRetryRequested | INFO | 주문 1023 재처리 요청 |
+| StockReceived | INFO | A-100 50개 입고 (가용 50) |
+
+### GET `/notifications?afterId=380&limit=50` — 놓친 알림 조회 (화면 최초 진입용)
+
+---
+
+## 6. 에이전트 서비스
+
+### POST `/agent/conversations` — 대화 시작
+```json
+// 201
+{ "conversationId": "6b1f...", "createdAt": "..." }
+```
+
+### GET `/agent/conversations` — 내 대화 목록 (목록 응답)
+
+### GET `/agent/conversations/{id}/messages` — 대화 기록 (새로고침 시 화면 복원)
+```json
+[
+  { "id": 10, "role": "USER", "text": "A-100 몇 개야?" },
+  { "id": 11, "role": "ASSISTANT", "text": "현재 가용 50개입니다...", "action": null },
+  { "id": 14, "role": "ASSISTANT", "text": "아래 2건을 재처리할까요?", "action": { /* 확인 카드 */ } }
+]
+```
+
+### POST `/agent/conversations/{id}/messages` — 질문 보내기 (SSE 스트리밍 응답)
+```json
+// 요청
+{ "text": "A-100 50개 들어왔어", "clientMessageId": "c-1733200000-1" }
+```
+`clientMessageId`가 같은 요청이 다시 오면 새로 처리하지 않습니다(전송 버튼 연타 방지).
+
+응답 `text/event-stream`:
+
+| event | data | 화면 동작 |
+|---|---|---|
+| `token` | `{"text":"현재 "}` | 답변에 이어 붙이기 |
+| `tool` | `{"name":"get_stock","phase":"start","label":"재고 조회 중"}` | 진행 표시 |
+| `tool` | `{"name":"get_stock","phase":"end"}` | 진행 표시 제거 |
+| `action` | 확인 카드 JSON (아래) | 카드 렌더링 |
+| `done` | `{"messageId":14}` | 입력창 활성화 |
+| `error` | `{"code":"LLM_UNAVAILABLE","message":"..."}` | 오류 표시 |
+
+#### 확인 카드 JSON (화면·서버 공통 계약)
+```json
+{
+  "actionId": "9c2e...",
+  "actionType": "RETRY",
+  "preview": "보류 주문 2건을 재처리할까요?",
+  "status": "PROPOSED",
+  "expiresAt": "2026-12-03T05:10:11Z",
+  "items": [
+    { "itemNo": 1, "displayText": "OO상사 · 주문 1023 · A-100 30개", "warning": null, "selected": true, "status": "WAITING" },
+    { "itemNo": 2, "displayText": "△△유통 · 주문 1024 · A-100 20개", "warning": "가용 50개 중 마지막 20개", "selected": true, "status": "WAITING" }
+  ],
+  "basis": [ { "source": "재고 부족 처리 기준", "section": "3. 재처리 우선순위" } ]
+}
+```
+
+### GET `/agent/actions/{actionId}` — 카드 최신 상태
+
+### POST `/agent/actions/{actionId}/confirm` 🔑 — 확인 후 실행
+```json
+// 요청: 체크된 항목만 (생략하면 selected=true 전부)
+{ "selectedItemNos": [1, 2] }
+// 200
+{
+  "actionId": "9c2e...", "status": "PARTIAL",
+  "items": [
+    { "itemNo": 1, "status": "DONE",   "resultRef": "1023" },
+    { "itemNo": 2, "status": "FAILED", "errorCode": "INVALID_ORDER_STATE",
+      "errorMessage": "주문 1024는 이미 CANCELLED 상태입니다." }
+  ]
+}
+```
+- 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`, 409 `ACTION_EXPIRED`
+- 확인 결과는 "요청 접수"까지입니다. 재처리 후 확정 여부는 SSE 알림으로 옵니다.
+
+### POST `/agent/actions/{actionId}/reject` 🔑 → 200 `{ "status": "REJECTED" }`
+
+### POST `/agent/actions/{actionId}/retry-failed` 🔑 — 실패 항목만 다시 실행 → confirm과 같은 응답
+
+### readModel 조회 (현황 화면용, 에이전트 도구와 같은 쿼리)
+
+| 경로 | 쿼리 | 설명 |
+|---|---|---|
+| GET `/agent/views/stocks` | `availableBelow` | 품목별 재고 현황 (stock_snapshot) |
+| GET `/agent/views/orders` | `status`, `sku`, `customer`, `page`, `size` | 주문 현황 (order_status) |
+| GET `/agent/views/stock-short-summary` | - | 품목별 보류 주문 수·수량 + 가용재고 |
+
+### 정책 문서 관리 (RAG 적재)
+
+| 경로 | 설명 |
+|---|---|
+| GET `/agent/policies` | 문서 목록 |
+| PUT `/agent/policies/{docId}` 🔑 | `{ "title": "...", "contentMd": "..." }` 등록·수정 → 기존 조각 삭제 후 재적재 |
+| DELETE `/agent/policies/{docId}` | 문서와 조각 삭제 |
+
+---
+
+## 7. 시뮬레이터
+
+### POST `/simulator/bursts`
+```json
+// 요청
+{ "count": 20, "skus": ["A-100", "B-200"], "intervalMs": 300 }
+// 202
+{ "burstId": "b-01", "count": 20 }
+```
+지정 간격으로 무작위 거래처·수량(1~20)의 주문을 `channel=EXTERNAL`로 등록합니다. 주문마다 새 `Idempotency-Key`를 씁니다.
+
+### GET `/simulator/bursts/{burstId}` → `{ "requested": 20, "sent": 12, "failed": 0 }`

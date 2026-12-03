@@ -1,0 +1,10 @@
+rootProject.name = 'opstalk'
+
+include 'common',
+        'gateway',
+        'order-service',
+        'stock-service',
+        'notification-service',
+        'agent-service',
+        'readmodel-projector',
+        'simulator'

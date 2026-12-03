@@ -1,0 +1,4 @@
+dependencies {
+    // Spring Cloud Gateway (WebFlux). 로그인·JWT는 feat/08-gateway-auth 에서 추가
+    implementation 'org.springframework.cloud:spring-cloud-starter-gateway-server-webflux'
+}

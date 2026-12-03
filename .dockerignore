@@ -1,0 +1,9 @@
+**/build/
+**/.gradle/
+.git/
+.idea/
+**/node_modules/
+frontend/dist/
+docs/
+infra/.env
+**/.DS_Store

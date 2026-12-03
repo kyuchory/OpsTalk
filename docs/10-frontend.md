@@ -1,0 +1,244 @@
+# 10. 프론트엔드
+
+> v0.3.0 · 모듈: `frontend` · 담당: 사람 1, 사람 2 (8장) · Vue 3 + Vite + TypeScript + Pinia + Vue Router
+
+## 1. 화면
+
+| 경로 | 화면 | 설명 |
+|---|---|---|
+| `/login` | 로그인 | 아이디·비밀번호 → 쿠키 발급 |
+| `/` | 운영 채팅 (메인) | 왼쪽: 대화 목록 / 가운데: 채팅 + 확인 카드 / 오른쪽: 실시간 알림 |
+| `/dashboard` | 현황 | 재고 현황 표, 주문 현황 표(상태 필터), 보류 요약 |
+| `/policies` | 정책 문서 | 목록, 편집(마크다운), 저장 시 재적재 |
+| `/simulator` | 시뮬레이터 | 주문 N건 생성 버튼 (시연용) |
+
+### 메인 화면 배치
+
+```
+┌──────────────┬────────────────────────────────────────┬─────────────────────┐
+│ 대화 목록     │  [사용자] A-100 50개 들어왔어            │ 실시간 알림           │
+│ + 새 대화     │  [AI] 아래 내용으로 입고할까요?           │ ● 주문 1023 확정      │
+│ · 12/3 입고   │  ┌──────────────────────────────┐      │ ▲ 주문 1024 보류      │
+│ · 12/2 출고   │  │ 입고 확인          남은 시간 4:32 │      │ ● A-100 50개 입고     │
+│              │  │ ☑ A-100 · 50개                 │      │                     │
+│              │  │            [아니오]  [예]       │      │                     │
+│              │  └──────────────────────────────┘      │                     │
+│              │  ⟳ 재고 조회 중...                      │                     │
+│              │ ┌──────────────────────────────┐ [전송]│                     │
+│              │ │ 메시지 입력                      │       │                     │
+└──────────────┴────────────────────────────────────────┴─────────────────────┘
+```
+
+## 2. 디렉토리
+
+```
+frontend/src/
+├── main.ts
+├── router/index.ts             # 인증 가드: /api/auth/me 실패 시 /login
+├── api/
+│   ├── http.ts                 # axios 인스턴스 (baseURL=/api, withCredentials, 에러 변환)
+│   ├── auth.ts  orders.ts  stocks.ts  agent.ts  views.ts  policies.ts  simulator.ts
+│   └── types.ts                # 06-api-spec 과 1:1 타입 (ActionCard 등)
+├── sse/
+│   ├── chatStream.ts           # POST 스트리밍 (fetch-event-source)
+│   └── notificationStream.ts   # EventSource (GET, 쿠키 인증, 자동 재연결)
+├── stores/
+│   ├── auth.ts                 # 로그인 운영자
+│   ├── chat.ts                 # 대화 목록, 현재 대화 메시지, 스트리밍 상태
+│   ├── actions.ts              # actionId → 카드 상태
+│   └── notifications.ts        # 알림 목록, 마지막 id
+├── views/
+│   ├── LoginView.vue  ChatView.vue  DashboardView.vue  PoliciesView.vue  SimulatorView.vue
+└── components/
+    ├── chat/ConversationList.vue  MessageList.vue  MessageBubble.vue  ChatInput.vue  ToolProgress.vue
+    ├── action/ActionCard.vue  ActionItemRow.vue  ExpiryTimer.vue  ActionResult.vue
+    ├── notification/NotificationPanel.vue  NotificationItem.vue
+    └── dashboard/StockTable.vue  OrderTable.vue  StockShortSummary.vue
+```
+
+## 3. 공통 타입 (api/types.ts)
+
+```ts
+export type ActionType = 'ORDER' | 'RECEIVE' | 'RETRY' | 'SHIP' | 'CANCEL';
+export type ActionStatus = 'PROPOSED' | 'EXECUTING' | 'DONE' | 'PARTIAL' | 'FAILED' | 'REJECTED' | 'EXPIRED';
+export type ItemStatus = 'WAITING' | 'DONE' | 'FAILED' | 'SKIPPED';
+
+export interface ActionItem {
+  itemNo: number;
+  displayText: string;          // "OO상사 · 주문 1023 · A-100 30개"
+  warning: string | null;       // "가용 3개 → 보류될 수 있음"
+  selected: boolean;
+  status: ItemStatus;
+  resultRef?: string;
+  errorCode?: string;
+  errorMessage?: string;
+}
+
+export interface ActionCard {
+  actionId: string;
+  actionType: ActionType;
+  preview: string;              // 카드 제목
+  status: ActionStatus;
+  expiresAt: string;            // ISO UTC
+  items: ActionItem[];
+  basis: { source: string; section: string }[];   // RAG 근거
+}
+
+export interface ApiError { code: string; message: string; traceId: string; details?: unknown }
+```
+
+## 4. HTTP 클라이언트
+
+```ts
+// api/http.ts
+import axios from 'axios';
+
+export const http = axios.create({
+  baseURL: '/api',              // Vite 프록시 → Gateway :8080
+  withCredentials: true,        // ACCESS_TOKEN 쿠키 전송
+  timeout: 10_000,
+});
+
+// 서버 에러를 ApiError 로 통일, 401이면 로그인 화면으로
+http.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 401) window.location.href = '/login';
+    return Promise.reject(err.response?.data ?? { code: 'NETWORK_ERROR', message: '서버에 연결할 수 없습니다.' });
+  },
+);
+```
+
+```ts
+// api/agent.ts — 확인 API: 멱등성 키를 카드 단위로 고정 (더블클릭해도 같은 키)
+export const confirmAction = (actionId: string, selectedItemNos: number[]) =>
+  http.post(`/agent/actions/${actionId}/confirm`, { selectedItemNos }, {
+    headers: { 'Idempotency-Key': `confirm:${actionId}` },
+  });
+
+export const rejectAction = (actionId: string) =>
+  http.post(`/agent/actions/${actionId}/reject`, null, {
+    headers: { 'Idempotency-Key': `reject:${actionId}` },
+  });
+```
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  plugins: [vue()],
+  server: {
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true } },  // 쿠키가 같은 출처로 동작
+  },
+});
+```
+
+## 5. 채팅 스트리밍 (POST + SSE)
+
+브라우저 기본 `EventSource`는 GET만 되므로, 질문 전송은 `@microsoft/fetch-event-source`를 씁니다.
+
+```ts
+// sse/chatStream.ts
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+import type { ActionCard } from '@/api/types';
+
+export interface ChatHandlers {
+  onToken(text: string): void;
+  onTool(e: { name: string; phase: 'start' | 'end'; label?: string }): void;
+  onAction(card: ActionCard): void;
+  onDone(messageId: number): void;
+  onError(code: string, message: string): void;
+}
+
+export async function sendMessage(conversationId: string, text: string, h: ChatHandlers) {
+  const clientMessageId = crypto.randomUUID();                 // 재전송 방지용 ID
+  await fetchEventSource(`/api/agent/conversations/${conversationId}/messages`, {
+    method: 'POST',
+    credentials: 'include',                                    // 쿠키 인증
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, clientMessageId }),
+    openWhenHidden: true,                                      // 탭이 가려져도 끊지 않음
+    onmessage(ev) {                                            // 서버의 event 이름별 분기
+      const data = JSON.parse(ev.data);
+      switch (ev.event) {
+        case 'token':  h.onToken(data.text); break;
+        case 'tool':   h.onTool(data); break;
+        case 'action': h.onAction(data); break;
+        case 'done':   h.onDone(data.messageId); break;
+        case 'error':  h.onError(data.code, data.message); break;
+      }
+    },
+    onerror(err) { h.onError('NETWORK_ERROR', String(err)); throw err; },  // throw → 자동 재시도 막음
+  });
+}
+```
+
+## 6. 알림 스트림 (GET SSE)
+
+```ts
+// sse/notificationStream.ts
+export function connectNotifications(onNotify: (n: Notification) => void): () => void {
+  // 쿠키가 자동으로 실림 (같은 출처). 끊기면 브라우저가 Last-Event-ID 를 붙여 자동 재연결
+  const es = new EventSource('/api/notifications/stream', { withCredentials: true });
+  es.addEventListener('notification', (ev) => onNotify(JSON.parse((ev as MessageEvent).data)));
+  es.onerror = () => { /* 브라우저가 자동 재연결. 상태 표시만 */ };
+  return () => es.close();                                     // 로그아웃·화면 이탈 시 호출
+}
+```
+
+- 로그인 직후 `GET /api/notifications?afterId=0&limit=50`으로 최근 알림을 채우고, 그다음 스트림을 연결합니다.
+- 알림에 `orderId`가 있으면, 같은 주문을 가진 확인 카드 항목 옆에 결과(확정/보류)를 표시합니다. 예: 재처리 카드의 "주문 1023 · 확정됨 ✓"
+
+## 7. 확인 카드 동작
+
+| 카드 상태 | 표시 | 버튼 |
+|---|---|---|
+| PROPOSED | 항목 체크박스, 경고, 근거 문서, 남은 시간 | [아니오] [예] (체크 0개면 [예] 비활성) |
+| EXECUTING | 스피너 | 없음 |
+| DONE | 항목별 ✓ | 없음 |
+| PARTIAL / FAILED | 항목별 ✓ / ✕ + 실패 사유 | [실패 항목 다시 시도] |
+| REJECTED / EXPIRED | 회색 처리 | 없음 |
+
+- [예]를 누르면 즉시 버튼을 비활성화합니다(서버 낙관적 락·멱등성 키와 별개로 UI에서도 막음).
+- 응답에 `followUp`이 있으면 채팅에 AI 메시지와 새 카드를 이어 붙입니다.
+- 409 `ACTION_EXPIRED` → "시간이 지나 다시 요청해 주세요" 표시, 카드 EXPIRED 처리.
+
+## 8. 담당과 개발 순서 (2인 분담)
+
+프론트는 기능을 만든 사람이 그 화면까지 만듭니다. ([12](12-branch-plan.md))
+
+| 주 | 브랜치 | 담당 | 결과물 | 백엔드 의존 |
+|---|---|---|---|---|
+| 2 | `fe/08-fe-init` | 사람 1 | Vite 프로젝트, 3단 레이아웃, 라우트, http.ts, types.ts, `/dev/action-card` | 없음 |
+| 4 | `fe/18-fe-notifications` | 사람 1 | 알림 패널, 최초 로드 + SSE | 17 알림 |
+| 4 | `fe/19-fe-login` | 사람 2 | 로그인, 인증 가드, 로그아웃 | 14 Gateway |
+| 5 | `fe/23-fe-action-card` | 사람 1 | 확인 카드 컴포넌트, 확인·거절·재시도, 알림 결과 연결 | 22 확인 API |
+| 5 | `fe/25-fe-chat` | 사람 2 | 대화 목록, 스트리밍 채팅, 도구 진행 표시, 카드 렌더 | 20·21 채팅 |
+| 6 | `feat/26-agent-followup` (화면 포함) | 사람 1 | followUp을 채팅에 이어 붙이기 | 22 |
+| 6 | `fe/27-fe-order-dashboard` | 사람 1 | 주문 현황, 보류 요약 | 21 views |
+| 6 | `fe/29-fe-stock-policies` | 사람 2 | 재고 현황, 정책 문서 편집 | 21, 24 |
+| 6 | `feat/30-simulator` (화면 포함) | 사람 2 | 시뮬레이터 화면 | 30 |
+
+| 디렉토리 | 담당 |
+|---|---|
+| `components/layout`, `components/notification`, `components/action`, `stores/notifications`, `stores/actions`, `sse/notificationStream.ts` | 사람 1 |
+| `views/LoginView`, `components/chat`, `stores/chat`, `stores/auth`, `sse/chatStream.ts`, `views/PoliciesView`, `views/SimulatorView` | 사람 2 |
+| `views/DashboardView` | 주문 탭 사람 1 · 재고 탭 사람 2 (탭 컴포넌트를 따로 만들어 파일 충돌 방지) |
+| `api/types.ts` | 공동 (계약, 수정 시 상대 리뷰) |
+
+### 컴포넌트 경계
+
+채팅 화면(사람 2)이 확인 카드(사람 1)를 가져다 씁니다.
+
+```ts
+// components/action/ActionCard.vue 의 계약
+defineProps<{ card: ActionCard }>();                                   // 06 문서 확인 카드 JSON
+defineEmits<{ followUp: [message: string, card: ActionCard] }>();      // 후속 제안 → 채팅에 붙임
+```
+
+```vue
+<!-- components/chat/MessageBubble.vue (사람 2) -->
+<ActionCard v-if="message.action" :card="message.action"
+            @follow-up="(msg, card) => chat.appendAssistant(msg, card)" />
+```
+
+카드 컴포넌트가 아직 없으면 `<pre>{{ message.action }}</pre>`로 대신하고, 머지 후 교체합니다. API 없이 화면을 만들 때는 `VITE_USE_MOCK=true`로 목 응답을 씁니다. 타입(`types.ts`)은 [06](06-api-spec.md)과 항상 같게 유지합니다.

@@ -1,0 +1,50 @@
+# OpsTalk — 설계 문서
+
+> **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
+
+> 문서 버전: **v0.3.2** · 기준일: 2026-12-03
+> 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
+
+## 읽는 순서
+
+처음 합류했다면 1 → 2 → 3 → 12 순서로 읽고, 맡은 브랜치를 개발할 때 해당 문서를 펼쳐 둡니다.
+
+| # | 문서 | 내용 | 주로 보는 때 |
+|---|---|---|---|
+| 0 | [00-overview.md](00-overview.md) | 목적, 범위, 확정 결정 사항, 용어집 | 처음 |
+| 1 | [01-architecture.md](01-architecture.md) | 전체 구조, 서비스 책임, 통신 원칙, 저장소 구조, 포트 | 처음 / 새 서비스 만들 때 |
+| 2 | [02-erd.md](02-erd.md) | 스키마별 ERD, 테이블 설명, 인덱스 | DB 작업 |
+| 3 | [03-domain-state.md](03-domain-state.md) | 주문·예약·확인작업 상태 전이 | 도메인 로직 |
+| 4 | [04-event-contract.md](04-event-contract.md) | 이벤트 봉투, 토픽, 이벤트별 페이로드, 발행/구독 | 이벤트 발행·구독 구현 |
+| 5 | [05-saga-flows.md](05-saga-flows.md) | 시퀀스 다이어그램: 등록·재처리·출고·취소·입고·타임아웃 | Saga 구현 |
+| 6 | [06-api-spec.md](06-api-spec.md) | 전 서비스 REST API 명세, 공통 헤더, 에러 코드 | API 구현·프론트 연동 |
+| 7 | [07-concurrency-idempotency.md](07-concurrency-idempotency.md) | 비관적 락, 낙관적 락, 조건부 UPDATE, 멱등성 키, Outbox | 쓰기 로직 전부 |
+| 8 | [08-agent-ai.md](08-agent-ai.md) | Tool Calling, 도구 명세, 확인 후 실행, RAG, 채팅 스트리밍 | 에이전트 |
+| 9 | [09-readmodel.md](09-readmodel.md) | 프로젝터, 조회 테이블, 재구축 | readModel |
+| 10 | [10-frontend.md](10-frontend.md) | Vue 화면 구조, 상태 관리, SSE, 개발 순서 | 프론트 |
+| 11 | [11-infra-local.md](11-infra-local.md) | Docker Compose, 환경 변수, Kafka 토픽, 계정 | 환경 구성 |
+| 12 | [12-branch-plan.md](12-branch-plan.md) | 2인 분담, 사람별·주차별 브랜치, 완료 기준, CODEOWNERS | 매 작업 시작 |
+| 13 | [13-testing.md](13-testing.md) | 테스트 전략, 통합 시나리오, 상대 없이 개발하기(가짜 이벤트·스텁) | PR 전 |
+| - | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
+| - | [diagrams/](diagrams/) | 아키텍처 흐름도 (PNG, SVG 원본) | 발표·문서 |
+
+## 문서 관리 규칙
+
+1. **버전**: `MAJOR.MINOR.PATCH`
+   - MAJOR: 서비스 경계·이벤트 계약처럼 이미 구현된 코드를 깨는 변경
+   - MINOR: 새 API·이벤트·테이블 추가, 결정 사항 변경
+   - PATCH: 오타, 설명 보강
+2. 문서를 바꾸는 PR은 이 파일의 **변경 이력**에 한 줄을 추가합니다.
+3. 이벤트 계약(04)과 API 명세(06)를 바꾸면 **양쪽 담당자가 리뷰**합니다.
+4. 코드와 문서가 다르면 문서를 고치거나 코드를 고칩니다. 둘 중 하나가 틀린 상태로 머지하지 않습니다.
+5. 결정이 바뀌면 [00-overview.md](00-overview.md)의 결정 사항 표를 먼저 고치고, 영향받는 문서를 같은 PR에서 함께 고칩니다.
+
+## 변경 이력
+
+| 버전 | 날짜 | 변경 |
+|---|---|---|
+| v0.3.2 | 2026-12-03 | 프로젝트 이름을 **OpsTalk**으로 확정. 저장소·Gradle·Compose·DB 이름 `opstalk`, Java 패키지 `com.opstalk.*`, 컨테이너 이름 `opstalk-*` (01, 11). |
+| v0.3.1 | 2026-12-03 | 프로젝트 뼈대 반영. 12번에 뼈대로 끝난 항목 표시(01·02 완료, 08·14·28 일부). 백엔드 Dockerfile을 루트 공통 1개(`MODULE` 인자)로, 프론트를 Nginx 컨테이너(:3000)로 확정하고 healthcheck 기동 순서 추가(11, 01). `FakeChatStreamSink` 위치를 common testFixtures → `agent-service/src/test`로 수정(common이 agent-service 타입을 참조할 수 없음, 12·13). Docker 사용법은 루트 README. |
+| v0.3.0 | 2026-12-03 | 2인 세로 분담 확정: 사람 1(주문 축)·사람 2(재고 축)가 각자 Saga 한쪽, 공통 모듈, 이벤트 소비자, AI, 화면, 인프라를 하나씩 담당. 12번을 사람별·주차별 브랜치 32개로 재작성(첫날 계약 PR `chore/03-contracts`, 체크포인트 2회, CODEOWNERS). 13번에 가짜 이벤트·WireMock·FakeChatStreamSink 개발 방법 추가. 08·10번에 패키지·디렉토리 담당과 경계 계약(ChatStreamSink, ToolContextKeys, ActionCard) 추가. |
+| v0.2.0 | 2026-12-03 | 전체 문서 세트 작성. ERD, API 명세, 락·멱등성 설계, 브랜치 계획, 프론트·인프라·테스트 문서 추가. 멱등성 처리를 서비스별 `idempotency_record` 테이블로 일원화(`orders.idempotency_key` 컬럼 제거). 운영자 인증을 Gateway 설정 기반 계정 + JWT 쿠키로 확정. 포트·라우팅 확정. |
+| v0.1.0 | 2026-12-01 | 설계 확정본 초안 (서비스 경계, 이벤트, 상태 전이, DDL 초안) |
