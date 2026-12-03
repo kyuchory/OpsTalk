@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.4.0** · 기준일: 2026-12-03
+> 문서 버전: **v0.4.1** · 기준일: 2026-12-03
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,6 +44,7 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.4.1 | 2026-12-03 | 담당자 확정: 사람 1(주문 축) = 이민준 `@leeminjxun`, 사람 2(재고 축) = 신규철 `@kyuchory`. CODEOWNERS 실제 아이디 반영 (12). |
 | v0.4.0 | 2026-12-03 | 14번 코드 컨벤션 추가: 계층별 패키지 의존 규칙, 클래스·메서드·외부 이름 규칙, 컨트롤러·서비스·리스너·엔티티·DTO 작성 규칙, 예외·로깅·설정·Flyway·테스트·주석, 프론트 규칙. 포맷 자동 검사 도입(Java: Spotless + google-java-format AOSP, `./gradlew build`에 포함 / 프론트: Prettier + ESLint). 커밋·PR 규칙(14 12장): PR 제목 = Squash 커밋 메시지, 계약 파괴 `!` 표기, PR 본문 필수 칸 6개, 리뷰 코멘트 머리말. GitHub Actions 추가: PR 제목·본문 검사(`pr-check.yml`), 빌드·린트(`ci.yml`). |
 | v0.3.2 | 2026-12-03 | 프로젝트 이름을 **OpsTalk**으로 확정. 저장소·Gradle·Compose·DB 이름 `opstalk`, Java 패키지 `com.opstalk.*`, 컨테이너 이름 `opstalk-*` (01, 11). |
 | v0.3.1 | 2026-12-03 | 프로젝트 뼈대 반영. 12번에 뼈대로 끝난 항목 표시(01·02 완료, 08·14·28 일부). 백엔드 Dockerfile을 루트 공통 1개(`MODULE` 인자)로, 프론트를 Nginx 컨테이너(:3000)로 확정하고 healthcheck 기동 순서 추가(11, 01). `FakeChatStreamSink` 위치를 common testFixtures → `agent-service/src/test`로 수정(common이 agent-service 타입을 참조할 수 없음, 12·13). Docker 사용법은 루트 README. |
