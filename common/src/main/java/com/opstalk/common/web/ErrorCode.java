@@ -16,6 +16,8 @@ public enum ErrorCode {
     PRODUCT_NOT_FOUND(404, "품목을 찾을 수 없습니다."),
     ACTION_NOT_FOUND(404, "확인 작업을 찾을 수 없습니다."),
     CONVERSATION_NOT_FOUND(404, "대화를 찾을 수 없습니다."),
+    NOT_FOUND(404, "요청한 주소를 찾을 수 없습니다."),
+    METHOD_NOT_ALLOWED(405, "지원하지 않는 요청 방식입니다."),
     INVALID_ORDER_STATE(409, "현재 주문 상태에서는 할 수 없는 작업입니다."),
     ACTION_ALREADY_HANDLED(409, "이미 처리된 확인 작업입니다."),
     ACTION_EXPIRED(409, "확인 시간이 지났습니다."),

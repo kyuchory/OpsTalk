@@ -256,10 +256,11 @@ flowchart LR
 **DoD**: 테스트 4개 통과 · [07](07-concurrency-idempotency.md) 6·8·9장
 
 #### `feat/05-common-web` · 사람 2
-- [ ] `BusinessException` 계층, `GlobalExceptionHandler` (03에서 만든 `ErrorCode` 사용)
-- [ ] `TraceIdFilter`: `X-Trace-Id` 읽기/생성 → MDC → 응답 헤더 / `TraceContext` (이벤트 발행 시 꺼내 씀)
-- [ ] `OperatorContext`: `X-Operator-Id` → 요청 범위 값
-- [ ] 로그 패턴에 traceId
+- [x] `BusinessException` 계층, `GlobalExceptionHandler` (03에서 만든 `ErrorCode` 사용). 컨트롤러 밖 오류(필터·서블릿)도 `ErrorResponseController`가 같은 형식으로 응답
+- [x] `TraceIdFilter`: `X-Trace-Id` 읽기/생성 → MDC → 응답 헤더 / `common.trace.TraceContext` (`open(traceId)`, `currentTraceId()`)
+- [x] `OperatorContext`: `X-Operator-Id` → `current()`(없으면 null) / `require()`(없으면 401)
+- [x] 로그 패턴에 traceId (시뮬레이터 포함 서블릿 서비스 전부. Gateway는 14에서)
+- [x] 에러 코드 추가: `NOT_FOUND`(404, 없는 경로), `METHOD_NOT_ALLOWED`(405) — [06](06-api-spec.md) 1.3
 
 **DoD**: 없는 경로 호출 시 공통 에러 JSON + traceId, 로그에 traceId
 

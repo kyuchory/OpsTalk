@@ -13,6 +13,14 @@ dependencies {
     compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
     compileOnly 'org.apache.kafka:kafka-clients'
     testImplementation 'org.apache.kafka:kafka-clients'
+
+    // 공통 웹 처리(05): 서블릿 서비스는 spring-boot-starter-web 을 이미 가짐 → 컴파일에만 사용
+    compileOnly 'org.springframework.boot:spring-boot'
+    compileOnly 'org.springframework:spring-webmvc'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'
+    compileOnly 'org.slf4j:slf4j-api'
+    testImplementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-validation'
 }
 
 // 계약 테스트(EventContractTest, ErrorCodeContractTest)는 docs 를 읽으므로,

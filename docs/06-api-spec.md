@@ -48,6 +48,8 @@
 | 401 | `LOGIN_FAILED` | 아이디·비밀번호 불일치 |
 | 403 | `FORBIDDEN` | 다른 운영자의 확인 작업에 접근 |
 | 404 | `ORDER_NOT_FOUND` / `CUSTOMER_NOT_FOUND` / `PRODUCT_NOT_FOUND` / `ACTION_NOT_FOUND` / `CONVERSATION_NOT_FOUND` | 대상 없음 |
+| 404 | `NOT_FOUND` | 없는 API 주소 (업무 대상이 아니라 경로 자체가 없음) |
+| 405 | `METHOD_NOT_ALLOWED` | 주소는 있지만 지원하지 않는 HTTP 메서드 |
 | 409 | `INVALID_ORDER_STATE` | 상태 전이 규칙 위반 |
 | 409 | `ACTION_ALREADY_HANDLED` | 이미 확인·거절된 작업 (더블클릭, 동시 확인) |
 | 409 | `ACTION_EXPIRED` | 제안 후 5분 경과 |
