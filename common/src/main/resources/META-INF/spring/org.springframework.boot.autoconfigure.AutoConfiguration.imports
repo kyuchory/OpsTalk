@@ -1,2 +1,3 @@
 com.opstalk.common.event.EventAutoConfiguration
 com.opstalk.common.web.WebAutoConfiguration
+com.opstalk.common.idempotency.IdempotencyAutoConfiguration
