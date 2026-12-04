@@ -69,7 +69,8 @@ public final class ContractDocs {
         return codes;
     }
 
-    private static String read(String name) throws IOException {
+    /** docs/ 아래 파일 (예: "ddl/common-tables.sql") */
+    public static String read(String name) throws IOException {
         // gradle 테스트는 모듈 폴더(common/)에서 실행됨 → 위로 올라가며 docs/ 를 찾음
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
             Path doc = dir.resolve("docs").resolve(name);

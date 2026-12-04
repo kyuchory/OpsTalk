@@ -5,7 +5,8 @@
  *   <li>event: EventEnvelope, EventType, Snapshot, Topics
  *   <li>outbox: OutboxEvent, OutboxAppender, OutboxRelay
  *   <li>inbox: ProcessedEvent, InboxGuard
- *   <li>idempotency: IdempotencyRecord, @Idempotent, IdempotencyAspect
+ *   <li>idempotency: IdempotencyExecutor, IdempotencyCleaner (opstalk.idempotency.enabled=true 인
+ *       서비스만)
  *   <li>trace: TraceContext (traceId 를 로그 MDC 에 열고 닫음. HTTP·Kafka 공통)
  *   <li>web: ErrorResponse, ErrorCode, BusinessException, GlobalExceptionHandler, TraceIdFilter,
  *       OperatorContext

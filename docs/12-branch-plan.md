@@ -265,9 +265,10 @@ flowchart LR
 **DoD**: 없는 경로 호출 시 공통 에러 JSON + traceId, 로그에 traceId
 
 #### `feat/06-common-idempotency` · 사람 2
-- [ ] `IdempotencyExecutor`, `idempotency_record`, 24시간 정리
-- [ ] 예외: KeyRequired(400), KeyReused(422), InProgress(409)
-- [ ] 테스트: 순차 2회 → 업무 1회·같은 응답 / **동시 2회(스레드 2개) → 업무 1회** / 다른 본문 → 422 / 업무 예외 후 같은 키 → 재실행
+- [x] `IdempotencyExecutor`, `idempotency_record`, 24시간 정리(`IdempotencyCleaner`)
+- [x] 예외: KeyRequired(400), KeyReused(422), InProgress(409, 첫 요청 대기가 `lock-timeout` 10초 초과)
+- [x] 테스트: 순차 2회 → 업무 1회·같은 응답 / **동시 2회(스레드 2개) → 업무 1회** / 다른 본문 → 422 / 업무 예외 후 같은 키 → 재실행 (Testcontainers PostgreSQL, 테이블은 `ddl/common-tables.sql` 그대로 실행)
+- 서비스 적용: 테이블이 생기는 브랜치(07 주문, 09 재고, 22 에이전트)에서 `application.yml`에 `opstalk.idempotency.enabled: true`
 
 **DoD**: 테스트 4개 통과 · [07](07-concurrency-idempotency.md) 7장
 
