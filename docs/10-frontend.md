@@ -208,7 +208,8 @@ export function connectNotifications(onNotify: (n: Notification) => void): () =>
 
 | 주 | 브랜치 | 담당 | 결과물 | 백엔드 의존 |
 |---|---|---|---|---|
-| 2 | `fe/08-fe-init` | 사람 1 | Vite 프로젝트, 3단 레이아웃, 라우트, http.ts, types.ts, `/dev/action-card` | 없음 |
+| 1 | `chore/03-contracts` | 같이 | `api/types.ts` (06 문서와 1:1) | 없음 |
+| 2 | `fe/08-fe-init` | 사람 1 | Vite 프로젝트, 3단 레이아웃, 라우트, http.ts, `/dev/action-card` | 없음 |
 | 4 | `fe/18-fe-notifications` | 사람 1 | 알림 패널, 최초 로드 + SSE | 17 알림 |
 | 4 | `fe/19-fe-login` | 사람 2 | 로그인, 인증 가드, 로그아웃 | 14 Gateway |
 | 5 | `fe/23-fe-action-card` | 사람 1 | 확인 카드 컴포넌트, 확인·거절·재시도, 알림 결과 연결 | 22 확인 API |
