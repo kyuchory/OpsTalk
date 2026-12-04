@@ -116,6 +116,7 @@ class OutboxIntegrationTest extends IntegrationTestBase {
 
     @Test
     void 업무_트랜잭션_없이_기록하면_예외가_난다() {
+        // when & then: 트랜잭션 밖이면 기록 자체를 거부
         assertThatThrownBy(() -> appendShipped(newKey(), 1L))
                 .isInstanceOf(IllegalTransactionStateException.class);
     }

@@ -49,8 +49,10 @@ class InboxGuardIntegrationTest extends IntegrationTestBase {
 
     @Test
     void 업무_트랜잭션_없이_부르면_예외가_난다() {
+        // given
         EventEnvelope envelope = EventFixtures.orderCreated(1025L, "A-100", 30);
 
+        // when & then: 트랜잭션 밖이면 기록 자체를 거부
         assertThatThrownBy(() -> inbox.tryMarkProcessed(envelope))
                 .isInstanceOf(IllegalTransactionStateException.class);
     }

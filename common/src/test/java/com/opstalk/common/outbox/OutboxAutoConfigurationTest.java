@@ -30,8 +30,10 @@ class OutboxAutoConfigurationTest {
 
     @Test
     void 설정을_켜지_않으면_outbox_빈이_없다() {
+        // when: opstalk.outbox.enabled 없이 기동
         runner.run(
                 context -> {
+                    // then: inbox 만 있음
                     assertThat(context).doesNotHaveBean(OutboxAppender.class);
                     assertThat(context).doesNotHaveBean(OutboxRelay.class);
                     assertThat(context).doesNotHaveBean(OutboxCleanupScheduler.class);
@@ -41,9 +43,11 @@ class OutboxAutoConfigurationTest {
 
     @Test
     void 설정을_켜면_outbox_기록_발행_정리가_붙는다() {
+        // when
         runner.withPropertyValues("opstalk.outbox.enabled=true")
                 .run(
                         context -> {
+                            // then: 빈 3개와 기본 설정값
                             assertThat(context).hasSingleBean(OutboxAppender.class);
                             assertThat(context).hasSingleBean(OutboxRelay.class);
                             assertThat(context).hasSingleBean(OutboxCleanupScheduler.class);

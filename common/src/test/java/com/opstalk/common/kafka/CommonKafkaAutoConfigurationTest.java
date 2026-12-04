@@ -17,16 +17,20 @@ class CommonKafkaAutoConfigurationTest {
 
     @Test
     void 공통_오류_처리기를_등록한다() {
+        // when & then
         runner.run(context -> assertThat(context).hasSingleBean(DefaultErrorHandler.class));
     }
 
     @Test
     void 서비스가_만든_오류_처리기가_있으면_그것을_쓴다() {
+        // given: 서비스가 직접 만든 오류 처리기
         CommonErrorHandler custom = new DefaultErrorHandler();
 
+        // when
         runner.withBean("customErrorHandler", CommonErrorHandler.class, () -> custom)
                 .run(
                         context -> {
+                            // then: 공통 처리기는 물러나고 서비스 것만 남음
                             assertThat(context).hasSingleBean(CommonErrorHandler.class);
                             assertThat(context.getBean(CommonErrorHandler.class)).isSameAs(custom);
                         });

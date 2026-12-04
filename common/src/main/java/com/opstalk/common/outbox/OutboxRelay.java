@@ -112,7 +112,7 @@ public class OutboxRelay {
                     "UPDATE outbox SET published_at = now(), attempt_count = attempt_count + 1"
                             + " WHERE id = ?",
                     row.id());
-            log.debug(
+            log.info(
                     "이벤트 발행 outboxId={} eventType={} key={}", row.id(), row.eventType(), row.key());
             return true;
         } catch (InterruptedException e) {
