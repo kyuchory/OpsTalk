@@ -151,6 +151,16 @@ export interface StockReceipt {
   snapshot: { onHand: number; reserved: number; available: number }
 }
 
+/** GET /stocks/{sku}/receipts 의 항목. receivedBy 0 = 시스템(초기 재고) */
+export interface StockReceiptHistory {
+  receiptId: number
+  sku: string
+  quantity: number
+  receivedBy: number
+  memo: string | null
+  receivedAt: string
+}
+
 // ── 알림 (06 5장) ─────────────────────────────────────────
 
 export type NotificationLevel = 'SUCCESS' | 'INFO' | 'WARN'

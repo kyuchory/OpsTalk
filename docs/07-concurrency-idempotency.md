@@ -191,6 +191,8 @@ public interface StockNumbers {
 ```
 
 > `@Modifying`과 `RETURNING`을 함께 쓰는 네이티브 쿼리는 Hibernate 버전에 따라 동작이 다를 수 있습니다. 문제가 생기면 `JdbcTemplate.queryForObject`로 같은 SQL을 실행하세요. SQL은 그대로입니다.
+>
+> **구현(09)**: 처음부터 JdbcTemplate로 실행합니다. `StockRepository`가 Spring Data 조각 인터페이스 `StockQuantityUpdates`(`reserveIfAvailable`·`release`·`ship`·`receive`, 모두 `Optional<StockNumbers>`)를 함께 상속하므로 호출하는 쪽은 위 예시와 같습니다. 품목이 없으면 `Optional.empty()`.
 
 ### 예약 유스케이스
 
