@@ -43,6 +43,9 @@ subprojects {
         }
     }
 
+    // Boot BOM 의 Testcontainers 1.21.3 은 Docker API 1.32 로 접속해 Docker 29+ 에서 거부됨 → 1.21.4 로 올림
+    ext['testcontainers.version'] = '1.21.4'
+
     dependencyManagement {
         imports {
             mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES

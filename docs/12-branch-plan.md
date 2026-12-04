@@ -265,9 +265,10 @@ flowchart LR
 **DoD**: 없는 경로 호출 시 공통 에러 JSON + traceId, 로그에 traceId
 
 #### `feat/06-common-idempotency` · 사람 2
-- [ ] `IdempotencyExecutor`, `idempotency_record`, 24시간 정리
-- [ ] 예외: KeyRequired(400), KeyReused(422), InProgress(409)
-- [ ] 테스트: 순차 2회 → 업무 1회·같은 응답 / **동시 2회(스레드 2개) → 업무 1회** / 다른 본문 → 422 / 업무 예외 후 같은 키 → 재실행
+- [x] `IdempotencyExecutor`, `idempotency_record`, 24시간 정리(`IdempotencyCleaner`)
+- [x] 예외: KeyRequired(400), KeyReused(422), InProgress(409, 첫 요청 대기가 `lock-timeout` 10초 초과)
+- [x] 테스트: 순차 2회 → 업무 1회·같은 응답 / **동시 2회(스레드 2개) → 업무 1회** / 다른 본문 → 422 / 업무 예외 후 같은 키 → 재실행 (Testcontainers PostgreSQL, 테이블은 `ddl/common-tables.sql` 그대로 실행)
+- 서비스 적용: 테이블이 생기는 브랜치(07 주문, 09 재고, 22 에이전트)에서 `application.yml`에 `opstalk.idempotency.enabled: true`
 
 **DoD**: 테스트 4개 통과 · [07](07-concurrency-idempotency.md) 7장
 
@@ -292,13 +293,14 @@ flowchart LR
 **DoD**: 모든 라우트 이동, 레이아웃 표시
 
 #### `feat/09-stock-api` · 사람 2
-- [ ] Flyway V1(`ddl/stock_svc.sql` + 공통 테이블), V2 품목 시드(수량 0)
-- [ ] 엔티티: `Product`, `Stock`, `StockReservation`(Persistable), `StockReceipt`
-- [ ] `StockRepository` 조건부 UPDATE ... RETURNING 4종 + **DB 테스트(가용 부족 시 0행, CHECK 제약 위반 불가)**
-- [ ] API: `GET /stocks/{sku}`, `GET /stocks?skus=`, `GET /products?q=`, `POST /stocks/{sku}/receipts`(멱등), `GET /stocks/{sku}/receipts`
-- [ ] 입고 시 `StockReceived` outbox, `dev` 시드 러너(입고 로직으로 초기 수량)
+- [x] Flyway V1(`ddl/stock_svc.sql` + 공통 테이블), V2 품목 시드(수량 0)
+- [x] 엔티티: `Product`, `Stock`, `StockReservation`(Persistable), `StockReceipt`
+- [x] `StockRepository` 조건부 UPDATE ... RETURNING 4종(JdbcTemplate 조각 `StockQuantityUpdates`) + **DB 테스트(가용 부족 시 0행, CHECK 제약 위반 불가, 동시 예약 2건 → 1건)**
+- [x] API: `GET /stocks/{sku}`, `GET /stocks?skus=`, `GET /products?q=`, `POST /stocks/{sku}/receipts`(멱등), `GET /stocks/{sku}/receipts`
+- [x] 시드 러너(입고 로직으로 초기 수량, `stock.seed.enabled`, 테스트에서 끔)
+- [ ] 입고 시 `StockReceived` outbox → **04 머지 후 `feat/09b-stock-received`** (`StockCommandService.receive`의 TODO 한 곳)
 
-**DoD**: curl 입고 → Kafka UI에 StockReceived · 같은 키 입고 2회 → 1회 반영
+**DoD**: curl 입고 → Kafka UI에 StockReceived (09b) · 같은 키 입고 2회 → 1회 반영 ✅
 
 #### `feat/10-readmodel-projector` · 사람 2
 - [ ] Flyway(`ddl/readmodel.sql`), projector_user 실행 · agent_user SELECT 확인

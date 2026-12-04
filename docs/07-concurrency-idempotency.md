@@ -191,6 +191,8 @@ public interface StockNumbers {
 ```
 
 > `@Modifying`과 `RETURNING`을 함께 쓰는 네이티브 쿼리는 Hibernate 버전에 따라 동작이 다를 수 있습니다. 문제가 생기면 `JdbcTemplate.queryForObject`로 같은 SQL을 실행하세요. SQL은 그대로입니다.
+>
+> **구현(09)**: 처음부터 JdbcTemplate로 실행합니다. `StockRepository`가 Spring Data 조각 인터페이스 `StockQuantityUpdates`(`reserveIfAvailable`·`release`·`ship`·`receive`, 모두 `Optional<StockNumbers>`)를 함께 상속하므로 호출하는 쪽은 위 예시와 같습니다. 품목이 없으면 `Optional.empty()`.
 
 ### 예약 유스케이스
 
@@ -348,8 +350,8 @@ public class InboxGuard {
 | 형식 | 최대 100자 문자열. 클라이언트가 생성 |
 | 생성 주체 | 에이전트 → 서비스: `{actionId}:{itemNo}` / 화면 → 에이전트 확인: `confirm:{actionId}` / 시뮬레이터: 주문마다 UUID |
 | 같은 키, 같은 요청 | 처음 응답(상태 코드+본문)을 그대로 다시 반환. 업무 로직 재실행 안 함 |
-| 같은 키, 다른 요청 | 422 `IDEMPOTENCY_KEY_REUSED` (본문 SHA-256 비교) |
-| 같은 키, 첫 요청 처리 중 | 두 번째 요청은 첫 요청이 끝날 때까지 DB에서 대기한 뒤 저장된 응답을 받음 |
+| 같은 키, 다른 요청 | 422 `IDEMPOTENCY_KEY_REUSED` (메서드·경로 + 본문 SHA-256 비교. 본문은 맵 키를 정렬해 지문을 만듦) |
+| 같은 키, 첫 요청 처리 중 | 두 번째 요청은 첫 요청이 끝날 때까지 DB에서 대기한 뒤 저장된 응답을 받음. 대기가 `opstalk.idempotency.lock-timeout`(기본 10초)을 넘으면 409 `IDEMPOTENCY_IN_PROGRESS` |
 | 저장 대상 | 2xx 응답만. 4xx·5xx는 업무 트랜잭션과 함께 롤백되어 남지 않음 → 같은 키로 재시도하면 다시 실행 |
 | 보관 | 24시간 후 스케줄러가 삭제 |
 

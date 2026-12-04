@@ -21,8 +21,7 @@ import org.springframework.http.ResponseEntity;
 /** 05 완료 기준: 어느 경로로 실패해도 공통 에러 JSON + traceId, 로그에 traceId (docs/12). */
 @SpringBootTest(
         classes = WebTestApplication.class,
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "logging.pattern.level=%5p [traceId=%X{traceId:-}]")
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ExtendWith(OutputCaptureExtension.class)
 class CommonWebTest {
 

@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -22,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** 공통 웹 처리 검사용 최소 앱. 실제 서비스처럼 자동 설정만으로 붙는지 확인합니다. */
 @SpringBootConfiguration
-@EnableAutoConfiguration
+@EnableAutoConfiguration(exclude = DataSourceAutoConfiguration.class) // 웹 처리만 검사
 @Import(WebTestApplication.TestController.class)
 class WebTestApplication {
 

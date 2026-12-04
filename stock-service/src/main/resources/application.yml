@@ -26,6 +26,14 @@ spring:
       group-id: stock-service
       auto-offset-reset: earliest
 
+opstalk:
+  idempotency:
+    enabled: true                  # idempotency_record 테이블 있음 (V1). 입고 API 🔑
+
+stock:
+  seed:
+    enabled: true                  # 입고 이력이 비어 있으면 초기 재고 입고 (docs/09 6장)
+
 management:
   endpoints:
     web:
