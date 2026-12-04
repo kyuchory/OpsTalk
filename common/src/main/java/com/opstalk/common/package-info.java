@@ -6,7 +6,9 @@
  *   <li>outbox: OutboxEvent, OutboxAppender, OutboxRelay
  *   <li>inbox: ProcessedEvent, InboxGuard
  *   <li>idempotency: IdempotencyRecord, @Idempotent, IdempotencyAspect
- *   <li>web: ErrorResponse, ErrorCode, GlobalExceptionHandler, TraceIdFilter, OperatorContext
+ *   <li>trace: TraceContext (traceId 를 로그 MDC 에 열고 닫음. HTTP·Kafka 공통)
+ *   <li>web: ErrorResponse, ErrorCode, BusinessException, GlobalExceptionHandler, TraceIdFilter,
+ *       OperatorContext
  *   <li>kafka: 공통 Producer/Consumer 설정, ErrorHandler
  * </ul>
  *

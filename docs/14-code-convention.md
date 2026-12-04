@@ -304,6 +304,9 @@ public class OrderNotFoundException extends BusinessException {
 - `catch (Exception e)`는 경계(스케줄러 루프, Outbox 릴레이, 에이전트 실행기의 항목 단위)에서만 씁니다. 잡으면 반드시 로그를 남깁니다.
 - 예외를 잡아서 삼키지 않습니다. 의도적으로 무시할 때는 주석으로 이유를 적습니다.
 - 체크 예외를 만들지 않습니다.
+- `NOT_FOUND`·`METHOD_NOT_ALLOWED`는 없는 경로·메서드용으로 공통 핸들러만 씁니다. 업무 대상이 없을 때는 `ORDER_NOT_FOUND`처럼 대상별 코드를 씁니다.
+- 운영자 ID는 `OperatorContext.current()`(없으면 `null`, 시뮬레이터 같은 시스템 호출)로 꺼냅니다. 운영자가 꼭 있어야 하는 작업은 `OperatorContext.require()`(없으면 401)를 씁니다.
+- Kafka 리스너·스케줄러처럼 HTTP 요청이 아닌 곳에서는 `try (var ignored = TraceContext.open(traceId)) { ... }`로 traceId를 엽니다. 이벤트를 만들 때는 `TraceContext.currentTraceId()`로 꺼냅니다.
 
 ---
 

@@ -14,3 +14,7 @@ management:
     web:
       exposure:
         include: health,info
+
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"   # 모든 로그에 traceId
