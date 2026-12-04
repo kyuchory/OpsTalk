@@ -78,6 +78,7 @@ configure(subprojects.findAll { it.name != 'common' }) {
     dependencies {
         implementation project(':common')
         implementation 'org.springframework.boot:spring-boot-starter-actuator'
+        testImplementation testFixtures(project(':common'))   // EventFixtures (docs/13 7.1)
     }
 
     // 실행 jar 이름을 app.jar 로 고정 (Dockerfile 에서 사용)

@@ -1,6 +1,6 @@
 # 04. 이벤트 계약
 
-> v0.2.0 · 구현 위치: `common/event`
+> v0.5.0 · 구현 위치: `common/event` (봉투·상수·`EnvelopeReader`), `common/event/payload` (페이로드 record 11개), `common/event/type` (계약 enum)
 
 이 문서는 서비스 사이의 **계약**입니다. 바꿀 때는 발행 측과 구독 측 담당자가 함께 리뷰합니다.
 
@@ -203,13 +203,13 @@ public record EventEnvelope(
 
 ```java
 @KafkaListener(topics = Topics.ORDER_EVENTS, groupId = "stock-service")
-public void onOrderEvent(String message) {
-    EventEnvelope e = envelopeReader.read(message);              // JSON → 봉투
+public void listen(ConsumerRecord<String, String> record) {      // 헤더(eventType, traceId)도 읽을 수 있게 레코드로 받음
+    EventEnvelope e = envelopeReader.read(record);               // JSON → 봉투
     try (var ignored = TraceContext.open(e.traceId())) {         // 로그 MDC에 traceId
         switch (e.eventType()) {
-            case "OrderCreated", "OrderRetryRequested" -> reservationService.reserve(e);
-            case "OrderCancelled"                      -> reservationService.release(e);
-            case "OrderShipped"                        -> reservationService.ship(e);
+            case EventTypes.ORDER_CREATED, EventTypes.ORDER_RETRY_REQUESTED -> reservationService.reserve(e);
+            case EventTypes.ORDER_CANCELLED                                 -> reservationService.release(e);
+            case EventTypes.ORDER_SHIPPED                                   -> reservationService.ship(e);
             default -> { /* 관심 없는 이벤트: 아무것도 안 하고 커밋 */ }
         }
     }
@@ -219,3 +219,9 @@ public void onOrderEvent(String message) {
 1. 리스너는 분기만 하고, **트랜잭션과 중복 검사는 application 서비스 메서드**에서 합니다. ([07](07-concurrency-idempotency.md) 5장)
 2. 관심 없는 이벤트는 그냥 넘깁니다. processed_events에 기록하지 않아도 됩니다.
 3. 예외가 나면 오프셋을 커밋하지 않고 재시도합니다(1초 간격 3회). 그래도 실패하면 ERROR 로그를 남기고 넘어갑니다. DLQ는 확장 범위입니다.
+
+## 9. 코드와 문서 맞추기
+
+- 이 문서의 4·5장 예시 JSON은 **`common`의 `EventContractTest`가 직접 읽어** 페이로드 record와 필드가 같은지 검사합니다. 한쪽만 바꾸면 빌드가 실패합니다.
+- 페이로드의 enum 값(`customerGrade`, `channel`, `reason`, `previousStatus`)은 `common/event/type`의 enum(`CustomerGrade`, `OrderChannel`, `StockShortReason`, `CancelReason`, `OrderStatus`)이 기준입니다. 서비스는 이 enum을 그대로 씁니다.
+- 테스트에서는 `EventFixtures`(common testFixtures)로 이 문서 예시와 같은 이벤트를 만듭니다. ([13](13-testing.md) 7.1)

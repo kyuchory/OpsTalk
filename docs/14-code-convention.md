@@ -77,7 +77,7 @@ api ──► application ──► domain
 | 유스케이스 반환값 | `{대상}Result` | `OrderResult` | application |
 | 이벤트 리스너 | `{토픽 주인}EventListener` | `StockEventListener` (주문 서비스가 stock-events 구독) | application |
 | 엔티티 | 단수 명사 | `Order`, `Stock`, `StockReservation` | domain |
-| 상태 enum | `{대상}Status` | `OrderStatus`, `ActionStatus` | domain |
+| 상태 enum | `{대상}Status` | `OrderStatus`, `ActionStatus` | domain. 단 **이벤트·API 계약에 나오는 enum은 `common/event/type`** (`OrderStatus`, `CustomerGrade` 등)에 있는 것을 그대로 씀 |
 | 도메인 예외 | `{상황}Exception` | `OrderNotFoundException`, `InvalidStateTransitionException` | domain |
 | 리포지토리 | `{엔티티}Repository` | `OrderRepository` | infra |
 | 외부 서비스 클라이언트 | `{서비스}Client` | `OrderClient`, `StockClient` | infra (에이전트는 client) |
