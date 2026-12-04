@@ -137,7 +137,7 @@ SELECT sku, product_name, on_hand, reserved, available, updated_at
 
 ## 6. 초기 상태와 재구축
 
-- **초기 재고**: SQL 시드로 수량을 바로 넣으면 이벤트가 없어서 readModel에 재고가 생기지 않습니다. 그래서 Flyway 시드는 `stock.on_hand = 0`으로만 만들고, 초기 수량은 **`dev` 프로필의 시드 러너가 재고 서비스 입고 로직으로** 넣습니다. 입고 로직이 StockReceived를 발행하므로 readModel도 함께 채워집니다. 시드 러너는 `stock_receipt`가 비어 있을 때만 실행합니다.
+- **초기 재고**: SQL 시드로 수량을 바로 넣으면 이벤트가 없어서 readModel에 재고가 생기지 않습니다. 그래서 Flyway 시드는 `stock.on_hand = 0`으로만 만들고, 초기 수량은 **시드 러너(`StockSeedRunner`, `stock.seed.enabled` 기본 켜짐·테스트에서 끔)가 재고 서비스 입고 로직으로** 넣습니다. 입고 로직이 StockReceived를 발행하므로 readModel도 함께 채워집니다. 시드 러너는 `stock_receipt`가 비어 있을 때만 실행합니다.
 - **재구축 절차** (조회 테이블 구조를 바꿨을 때)
   1. 프로젝터 중지
   2. `TRUNCATE order_status, stock_snapshot, processed_events;`

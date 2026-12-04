@@ -293,13 +293,14 @@ flowchart LR
 **DoD**: 모든 라우트 이동, 레이아웃 표시
 
 #### `feat/09-stock-api` · 사람 2
-- [ ] Flyway V1(`ddl/stock_svc.sql` + 공통 테이블), V2 품목 시드(수량 0)
-- [ ] 엔티티: `Product`, `Stock`, `StockReservation`(Persistable), `StockReceipt`
-- [ ] `StockRepository` 조건부 UPDATE ... RETURNING 4종 + **DB 테스트(가용 부족 시 0행, CHECK 제약 위반 불가)**
-- [ ] API: `GET /stocks/{sku}`, `GET /stocks?skus=`, `GET /products?q=`, `POST /stocks/{sku}/receipts`(멱등), `GET /stocks/{sku}/receipts`
-- [ ] 입고 시 `StockReceived` outbox, `dev` 시드 러너(입고 로직으로 초기 수량)
+- [x] Flyway V1(`ddl/stock_svc.sql` + 공통 테이블), V2 품목 시드(수량 0)
+- [x] 엔티티: `Product`, `Stock`, `StockReservation`(Persistable), `StockReceipt`
+- [x] `StockRepository` 조건부 UPDATE ... RETURNING 4종(JdbcTemplate 조각 `StockQuantityUpdates`) + **DB 테스트(가용 부족 시 0행, CHECK 제약 위반 불가, 동시 예약 2건 → 1건)**
+- [x] API: `GET /stocks/{sku}`, `GET /stocks?skus=`, `GET /products?q=`, `POST /stocks/{sku}/receipts`(멱등), `GET /stocks/{sku}/receipts`
+- [x] 시드 러너(입고 로직으로 초기 수량, `stock.seed.enabled`, 테스트에서 끔)
+- [ ] 입고 시 `StockReceived` outbox → **04 머지 후 `feat/09b-stock-received`** (`StockCommandService.receive`의 TODO 한 곳)
 
-**DoD**: curl 입고 → Kafka UI에 StockReceived · 같은 키 입고 2회 → 1회 반영
+**DoD**: curl 입고 → Kafka UI에 StockReceived (09b) · 같은 키 입고 2회 → 1회 반영 ✅
 
 #### `feat/10-readmodel-projector` · 사람 2
 - [ ] Flyway(`ddl/readmodel.sql`), projector_user 실행 · agent_user SELECT 확인

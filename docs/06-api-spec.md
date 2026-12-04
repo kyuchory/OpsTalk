@@ -163,8 +163,9 @@
 404 `PRODUCT_NOT_FOUND`
 
 ### GET `/stocks?skus=A-100,B-200` — 다건 원본
+단건과 같은 항목의 배열, sku 순. 없는 sku는 빠짐. `skus` 없음·100개 초과 → 400
 
-### GET `/products?q=스캐너` — 품목 검색 (sku 또는 이름 부분 일치)
+### GET `/products?q=스캐너` — 품목 검색 (sku 또는 이름 부분 일치, 대소문자 무시, 최대 20개)
 ```json
 [ { "sku": "A-100", "name": "무선 바코드 스캐너" } ]
 ```
@@ -177,9 +178,16 @@
 { "receiptId": 12, "sku": "A-100", "quantity": 50,
   "snapshot": { "onHand": 70, "reserved": 20, "available": 50 } }
 ```
-404 `PRODUCT_NOT_FOUND`, 400 `VALIDATION_FAILED`(quantity ≤ 0)
+404 `PRODUCT_NOT_FOUND`, 400 `VALIDATION_FAILED`(quantity ≤ 0, memo 200자 초과), 401 `UNAUTHENTICATED`(`X-Operator-Id` 없음 — 입고자 `received_by` 기록)
+같은 키 재요청 → 처음 201 응답 그대로 + `Idempotent-Replayed: true`
 
-### GET `/stocks/{sku}/receipts` — 입고 이력 (목록 응답)
+### GET `/stocks/{sku}/receipts` — 입고 이력 (목록 응답, 최신순)
+```json
+{ "content": [ { "receiptId": 12, "sku": "A-100", "quantity": 50, "receivedBy": 1,
+                 "memo": "12/3 오전 입고", "receivedAt": "..." } ],
+  "page": 0, "size": 20, "totalElements": 3 }
+```
+`receivedBy` 0 = 시스템(초기 재고 시드). 404 `PRODUCT_NOT_FOUND`
 
 ---
 
