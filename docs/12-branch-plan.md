@@ -247,11 +247,11 @@ flowchart LR
 **DoD**: `up -d` 후 토픽 2개, `order_user`로 `stock_svc` 접근 시 permission denied → 확인함
 
 #### `feat/04-common-outbox-inbox` · 사람 1
-- [ ] `common/outbox`: `OutboxEvent`, `OutboxAppender`(MANDATORY), `OutboxRelay`(SKIP LOCKED, 0.5초, 실패 시 break), 7일 정리
-- [ ] `common/inbox`: `InboxGuard.tryMarkProcessed` (ON CONFLICT DO NOTHING)
-- [ ] `common/kafka`: 프로듀서(acks=all, idempotence)·컨슈머(수동 커밋)·`DefaultErrorHandler`(1초×3)
-- [ ] 자동 설정 등록, `ddl/common-tables.sql`의 outbox·processed_events
-- [ ] 테스트: 롤백 시 미발행 / 커밋 시 발행 / 같은 eventId 두 번 → 한 번 처리 / Kafka 중단 중 쌓였다가 복구 후 순서대로 발행
+- [x] `common/outbox`: `OutboxAppender`(MANDATORY, JDBC — JPA 엔티티 없음), `OutboxRelay`(SKIP LOCKED, 0.5초, 실패 시 break, 헤더 eventType·traceId), `OutboxCleanupScheduler`(7일 정리). `opstalk.outbox.enabled: true` 인 서비스(주문·재고)에만 등록
+- [x] `common/inbox`: `InboxGuard.tryMarkProcessed` (ON CONFLICT DO NOTHING, MANDATORY)
+- [x] `common/kafka`: 프로듀서(acks=all, idempotence)·컨슈머(수동 커밋, record 커밋, earliest) 기본값을 `KafkaDefaultsEnvironmentPostProcessor`로 · `DefaultErrorHandler`(1초×3)
+- [x] 자동 설정 등록. 테이블은 각 서비스 Flyway 에 `ddl/common-tables.sql`의 outbox·processed_events 를 넣음 (07·09·10·17)
+- [x] 테스트(Testcontainers PostgreSQL·Kafka): 롤백 시 미발행 / 커밋 시 발행 / 같은 eventId 두 번 → 한 번 처리 / Kafka 중단(컨테이너 pause) 중 쌓였다가 복구 후 순서대로 발행
 
 **DoD**: 테스트 4개 통과 · [07](07-concurrency-idempotency.md) 6·8·9장
 

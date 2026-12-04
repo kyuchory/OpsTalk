@@ -95,7 +95,7 @@ opstalk/
 ├── common/                       # 공통 라이브러리 (실행 X)
 │   └── src/main/java/.../common/
 │       ├── event/                # EventEnvelope, EventType, Snapshot, Topics
-│       ├── outbox/               # OutboxEvent 엔티티, OutboxAppender, OutboxRelay
+│       ├── outbox/               # OutboxAppender, OutboxRelay, OutboxCleanupScheduler (JDBC)
 │       ├── inbox/                # ProcessedEvent 엔티티, InboxGuard
 │       ├── idempotency/          # IdempotencyRecord, @Idempotent, IdempotencyAspect
 │       ├── web/                  # ErrorResponse, ErrorCode, GlobalExceptionHandler, TraceIdFilter, OperatorContext

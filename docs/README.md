@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.7.0** · 기준일: 2026-12-04
+> 문서 버전: **v0.7.1** · 기준일: 2026-12-04
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,6 +44,7 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.7.1 | 2026-12-04 | Outbox·Inbox·Kafka 공통 설정(`feat/04-common-outbox-inbox`) 반영. outbox·processed_events는 JPA 엔티티 없이 JDBC로 처리(`@EntityScan` 불필요, 02 7장·01 4장). Outbox는 `opstalk.outbox.enabled: true`인 서비스에만 등록, 설정 키 `opstalk.outbox.*`(07 8장). 릴레이 헤더에 `traceId` 추가. Kafka 기본값은 common이 가장 낮은 우선순위로 제공 — 서비스 yml에는 bootstrap·group-id만(07 9장). 계약(04·06) 변경 없음. |
 | v0.7.0 | 2026-12-04 | 재고 API(`feat/09-stock-api`) 반영. 06 4장: 입고 이력 응답 형태·`receivedBy` 0 = 시스템, 입고 401(운영자 없음), 다건·검색 규칙. 목록 응답 공통 record `common.web.PageResponse`. 조건부 UPDATE는 JdbcTemplate 조각으로 구현(07). 시드 러너는 프로필 대신 `stock.seed.enabled`(09). `types.ts`에 `StockReceiptHistory`. |
 | v0.6.1 | 2026-12-04 | 멱등성(`feat/06-common-idempotency`) 반영. 같은 키 판단에 메서드·경로 포함, 첫 요청 대기 한도 `lock-timeout`(기본 10초 → 409), 서비스별 켜기 설정 `opstalk.idempotency.enabled` (07, 12, 14). Testcontainers 1.21.4로 올림(Docker 29 호환). |
 | v0.6.0 | 2026-12-04 | 공통 웹 처리(`feat/05-common-web`) 반영. 06 1.3에 에러 코드 `NOT_FOUND`(404, 없는 API 주소)·`METHOD_NOT_ALLOWED`(405) 추가 — 기존 코드는 그대로(호환). `TraceContext`는 `common.trace` 패키지(HTTP·Kafka 공통), `OperatorContext.require()` 추가 (12, 14). |

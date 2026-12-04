@@ -452,27 +452,44 @@ orderClient.retry(orderId, key, operatorId, traceId);
 ### 8.1 기록 (업무 트랜잭션 안)
 
 ```java
-// common/outbox/OutboxAppender.java
-@Component
-@RequiredArgsConstructor
+// common/outbox/OutboxAppender.java (요약. 빈 등록은 OutboxAutoConfiguration)
 public class OutboxAppender {
 
-    private final OutboxRepository repo;
-    private final ObjectMapper om;
+    private final JdbcTemplate jdbc;
+    private final EnvelopeReader envelopeReader;
+    private final ObjectMapper objectMapper;
     private final Clock clock;
 
     @Transactional(propagation = Propagation.MANDATORY)   // 업무 트랜잭션 없이 부르면 예외 (실수 방지)
     public void append(String topic, String key, String eventType, Object payload, Long operatorId) {
-        EventEnvelope env = new EventEnvelope(
+        EventEnvelope envelope = new EventEnvelope(
                 UUID.randomUUID(),                          // eventId
-                eventType, 1, clock.instant(),
-                Topics.aggregateTypeOf(topic), key,
-                TraceContext.currentTraceId(),              // 요청에서 이어받은 traceId
+                eventType, EventEnvelope.CURRENT_SCHEMA_VERSION, clock.instant(),
+                aggregateTypeOf(topic), key,                // order-events → ORDER, stock-events → STOCK
+                TraceContext.currentTraceId(),              // 요청·이벤트에서 이어받은 traceId (시스템 발생이면 null)
                 operatorId,
-                om.valueToTree(payload));
-        repo.save(OutboxEvent.of(env, topic, key, om)); // 커밋되면 반드시 발행 대상
+                objectMapper.valueToTree(payload));
+        jdbc.update("""
+            INSERT INTO outbox (event_id, event_type, topic, message_key, payload)
+            VALUES (?, ?, ?, ?, ?::jsonb)
+            """, envelope.eventId(), eventType, topic, key, envelopeReader.write(envelope));
+        // 커밋되면 반드시 발행 대상
     }
 }
+```
+
+- **JPA 엔티티 없이 JDBC로 기록합니다.** 같은 DB 커넥션을 쓰므로 서비스의 JPA 트랜잭션에 그대로 참여합니다(업무 변경과 함께 커밋·롤백). 릴레이·Inbox도 JDBC라 방식이 같고, 서비스마다 `@EntityScan`에 common 패키지를 넣을 필요가 없습니다.
+- **켜는 방법**: 이벤트를 발행하는 서비스(주문·재고)만 `application.yml`에 아래를 두고, Flyway에 outbox 테이블([ddl/common-tables.sql](ddl/common-tables.sql))을 넣습니다. 알림·프로젝터처럼 outbox 테이블이 없는 서비스에서 릴레이가 돌지 않게 하기 위해서입니다.
+
+```yaml
+opstalk:
+  outbox:
+    enabled: true          # Appender·릴레이·정리 스케줄러 등록 (기본 false)
+    # poll-interval: 500ms # 릴레이 주기
+    # batch-size: 100      # 한 번에 가져오는 미발행 행 수
+    # send-timeout: 5s     # Kafka 전송 확인 대기. 넘으면 실패로 기록하고 다음 주기에 다시
+    # retention: 7d        # 발행 끝난 행 보관 기간
+    # cleanup-cron: "0 0 4 * * *"
 ```
 
 ### 8.2 발행 (릴레이)
@@ -487,7 +504,7 @@ public class OutboxRelay {
     private final KafkaTemplate<String, String> kafka;
     private final TransactionTemplate tx;
 
-    @Scheduled(fixedDelay = 500)                       // 0.5초마다
+    @Scheduled(fixedDelayString = "${opstalk.outbox.poll-interval:500ms}")   // 0.5초마다
     public void publishBatch() {
         tx.executeWithoutResult(s -> {
             // 1) 미발행 행을 순서대로 잠금. 다른 릴레이가 잡은 행은 건너뜀
@@ -503,8 +520,10 @@ public class OutboxRelay {
             for (OutboxRow r : rows) {
                 try {
                     // 2) 동기 전송 (acks=all 확인까지 대기)
+                    // 헤더에 eventType·traceId (docs/04 2장). 발행 로그에도 원래 traceId 가 찍히도록 TraceContext.open 으로 감쌈
                     ProducerRecord<String, String> rec = new ProducerRecord<>(r.topic(), r.key(), r.payload());
-                    rec.headers().add("eventType", r.eventType().getBytes(UTF_8));
+                    rec.headers().add(EventHeaders.EVENT_TYPE, r.eventType().getBytes(UTF_8));
+                    rec.headers().add(EventHeaders.TRACE_ID, traceIdOf(r).getBytes(UTF_8));  // 봉투에 traceId 가 있을 때만
                     kafka.send(rec).get(5, TimeUnit.SECONDS);
 
                     // 3) 성공 표시
@@ -519,10 +538,12 @@ public class OutboxRelay {
         });
     }
 
-    @Scheduled(cron = "0 0 4 * * *")                   // 매일 04시: 발행 끝난 지 7일 지난 행 삭제
-    public void cleanup() {
-        jdbc.update("DELETE FROM outbox WHERE published_at < now() - interval '7 days'");
-    }
+}
+
+// common/outbox/OutboxCleanupScheduler.java
+@Scheduled(cron = "${opstalk.outbox.cleanup-cron:0 0 4 * * *}")   // 매일 04시: 발행 끝난 지 7일 지난 행 삭제 (미발행 행은 남김)
+public void cleanup() {
+    jdbc.update("DELETE FROM outbox WHERE published_at < ?", Timestamp.from(clock.instant().minus(retention)));
 }
 ```
 
@@ -533,6 +554,18 @@ public class OutboxRelay {
 | 실패 시 `break`하는 이유 | 앞 행을 건너뛰고 뒤 행을 보내면 같은 주문의 이벤트 순서가 뒤집힐 수 있음 |
 
 ## 9. Kafka 설정 (common/kafka)
+
+아래 기본값은 `common`의 `KafkaDefaultsEnvironmentPostProcessor`가 **모든 서비스에 가장 낮은 우선순위로** 넣습니다. 서비스 `application.yml`에는 `bootstrap-servers`와 `consumer.group-id`만 두고, 바꿔야 할 때만 같은 키를 적습니다(서비스 값이 이김). 직렬화는 Spring Boot 기본값(String)을 씁니다.
+
+| 키 | 기본값 |
+|---|---|
+| `spring.kafka.producer.acks` | `all` |
+| `spring.kafka.producer.properties.enable.idempotence` | `true` |
+| `spring.kafka.consumer.enable-auto-commit` | `false` |
+| `spring.kafka.consumer.auto-offset-reset` | `earliest` |
+| `spring.kafka.listener.ack-mode` | `record` |
+
+참고용 전체 모양:
 
 ```yaml
 spring:
@@ -555,14 +588,16 @@ spring:
 ```
 
 ```java
+// common/kafka/CommonKafkaAutoConfiguration.java — Spring Boot 가 모든 @KafkaListener 컨테이너에 연결
 @Bean
+@ConditionalOnMissingBean(CommonErrorHandler.class)   // 서비스가 직접 만들면 그것을 씀
 public DefaultErrorHandler kafkaErrorHandler() {
-    // 1초 간격 3회 재시도 후 로그만 남기고 다음 레코드로 (DLQ는 확장 범위)
+    // 1초 간격 3회 재시도 후 로그만 남기고 다음 레코드로 (DLQ는 확장 범위). 로그에는 헤더의 traceId
     DefaultErrorHandler h = new DefaultErrorHandler(
-            (record, ex) -> log.error("이벤트 처리 최종 실패 topic={} key={} value={}",
-                    record.topic(), record.key(), record.value(), ex),
+            (record, ex) -> log.error("이벤트 처리 최종 실패 topic={} partition={} offset={} key={} value={}",
+                    record.topic(), record.partition(), record.offset(), record.key(), record.value(), ex),
             new FixedBackOff(1000L, 3L));
-    h.addNotRetryableExceptions(JsonProcessingException.class);  // 파싱 불가는 재시도 무의미
+    h.addNotRetryableExceptions(EventFormatException.class, JsonProcessingException.class);  // 파싱 불가는 재시도 무의미
     return h;
 }
 ```
