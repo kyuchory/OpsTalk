@@ -21,6 +21,19 @@ dependencies {
     compileOnly 'org.slf4j:slf4j-api'
     testImplementation 'org.springframework.boot:spring-boot-starter-web'
     testImplementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Outbox·Inbox·Kafka 공통 설정(04): 주문·재고·알림·프로젝터가 이미 가진 의존성 → 컴파일에만 사용
+    compileOnly 'org.springframework:spring-jdbc'
+    compileOnly 'org.springframework:spring-tx'
+    compileOnly 'org.springframework.kafka:spring-kafka'
+    // 실제 PostgreSQL·Kafka 로 검사 (Testcontainers, Docker 필요)
+    testImplementation 'org.springframework:spring-jdbc'
+    testImplementation 'org.springframework.kafka:spring-kafka'
+    testImplementation 'org.postgresql:postgresql'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.awaitility:awaitility'
 }
 
 // 계약 테스트(EventContractTest, ErrorCodeContractTest)는 docs 를 읽으므로,

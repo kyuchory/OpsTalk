@@ -249,5 +249,6 @@ erDiagram
 | `Stock` | 수량 변경은 JPA dirty checking이 아니라 `@Modifying` 네이티브 UPDATE ... RETURNING. `version`은 JPA `@Version`이 아님 (이벤트 순서용 수동 증가) |
 | `StockReservation` | ID는 `orderId` (직접 할당, `@GeneratedValue` 없음) → `Persistable` 구현해 불필요한 SELECT 방지 |
 | `PendingAction` | `@Version int version` (낙관적 락) |
-| `OutboxEvent`, `ProcessedEvent`, `IdempotencyRecord` | `common` 모듈에 엔티티로 두고 각 서비스가 `@EntityScan`에 포함 |
+| `outbox`, `processed_events` | **JPA 엔티티 없음.** `common`의 `OutboxAppender`·`OutboxRelay`·`InboxGuard`가 `JdbcTemplate`으로 읽고 씀 (`ON CONFLICT`, `SKIP LOCKED`). 서비스의 JPA 트랜잭션에 그대로 참여하므로 `@EntityScan` 불필요 ([07](07-concurrency-idempotency.md) 6·8장) |
+| `IdempotencyRecord` | `common` 모듈에 엔티티로 두고 각 서비스가 `@EntityScan`에 포함 (06 브랜치에서 확정) |
 | 시간 컬럼 | 전부 `TIMESTAMPTZ` ↔ `Instant` (또는 `OffsetDateTime`) |
