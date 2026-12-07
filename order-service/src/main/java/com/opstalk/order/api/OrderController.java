@@ -1,29 +1,66 @@
 package com.opstalk.order.api;
 
 import com.opstalk.common.event.type.OrderStatus;
+import com.opstalk.common.idempotency.IdempotencyExecutor;
+import com.opstalk.common.web.OperatorContext;
 import com.opstalk.common.web.PageResponse;
+import com.opstalk.order.api.response.OrderAcceptedResponse;
 import com.opstalk.order.api.response.OrderResponse;
+import com.opstalk.order.application.OrderCommandService;
 import com.opstalk.order.application.OrderQueryService;
 import com.opstalk.order.application.view.OrderView;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 주문 API (docs/06 3장). 등록·출고·취소·재처리는 07b·12 에서 추가합니다. */
+/** 주문 API (docs/06 3장). 출고·취소·재처리는 12 에서 추가합니다. */
 @RestController
 @RequestMapping("/orders")
 @RequiredArgsConstructor
 public class OrderController {
 
     private final OrderQueryService orderQueryService;
+    private final OrderCommandService orderCommandService;
+    private final IdempotencyExecutor idempotency;
+
+    /**
+     * 등록 🔑 — 202. 예약 결과는 재고 서비스가 이벤트로 알려 줍니다. 같은 Idempotency-Key 로 다시 오면 저장된 응답을 그대로 돌려줌
+     *
+     * <p>운영자 ID 는 Gateway 가 넣는 헤더에서 읽습니다. 외부 채널(시뮬레이터)은 없을 수 있어 null 을 허용합니다.
+     */
+    @PostMapping
+    public ResponseEntity<OrderAcceptedResponse> create(
+            @RequestHeader(value = IdempotencyExecutor.HEADER, required = false) String key,
+            @Valid @RequestBody CreateOrderRequest request,
+            HttpServletRequest httpRequest) {
+        Long operatorId = OperatorContext.current();
+        return idempotency.execute(
+                key,
+                httpRequest,
+                request,
+                OrderAcceptedResponse.class,
+                () ->
+                        ResponseEntity.status(HttpStatus.ACCEPTED)
+                                .body(
+                                        OrderAcceptedResponse.from(
+                                                orderCommandService.create(
+                                                        request.toCommand(), operatorId))));
+    }
 
     @GetMapping("/{orderId}")
     public OrderResponse get(@PathVariable long orderId) {
