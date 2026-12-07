@@ -307,11 +307,11 @@ flowchart LR
 **DoD**: curl 입고 → Kafka UI에 StockReceived ✅ · 같은 키 입고 2회 → 1회 반영 ✅
 
 #### `feat/10-readmodel-projector` · 사람 2
-- [ ] Flyway(`ddl/readmodel.sql`), projector_user 실행 · agent_user SELECT 확인
-- [ ] `OrderProjection`, `StockProjection` ([09](09-readmodel.md) 4장)
-- [ ] 테스트(**EventFixtures로 가짜 이벤트 발행**): 주문 이벤트 순서대로 상태 반영 / 재고 snapshot 역순 도착 → 최신 버전 유지 / 중복 이벤트 무시
+- [x] Flyway(`ddl/readmodel.sql`), projector_user 실행 · agent_user SELECT 확인 (INSERT·`stock_svc` 접근은 거부됨)
+- [x] `OrderProjection`, `StockProjection` ([09](09-readmodel.md) 4장), 리스너 `ReadModelEventListener`(두 토픽)
+- [x] 테스트(**EventFixtures로 가짜 이벤트 발행**): 주문 이벤트 순서대로 상태 반영 / 재고 snapshot 역순 도착 → 최신 버전 유지 / 중복 이벤트 무시 + 경계 6개(실제 Kafka 소비 포함)
 
-**DoD**: 테스트 3개 통과
+**DoD**: 테스트 3개 통과 ✅
 
 ---
 
