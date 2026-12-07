@@ -202,8 +202,9 @@ class ProjectionIntegrationTest {
         kafka.send(
                 Topics.STOCK_EVENTS, EventFixtures.key(received), EventFixtures.toJson(received));
 
-        // then
-        await().atMost(Duration.ofSeconds(30))
+        // then: 컨슈머 그룹 참여가 느린 환경(CI)을 고려해 넉넉히. 행이 아직 없을 때의 예외도 기다림
+        await().atMost(Duration.ofSeconds(60))
+                .ignoreExceptions()
                 .untilAsserted(
                         () -> {
                             assertThat(status(2001)).isEqualTo("PENDING");
