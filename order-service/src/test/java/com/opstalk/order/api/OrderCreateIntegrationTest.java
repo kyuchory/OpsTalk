@@ -167,6 +167,26 @@ class OrderCreateIntegrationTest {
     }
 
     @Test
+    void 수동_주문인데_운영자_헤더가_없으면_401_UNAUTHENTICATED_이고_아무것도_남지_않는다() {
+        // given: MANUAL 인데 X-Operator-Id 없음
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set(IdempotencyExecutor.HEADER, newKey());
+
+        // when
+        ResponseEntity<ErrorResponse> res =
+                rest.postForEntity(
+                        "/orders",
+                        new HttpEntity<>(request(priority.getCustomerId(), 5), headers),
+                        ErrorResponse.class);
+
+        // then
+        assertThat(res.getStatusCode().value()).isEqualTo(401);
+        assertThat(res.getBody().code()).isEqualTo("UNAUTHENTICATED");
+        assertThat(orders.count()).isZero();
+    }
+
+    @Test
     void 없는_거래처면_404_CUSTOMER_NOT_FOUND_이고_아무것도_남지_않는다() {
         // when
         ResponseEntity<ErrorResponse> res =

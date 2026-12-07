@@ -1,5 +1,6 @@
 package com.opstalk.order.api;
 
+import com.opstalk.common.event.type.OrderChannel;
 import com.opstalk.common.event.type.OrderStatus;
 import com.opstalk.common.idempotency.IdempotencyExecutor;
 import com.opstalk.common.web.OperatorContext;
@@ -41,14 +42,15 @@ public class OrderController {
     /**
      * 등록 🔑 — 202. 예약 결과는 재고 서비스가 이벤트로 알려 줍니다. 같은 Idempotency-Key 로 다시 오면 저장된 응답을 그대로 돌려줌
      *
-     * <p>운영자 ID 는 Gateway 가 넣는 헤더에서 읽습니다. 외부 채널(시뮬레이터)은 없을 수 있어 null 을 허용합니다.
+     * <p>운영자 ID 는 Gateway 가 넣는 헤더에서 읽습니다. 수동 등록은 등록자가 필수라 없으면 401, 외부 채널(시뮬레이터 직접 호출)은 null
+     * (orders.created_by: EXTERNAL 이면 NULL)
      */
     @PostMapping
     public ResponseEntity<OrderAcceptedResponse> create(
             @RequestHeader(value = IdempotencyExecutor.HEADER, required = false) String key,
             @Valid @RequestBody CreateOrderRequest request,
             HttpServletRequest httpRequest) {
-        Long operatorId = OperatorContext.current();
+        Long operatorId = operatorOf(request.channel());
         return idempotency.execute(
                 key,
                 httpRequest,
@@ -84,5 +86,13 @@ public class OrderController {
                 result.getSize(),
                 result.getTotalElements(),
                 OrderResponse::from);
+    }
+
+    // 삼항 연산자로 쓰면 require() 의 long 때문에 current() 의 null 이 언박싱되어 NPE 가 나므로 분기로 씀
+    private static Long operatorOf(OrderChannel channel) {
+        if (channel == OrderChannel.MANUAL) {
+            return OperatorContext.require();
+        }
+        return OperatorContext.current();
     }
 }
