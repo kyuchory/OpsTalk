@@ -1,0 +1,5 @@
+# 테스트 프로필: DB·Kafka 는 Testcontainers (@ServiceConnection)
+spring:
+  datasource:
+    hikari:
+      schema: readmodel            # 실제 projector_user 처럼 search_path = readmodel
