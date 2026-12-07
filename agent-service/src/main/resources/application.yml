@@ -21,23 +21,21 @@ spring:
     default-schema: agent_svc
   ai:
     model:
-      chat: anthropic              # 채팅 = Claude
-      embedding: openai            # 임베딩 = OpenAI
+      chat: openai                 # 채팅 = OpenAI
+      embedding: openai            # 임베딩 = OpenAI (같은 키)
       image: none
       audio.speech: none
       audio.transcription: none
       moderation: none
-    anthropic:
+    openai:
       # 키가 비어 있어도 서버는 뜨도록 기본값을 둡니다. 실제 호출하려면 infra/.env 에 키를 넣으세요.
-      api-key: ${ANTHROPIC_API_KEY:not-set}
+      api-key: ${OPENAI_API_KEY:not-set}
       chat:
         options:
-          model: ${ANTHROPIC_MODEL:claude-sonnet-5-5}
-          # thinking(기본 켜짐)과 답변이 함께 쓰는 한도. 작으면 답이 중간에 잘림 (Spring AI 기본 500)
-          max-tokens: 16000
-          # temperature 는 보내지 않음 (ChatConfig). 최근 모델은 기본값이 아닌 값을 400 으로 거절
-    openai:
-      api-key: ${OPENAI_API_KEY:not-set}
+          model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}
+          # 업무 도구 선택은 낮게 (Spring AI 기본 0.7). 추론(reasoning) 계열 모델로 바꾸면 이 줄을 지움 (temperature 거절)
+          temperature: 0.2
+          max-tokens: 4096          # 답변 한도. 운영 답변은 짧음 (docs/08 5장 원칙 7)
       embedding:
         options:
           model: text-embedding-3-small

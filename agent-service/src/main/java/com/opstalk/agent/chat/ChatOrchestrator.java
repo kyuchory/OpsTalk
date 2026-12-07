@@ -21,7 +21,7 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.stereotype.Component;
 
 /**
- * 채팅 한 바퀴 (docs/08 3장, 8장): 기록 로드 → Claude 스트리밍 → SSE 전달 → 기록 저장.
+ * 채팅 한 바퀴 (docs/08 3장, 8장): 기록 로드 → LLM(OpenAI) 스트리밍 → SSE 전달 → 기록 저장.
  *
  * <p>두 단계로 나눕니다.
  *
@@ -38,8 +38,8 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ChatOrchestrator {
 
-    /** Claude 가 안전상 답변을 거절함 (stop_reason) */
-    private static final String REFUSAL = "refusal";
+    /** OpenAI 가 콘텐츠 정책으로 답변을 막음 (finish_reason) */
+    private static final String CONTENT_FILTER = "content_filter";
 
     private final ChatClient chatClient;
     private final SystemPromptProvider systemPrompt;
@@ -97,7 +97,7 @@ public class ChatOrchestrator {
             ChatTurn turn, ActionRecordingSink sink, String answer, String finishReason) {
         try (var ignored = TraceContext.open(turn.traceId())) {
             if (answer.isBlank()) {
-                boolean refused = REFUSAL.equalsIgnoreCase(finishReason);
+                boolean refused = CONTENT_FILTER.equalsIgnoreCase(finishReason);
                 log.warn(
                         "빈 답변 conversationId={} finishReason={}",
                         turn.conversationId(),
@@ -130,7 +130,7 @@ public class ChatOrchestrator {
         try (var ignored = TraceContext.open(turn.traceId())) {
             // API 키·프롬프트 전문은 남기지 않음 (docs/14). 예외 메시지에는 HTTP 상태와 API 의 오류 설명만 있음
             log.error(
-                    "Claude 호출 실패 conversationId={} cause={}",
+                    "LLM 호출 실패 conversationId={} cause={}",
                     turn.conversationId(),
                     error.toString());
             try {
@@ -143,22 +143,10 @@ public class ChatOrchestrator {
         }
     }
 
-    /**
-     * 화면에 보낼 답변 글자. thinking 블록(생각 과정, 서명)은 답변이 아니므로 뺍니다.
-     *
-     * <p>Spring AI 1.0 은 thinking 블록도 Generation 으로 내보내고, metadata 에 {@code signature}·{@code
-     * thinking} 을 답니다.
-     */
+    /** 화면에 보낼 답변 글자. 도구 호출만 있는 조각은 글자가 없음 */
     static String visibleText(Generation generation) {
         AssistantMessage output = generation.getOutput();
-        if (output == null || output.getText() == null) {
-            return "";
-        }
-        Map<String, Object> metadata = output.getMetadata();
-        if (metadata.containsKey("signature") || Boolean.TRUE.equals(metadata.get("thinking"))) {
-            return "";
-        }
-        return output.getText();
+        return output == null || output.getText() == null ? "" : output.getText();
     }
 
     private static List<org.springframework.ai.chat.messages.Message> toSpringAi(

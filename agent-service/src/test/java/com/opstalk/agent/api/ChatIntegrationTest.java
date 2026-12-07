@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.opstalk.agent.FakeClaudeApi;
+import com.opstalk.agent.FakeOpenAiApi;
 import com.opstalk.agent.PostgresTestContainer;
 import java.io.IOException;
 import java.net.URI;
@@ -31,7 +31,7 @@ import org.springframework.test.context.DynamicPropertySource;
 /**
  * 채팅 (docs/06 6장, docs/08 8장). 20 완료 기준: 질문 → 토큰 스트리밍 (도구 없이).
  *
- * <p>Claude 대신 {@link FakeClaudeApi} 가 실제 API 형식으로 답합니다. 우리가 보내는 요청 내용도 여기서 확인합니다.
+ * <p>OpenAI 대신 {@link FakeOpenAiApi} 가 실제 API 형식으로 답합니다. 우리가 보내는 요청 내용도 여기서 확인합니다.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(PostgresTestContainer.class)
@@ -41,16 +41,16 @@ class ChatIntegrationTest {
     static final long OPERATOR = 1L;
     static final long OTHER_OPERATOR = 2L;
 
-    static final FakeClaudeApi claude = new FakeClaudeApi();
+    static final FakeOpenAiApi llm = new FakeOpenAiApi();
 
     @DynamicPropertySource
-    static void claudeUrl(DynamicPropertyRegistry registry) {
-        registry.add("spring.ai.anthropic.base-url", claude::baseUrl);
+    static void llmUrl(DynamicPropertyRegistry registry) {
+        registry.add("spring.ai.openai.base-url", llm::baseUrl);
     }
 
     @AfterAll
     static void stop() {
-        claude.stop();
+        llm.stop();
     }
 
     @LocalServerPort int port;
@@ -61,7 +61,7 @@ class ChatIntegrationTest {
 
     @BeforeEach
     void reset() {
-        claude.reset();
+        llm.reset();
         jdbc.update("DELETE FROM message");
         jdbc.update("DELETE FROM conversation");
     }
@@ -72,7 +72,7 @@ class ChatIntegrationTest {
     void 질문하면_답변을_토큰으로_스트리밍하고_기록을_저장한다() throws Exception {
         // given
         UUID conversationId = startConversation(OPERATOR);
-        claude.willAnswer("A-100 ", "재고는 ", "조회 도구가 ", "아직 없어요.");
+        llm.willAnswer("A-100 ", "재고는 ", "조회 도구가 ", "아직 없어요.");
 
         // when
         Sse sse = send(conversationId, OPERATOR, "A-100 몇 개야?", "c-1");
@@ -97,53 +97,40 @@ class ChatIntegrationTest {
         assertThat(list.get("content").get(0).get("title").asText()).isEqualTo("A-100 몇 개야?");
     }
 
-    @Test
-    void 생각_과정은_화면으로_보내지_않는다() throws Exception {
-        // given
-        UUID conversationId = startConversation(OPERATOR);
-        claude.willAnswer("답변");
-
-        // when
-        Sse sse = send(conversationId, OPERATOR, "안녕", "c-1");
-
-        // then: 가짜 서버는 답변 앞에 "SECRET-THINKING" thinking 블록을 보냄
-        assertThat(sse.raw()).doesNotContain("SECRET-THINKING").doesNotContain("SIG");
-        assertThat(sse.tokens()).isEqualTo("답변");
-    }
-
-    // ---- Claude 로 보내는 요청 ----
+    // ---- OpenAI 로 보내는 요청 ----
 
     @Test
-    void Claude_요청에는_temperature가_없고_max_tokens와_시스템_프롬프트가_있다() throws Exception {
+    void 요청에는_설정한_모델_temperature_max_tokens와_시스템_프롬프트가_있다() throws Exception {
         // given
         UUID conversationId = startConversation(OPERATOR);
 
         // when
         send(conversationId, OPERATOR, "안녕", "c-1");
 
-        // then: temperature 를 보내면 claude-sonnet-5-5 가 400 으로 거절함
-        JsonNode request = claude.requests().getFirst();
-        assertThat(request.has("temperature")).isFalse();
-        assertThat(request.get("max_tokens").asInt()).isEqualTo(16000);
-        assertThat(request.get("model").asText()).isEqualTo("claude-sonnet-5-5");
+        // then: Spring AI 기본값(gpt-4o-mini, temperature 0.7)이 아니라 우리 설정
+        JsonNode request = llm.requests().getFirst();
+        assertThat(request.get("model").asText()).isEqualTo("gpt-4.1-mini");
+        assertThat(request.get("temperature").asDouble()).isEqualTo(0.2);
+        assertThat(request.get("max_tokens").asInt()).isEqualTo(4096);
         assertThat(request.get("stream").asBoolean()).isTrue();
-        assertThat(request.get("system").toString()).contains("재고·주문 운영 도우미");
-        assertThat(request.has("thinking")).isFalse(); // 생략 = 모델 기본(adaptive)
+        JsonNode first = request.get("messages").get(0);
+        assertThat(first.get("role").asText()).isEqualTo("system");
+        assertThat(first.get("content").asText()).contains("재고·주문 운영 도우미");
     }
 
     @Test
     void 두_번째_질문에는_앞의_질문과_답변을_함께_보낸다() throws Exception {
         // given
         UUID conversationId = startConversation(OPERATOR);
-        claude.willAnswer("첫 답변");
+        llm.willAnswer("첫 답변");
         send(conversationId, OPERATOR, "첫 질문", "c-1");
-        claude.willAnswer("두 번째 답변");
+        llm.willAnswer("두 번째 답변");
 
         // when
         send(conversationId, OPERATOR, "두 번째 질문", "c-2");
 
         // then
-        JsonNode messages = claude.requests().get(1).get("messages");
+        List<JsonNode> messages = chatMessages(llm.requests().get(1));
         assertThat(messages).hasSize(3);
         assertThat(roleAndText(messages.get(0))).isEqualTo("user:첫 질문");
         assertThat(roleAndText(messages.get(1))).isEqualTo("assistant:첫 답변");
@@ -163,7 +150,7 @@ class ChatIntegrationTest {
         send(conversationId, OPERATOR, "새 질문", "c-new");
 
         // then: 최근 20개(질문6 ~ 답변15) + 새 질문
-        JsonNode messages = claude.requests().getFirst().get("messages");
+        List<JsonNode> messages = chatMessages(llm.requests().getFirst());
         assertThat(messages).hasSize(21);
         assertThat(roleAndText(messages.get(0))).isEqualTo("user:질문6");
         assertThat(roleAndText(messages.get(19))).isEqualTo("assistant:답변15");
@@ -173,7 +160,7 @@ class ChatIntegrationTest {
     // ---- 실패·중복 ----
 
     @Test
-    void 같은_clientMessageId로_다시_보내면_409이고_Claude를_다시_부르지_않는다() throws Exception {
+    void 같은_clientMessageId로_다시_보내면_409이고_LLM을_다시_부르지_않는다() throws Exception {
         // given
         UUID conversationId = startConversation(OPERATOR);
         send(conversationId, OPERATOR, "안녕", "c-1");
@@ -184,15 +171,15 @@ class ChatIntegrationTest {
         // then
         assertThat(again.status()).isEqualTo(409);
         assertThat(again.json().get("code").asText()).isEqualTo("IDEMPOTENCY_IN_PROGRESS");
-        assertThat(claude.requests()).hasSize(1);
+        assertThat(llm.requests()).hasSize(1);
         assertThat(countMessages(conversationId)).isEqualTo(2);
     }
 
     @Test
-    void Claude_호출이_실패하면_error_이벤트를_보내고_같은_메시지로_다시_보낼_수_있다() throws Exception {
+    void LLM_호출이_실패하면_error_이벤트를_보내고_같은_메시지로_다시_보낼_수_있다() throws Exception {
         // given
         UUID conversationId = startConversation(OPERATOR);
-        claude.willFail(400);
+        llm.willFail(400);
 
         // when
         Sse failed = send(conversationId, OPERATOR, "안녕", "c-1");
@@ -203,17 +190,17 @@ class ChatIntegrationTest {
                 .isEqualTo("LLM_UNAVAILABLE");
         assertThat(countMessages(conversationId)).isZero();
 
-        claude.willAnswer("이번엔 성공");
+        llm.willAnswer("이번엔 성공");
         Sse retried = send(conversationId, OPERATOR, "안녕", "c-1");
         assertThat(retried.names()).endsWith("done");
         assertThat(countMessages(conversationId)).isEqualTo(2);
     }
 
     @Test
-    void 안전상_거절되면_error_이벤트로_알린다() throws Exception {
+    void 콘텐츠_정책으로_막히면_error_이벤트로_알린다() throws Exception {
         // given
         UUID conversationId = startConversation(OPERATOR);
-        claude.willRefuse();
+        llm.willFilter();
 
         // when
         Sse sse = send(conversationId, OPERATOR, "안녕", "c-1");
@@ -241,7 +228,7 @@ class ChatIntegrationTest {
                 .isEqualTo(404);
         assertThat(getJson("/agent/conversations", OTHER_OPERATOR).get("totalElements").asInt())
                 .isZero();
-        assertThat(claude.requests()).isEmpty();
+        assertThat(llm.requests()).isEmpty();
     }
 
     @Test
@@ -375,10 +362,21 @@ class ChatIntegrationTest {
                 conversationId);
     }
 
+    /** 요청의 messages 중 시스템 프롬프트를 뺀 대화 부분 */
+    private static List<JsonNode> chatMessages(JsonNode request) {
+        List<JsonNode> result = new ArrayList<>();
+        request.get("messages")
+                .forEach(
+                        m -> {
+                            if (!"system".equals(m.get("role").asText())) {
+                                result.add(m);
+                            }
+                        });
+        return result;
+    }
+
     private static String roleAndText(JsonNode message) {
-        JsonNode content = message.get("content");
-        String text = content.isTextual() ? content.asText() : content.get(0).get("text").asText();
-        return message.get("role").asText() + ":" + text;
+        return message.get("role").asText() + ":" + message.get("content").asText();
     }
 
     private URI uri(String path) {

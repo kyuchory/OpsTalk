@@ -57,7 +57,7 @@
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | 같은 키의 첫 요청이 아직 처리 중 |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | 같은 키로 다른 내용의 요청 |
 | 502 | `DOWNSTREAM_FAILED` | 에이전트가 호출한 서비스 오류 (항목별 결과에 담김) |
-| 503 | `LLM_UNAVAILABLE` | Claude API 오류 |
+| 503 | `LLM_UNAVAILABLE` | LLM(OpenAI) API 오류 |
 | 500 | `INTERNAL_ERROR` | 그 외 |
 
 ### 1.4 목록 응답
@@ -257,7 +257,7 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 `clientMessageId`가 같은 요청이 다시 오면 새로 처리하지 않습니다(전송 버튼 연타 방지).
 
 - 스트림을 열기 전 오류는 **일반 JSON 에러**: 400 `VALIDATION_FAILED`(text 비었음·2000자 초과, clientMessageId 64자 초과), 404 `CONVERSATION_NOT_FOUND`, 409 `IDEMPOTENCY_IN_PROGRESS`(같은 clientMessageId 를 이미 받음). `Accept: text/event-stream` 으로 보내도 에러는 JSON 입니다.
-- 답변 중 실패(Claude 오류·안전 거절)는 SSE `error` 이벤트(`LLM_UNAVAILABLE`). 이때 질문은 기록에 남지 않으므로 같은 clientMessageId 로 다시 보낼 수 있습니다.
+- 답변 중 실패(LLM 오류·콘텐츠 정책 차단)는 SSE `error` 이벤트(`LLM_UNAVAILABLE`). 이때 질문은 기록에 남지 않으므로 같은 clientMessageId 로 다시 보낼 수 있습니다.
 
 응답 `text/event-stream`:
 

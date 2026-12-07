@@ -22,7 +22,7 @@ flowchart LR
   end
   GW[API Gateway<br/>JWT · route · traceId]
   AG[에이전트 서비스<br/>Spring AI]
-  LLM[(Claude API)]
+  LLM[(OpenAI API)]
   EMB[(OpenAI Embedding)]
   subgraph Saga[Kafka 코레오그래피 Saga]
     ORD[주문 서비스]
@@ -138,7 +138,7 @@ src/main/resources/
 |---|---|
 | 언어·런타임 | Java 21 |
 | 프레임워크 | Spring Boot 3.3+, Spring Data JPA, Spring Kafka, Spring Cloud Gateway (WebFlux) |
-| AI | Spring AI 1.0 (Anthropic Claude 채팅, OpenAI 임베딩, PgVectorStore) |
+| AI | Spring AI 1.0 (OpenAI 채팅·임베딩, PgVectorStore) |
 | DB | PostgreSQL 16 + pgvector, Flyway |
 | 메시징 | Apache Kafka 3.8 (KRaft, 단일 브로커) |
 | 프론트 | Vue 3, Vite, TypeScript, Pinia, Vue Router, axios, @microsoft/fetch-event-source |
@@ -148,8 +148,8 @@ src/main/resources/
 ## 6. 요청 하나가 흐르는 경로 (예: "50개 들어왔어")
 
 1. 화면 → `POST /api/agent/conversations/{id}/messages` (Gateway가 JWT 검증, `X-Trace-Id` 발급)
-2. 에이전트 → Claude: 대화 + 도구 목록
-3. Claude → `propose_receive("A-100", 50)` 선택
+2. 에이전트 → LLM(OpenAI): 대화 + 도구 목록
+3. LLM → `propose_receive("A-100", 50)` 선택
 4. 에이전트: 재고 API로 품목 확인 → `pending_action` 저장 → 확인 카드를 SSE로 화면에 전송
 5. 운영자 [예] → `POST /api/agent/actions/{id}/confirm`
 6. 에이전트 → 재고 서비스 `POST /stocks/A-100/receipts` (`Idempotency-Key` = actionId:1)

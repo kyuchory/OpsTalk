@@ -1,10 +1,10 @@
-# 테스트 프로필: DB 는 Testcontainers, Claude API 는 FakeClaudeApi (가짜 서버)
+# 테스트 프로필: DB 는 Testcontainers, OpenAI API 는 FakeOpenAiApi (가짜 서버)
 spring:
   datasource:
     hikari:
       connection-init-sql: SET search_path = agent_svc, public   # 실제 agent_user 와 같은 search_path
   ai:
-    anthropic:
+    openai:
       api-key: test-key
     retry:
       max-attempts: 1                # 실패 테스트가 재시도로 느려지지 않게
