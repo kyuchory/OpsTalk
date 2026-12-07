@@ -1,0 +1,5 @@
+# 테스트 프로필: DB 는 Testcontainers 가 띄움 (@ServiceConnection)
+spring:
+  datasource:
+    hikari:
+      schema: order_svc            # 실제 order_user 처럼 search_path = order_svc

@@ -52,13 +52,14 @@ public class Order {
 
     private Instant pendingSince;      // 타임아웃 판단 기준
     private int retryCount;
-    private String shortReason;
+    @Enumerated(EnumType.STRING)
+    private StockShortReason shortReason;   // common/event/type enum (INSUFFICIENT / UNKNOWN_SKU)
     private Instant updatedAt;
     // ... customerId, customerName, sku, productName, quantity, channel, createdBy, createdAt
 
     // ── 생성: 항상 PENDING으로 시작 ──
     public static Order create(Customer customer, String sku, String productName,
-                               int quantity, Channel channel, Long operatorId, Instant now) {
+                               int quantity, OrderChannel channel, Long operatorId, Instant now) {
         Order o = new Order();
         o.status = OrderStatus.PENDING;     // 등록 직후 상태
         o.pendingSince = now;               // 타임아웃 계산 시작
@@ -76,7 +77,7 @@ public class Order {
     }
 
     // ── 재고 예약 실패 → 보류 ──
-    public boolean markStockShort(String reason, Instant now) {
+    public boolean markStockShort(StockShortReason reason, Instant now) {
         if (status != OrderStatus.PENDING) return false;
         status = OrderStatus.STOCK_SHORT;
         shortReason = reason;

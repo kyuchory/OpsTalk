@@ -46,19 +46,29 @@
 ### 리포지토리
 
 ```java
-public interface OrderRepository extends JpaRepository<Order, Long> {
-
-    // SELECT ... FROM orders WHERE order_id = ? FOR UPDATE
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000")) // 3초 넘게 못 잡으면 예외
-    @Query("select o from Order o where o.orderId = :id")
-    Optional<Order> findByIdForUpdate(@Param("id") Long id);
+public interface OrderRepository extends JpaRepository<Order, Long>, OrderLocking {
 
     // 타임아웃 대상 ID만 먼저 가져옴 (잠그지 않음, 처리는 한 건씩 잠가서)
     @Query("select o.orderId from Order o where o.status = 'PENDING' and o.pendingSince < :limit")
     List<Long> findTimeoutCandidates(@Param("limit") Instant limit);
 }
+
+// Spring Data 조각(fragment): 이름 규칙(Impl)으로 OrderRepository 에 붙음
+class OrderLockingImpl implements OrderLocking {
+
+    // SELECT ... FROM orders WHERE order_id = ? FOR UPDATE, 3초 넘게 못 잡으면 예외
+    public Optional<Order> findByIdForUpdate(long orderId) {
+        jdbc.execute("SET LOCAL lock_timeout = 3000");          // 이 트랜잭션에만
+        Order order = entityManager.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+        jdbc.execute("SET LOCAL lock_timeout = DEFAULT");       // 같은 트랜잭션의 다른 문장에는 한도 없음
+        return Optional.ofNullable(order);
+    }
+}
 ```
+
+> **`@QueryHints(jakarta.persistence.lock.timeout = 3000)`를 쓰지 않는 이유**: Hibernate 6.6의 PostgreSQL 방언은 0(즉시 실패)과 SKIP LOCKED만 반영하고 양수 값은 무시합니다. PostgreSQL에 `FOR UPDATE WAIT n` 문법이 없기 때문입니다. 그래서 힌트만 두면 **한도 없이 기다립니다.** `IdempotencyExecutor`와 같이 `SET LOCAL lock_timeout`으로 겁니다(07a에서 확인, `OrderRepositoryIntegrationTest`).
+>
+> 3초를 넘기면 PostgreSQL이 `55P03 lock_not_available`을 내고 Spring은 `PessimisticLockingFailureException`으로 바꿉니다. 트랜잭션은 이미 실패 상태라 롤백됩니다. API 응답은 409로 정했고 에러 코드는 06 계약 PR에서 추가합니다(12 출고·취소·재처리에서 사용). 리스너에서 나면 공통 오류 처리기가 1초 간격 3번 다시 시도합니다(9장).
 
 ### 출고 유스케이스 (API)
 
@@ -607,7 +617,7 @@ public DefaultErrorHandler kafkaErrorHandler() {
 | 항목 | 값 |
 |---|---|
 | 격리 수준 | READ COMMITTED (PostgreSQL 기본) |
-| 잠금 대기 | 3초. PostgreSQL 에서는 JPA 힌트 `jakarta.persistence.lock.timeout` 의 양수 값이 무시되므로, 트랜잭션 첫머리에 `SET LOCAL lock_timeout` 을 실행합니다 (재고: `LockTimeouts.limit(SAGA)`) |
+| 잠금 대기 | 3초. `SET LOCAL lock_timeout` 으로 겁니다 (JPA 힌트는 PostgreSQL 에서 무시됨, 3장). 주문: `OrderLockingImpl`, 재고 Saga: `LockTimeouts.limit(SAGA)` |
 | 트랜잭션 안에서 금지 | 외부 HTTP 호출, Kafka 직접 전송, LLM 호출 |
 | 리스너 트랜잭션 | application 서비스 메서드의 `@Transactional`. Kafka 트랜잭션은 쓰지 않음 (Outbox로 대체) |
 
