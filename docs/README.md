@@ -45,6 +45,7 @@
 | 버전 | 날짜 | 변경 |
 |---|---|---|
 | v0.9.0 | 2026-12-07 | 에러 코드 `ORDER_BUSY`(409) 추가: 다른 작업이 같은 주문을 잡고 있어 잠금 대기 3초를 넘김. 같은 키로 다시 보내면 처리됨 (06 1.3, 07 3장, 12). 기존 코드는 그대로(호환). common `ErrorCode`·`frontend/src/api/types.ts` 함께 수정. |
+| v0.8.2 | 2026-12-07 | 재고 측 Saga(`feat/13-stock-saga`) 반영. Saga 잠금 대기 3초 메모(07), 13 항목 완료(12). |
 | v0.8.1 | 2026-12-07 | 주문 엔티티·조회 API(`feat/07a-order-query`) 반영. 07 3장: 주문 잠금 대기 3초를 `@QueryHints` 대신 `SET LOCAL lock_timeout`으로 구현(Hibernate 6.6 PostgreSQL 방언이 양수 lock.timeout을 무시해 한도 없이 기다림), 대기 초과 시 동작. 03 1장 엔티티 예시의 `shortReason`·`channel`을 common enum(`StockShortReason`, `OrderChannel`)으로 맞춤. 12: 07을 07a(엔티티·조회)·07b(등록)로 쪼갬. |
 | v0.8.0 | 2026-12-07 | readModel 프로젝터(`feat/10-readmodel-projector`) 반영. 구현 구조 메모(09 4장), 10 항목 완료(12). |
 | v0.7.2 | 2026-12-07 | 재고 입고 시 `StockReceived` 발행 반영(`feat/09b-stock-received`). 09 항목 완료, 시드 입고 이벤트의 `operatorId`는 null (12). |
