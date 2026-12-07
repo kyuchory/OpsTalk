@@ -59,6 +59,8 @@ class StockApiIntegrationTest {
         jdbc.update("DELETE FROM stock_receipt");
         jdbc.update("DELETE FROM idempotency_record");
         jdbc.update("DELETE FROM outbox");
+        jdbc.update("DELETE FROM stock_reservation");
+        jdbc.update("DELETE FROM processed_events");
         jdbc.update("UPDATE stock SET on_hand = 0, reserved = 0, version = 0");
     }
 
