@@ -29,6 +29,8 @@ spring:
 opstalk:
   idempotency:
     enabled: true                  # idempotency_record 테이블 있음 (V1). 입고 API 🔑
+  outbox:
+    enabled: true                  # 재고 이벤트 발행 (outbox 테이블 V1, 릴레이 0.5초)
 
 stock:
   seed:
