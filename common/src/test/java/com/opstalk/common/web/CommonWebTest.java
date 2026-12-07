@@ -60,6 +60,26 @@ class CommonWebTest {
     }
 
     @Test
+    void Accept가_SSE여도_에러는_JSON으로_돌려준다() {
+        // given: SSE 를 여는 화면은 Accept: text/event-stream 만 보냄 (채팅·알림 스트림)
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(java.util.List.of(MediaType.TEXT_EVENT_STREAM));
+
+        // when
+        ResponseEntity<String> res =
+                rest.exchange(
+                        "/test/orders/1023",
+                        HttpMethod.GET,
+                        new HttpEntity<>(headers),
+                        String.class);
+
+        // then: 406 이 아니라 원래 에러(404)와 JSON 본문
+        assertThat(res.getStatusCode().value()).isEqualTo(404);
+        assertThat(res.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_JSON);
+        assertThat(res.getBody()).contains("\"code\":\"ORDER_NOT_FOUND\"");
+    }
+
+    @Test
     void 요청_본문_검증_실패는_필드별_사유를_담는다() {
         ResponseEntity<ErrorResponse> res =
                 post(
