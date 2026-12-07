@@ -118,7 +118,8 @@ SELECT o.order_id, o.customer_name, o.customer_grade, o.sku, o.product_name,
   LEFT JOIN readmodel.stock_snapshot s ON s.sku = o.sku
  WHERE o.status = 'STOCK_SHORT'
    AND (:sku IS NULL OR o.sku = :sku)
- ORDER BY (o.customer_grade = 'PRIORITY') DESC, o.created_at;   -- 정책 3항 순서
+ ORDER BY (o.customer_grade = 'PRIORITY') DESC, o.created_at, o.order_id   -- 정책 3항 순서
+ LIMIT 50;                                                        -- LLM 에 보내는 양 제한
 
 -- summarize_stock_short: 품목별 보류 건수·수량 vs 가용
 SELECT o.sku, MAX(o.product_name) AS product_name,
@@ -128,7 +129,7 @@ SELECT o.sku, MAX(o.product_name) AS product_name,
   LEFT JOIN readmodel.stock_snapshot s ON s.sku = o.sku
  WHERE o.status = 'STOCK_SHORT'
  GROUP BY o.sku
- ORDER BY short_qty DESC;
+ ORDER BY short_qty DESC, o.sku;
 
 -- list_stock
 SELECT sku, product_name, on_hand, reserved, available, updated_at
