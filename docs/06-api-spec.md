@@ -149,6 +149,9 @@
 // 200
 { "orderId": 1023, "status": "CANCELLED", "previousStatus": "CONFIRMED" }
 ```
+- 400 `VALIDATION_FAILED`(memo 200자 초과). 메모는 저장 컬럼이 없어 로그에만 남습니다.
+
+출고·취소·재처리 공통: 주문을 잠그고(최대 3초, [07](07-concurrency-idempotency.md) 3장) 처리합니다. 404 `ORDER_NOT_FOUND`, 401 `UNAUTHENTICATED`(`X-Operator-Id` 없음), 409 `ORDER_BUSY`(다른 작업이 같은 주문을 처리 중. 같은 키로 다시 보내면 처리됨).
 
 ### GET `/customers?name=OO` — 거래처 검색 (부분 일치)
 ```json
