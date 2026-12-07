@@ -1,15 +1,32 @@
 package com.opstalk.stock.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.opstalk.common.event.EnvelopeReader;
+import com.opstalk.common.event.EventEnvelope;
+import com.opstalk.common.event.EventTypes;
+import com.opstalk.common.event.Snapshot;
+import com.opstalk.common.event.Topics;
+import com.opstalk.common.event.payload.StockReceivedPayload;
 import com.opstalk.common.web.ErrorResponse;
+import com.opstalk.stock.KafkaTestContainer;
 import com.opstalk.stock.PostgresTestContainer;
 import com.opstalk.stock.application.StockCommandService;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.kafka.KafkaConnectionDetails;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Import;
@@ -22,9 +39,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
-/** 재고 API (docs/06 4장). 09 완료 기준: 같은 키 입고 2회 → 1회 반영 */
+/** 재고 API (docs/06 4장). 09 완료 기준: 입고 → stock-events 에 StockReceived · 같은 키 입고 2회 → 1회 반영 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestContainer.class)
+@Import({PostgresTestContainer.class, KafkaTestContainer.class})
 @ActiveProfiles("test")
 class StockApiIntegrationTest {
 
@@ -33,11 +50,15 @@ class StockApiIntegrationTest {
     @Autowired TestRestTemplate rest;
     @Autowired JdbcTemplate jdbc;
     @Autowired StockCommandService stockCommandService;
+    @Autowired KafkaConnectionDetails kafka;
+    @Autowired EnvelopeReader envelopeReader;
+    @Autowired ObjectMapper objectMapper;
 
     @BeforeEach
     void reset() {
         jdbc.update("DELETE FROM stock_receipt");
         jdbc.update("DELETE FROM idempotency_record");
+        jdbc.update("DELETE FROM outbox");
         jdbc.update("UPDATE stock SET on_hand = 0, reserved = 0, version = 0");
     }
 
@@ -104,6 +125,7 @@ class StockApiIntegrationTest {
         assertThat(res.getBody().message()).isEqualTo("품목 NO-SKU을(를) 찾을 수 없습니다.");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM idempotency_record", Integer.class))
                 .isZero();
+        assertThat(outboxCount()).isZero();
     }
 
     @Test
@@ -121,6 +143,47 @@ class StockApiIntegrationTest {
         assertThat(res.getStatusCode().value()).isEqualTo(401);
         assertThat(res.getBody().code()).isEqualTo("UNAUTHENTICATED");
         assertThat(onHand(SKU)).isZero();
+    }
+
+    // ---- 이벤트 (09b) ----
+
+    @Test
+    void 입고하면_StockReceived가_stock_events로_발행된다() {
+        // when
+        ResponseEntity<ReceiptResponse> res =
+                receive(SKU, "k-event", 50, "12/3 오전 입고", "trace-receive");
+
+        // then: 봉투·페이로드가 docs/04 5장 StockReceived 와 같음
+        EventEnvelope event = awaitStockEvent(res.getBody().receiptId());
+        assertThat(event.eventType()).isEqualTo(EventTypes.STOCK_RECEIVED);
+        assertThat(event.aggregateId()).isEqualTo(SKU);
+        assertThat(event.traceId()).isEqualTo("trace-receive");
+        assertThat(event.operatorId()).isEqualTo(7L);
+        assertThat(event.payloadAs(objectMapper, StockReceivedPayload.class))
+                .isEqualTo(
+                        new StockReceivedPayload(
+                                res.getBody().receiptId(),
+                                SKU,
+                                "무선 바코드 스캐너",
+                                50,
+                                new Snapshot(50, 0, 50, 1)));
+    }
+
+    @Test
+    void 같은_키로_다시_입고해도_이벤트는_한_번만_기록된다() {
+        receive(SKU, "k-event-twice", 50, null);
+        receive(SKU, "k-event-twice", 50, null);
+
+        assertThat(outboxCount()).isEqualTo(1);
+    }
+
+    @Test
+    void 시드_입고는_운영자_없는_이벤트로_기록된다() {
+        stockCommandService.seedIfEmpty(Map.of("B-200", 5));
+
+        String operatorId =
+                jdbc.queryForObject("SELECT payload ->> 'operatorId' FROM outbox", String.class);
+        assertThat(operatorId).isNull();
     }
 
     // ---- 조회 ----
@@ -231,7 +294,15 @@ class StockApiIntegrationTest {
 
     private ResponseEntity<ReceiptResponse> receive(
             String sku, String key, int quantity, String memo) {
+        return receive(sku, key, quantity, memo, null);
+    }
+
+    private ResponseEntity<ReceiptResponse> receive(
+            String sku, String key, int quantity, String memo, String traceId) {
         HttpHeaders headers = headers(key, true);
+        if (traceId != null) {
+            headers.add("X-Trace-Id", traceId);
+        }
         return rest.exchange(
                 "/stocks/" + sku + "/receipts",
                 HttpMethod.POST,
@@ -271,6 +342,40 @@ class StockApiIntegrationTest {
 
     private int onHand(String sku) {
         return jdbc.queryForObject("SELECT on_hand FROM stock WHERE sku = ?", Integer.class, sku);
+    }
+
+    private int outboxCount() {
+        return jdbc.queryForObject("SELECT count(*) FROM outbox", Integer.class);
+    }
+
+    /** stock-events 를 처음부터 읽어 이 입고의 StockReceived 를 찾을 때까지 기다림 (릴레이 0.5초 주기) */
+    private EventEnvelope awaitStockEvent(long receiptId) {
+        Map<String, Object> config =
+                Map.of(
+                        ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                        String.join(",", kafka.getBootstrapServers()),
+                        ConsumerConfig.GROUP_ID_CONFIG,
+                        "test-" + UUID.randomUUID(),
+                        ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                        "earliest");
+        List<EventEnvelope> found = new ArrayList<>();
+        try (KafkaConsumer<String, String> consumer =
+                new KafkaConsumer<>(config, new StringDeserializer(), new StringDeserializer())) {
+            consumer.subscribe(List.of(Topics.STOCK_EVENTS));
+            await().atMost(Duration.ofSeconds(20))
+                    .until(
+                            () -> {
+                                for (ConsumerRecord<String, String> record :
+                                        consumer.poll(Duration.ofMillis(500))) {
+                                    EventEnvelope e = envelopeReader.read(record);
+                                    if (e.payload().path("receiptId").asLong() == receiptId) {
+                                        found.add(e);
+                                    }
+                                }
+                                return !found.isEmpty();
+                            });
+        }
+        return found.get(0);
     }
 
     private int receiptCount() {

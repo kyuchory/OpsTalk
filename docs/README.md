@@ -45,6 +45,7 @@
 | 버전 | 날짜 | 변경 |
 |---|---|---|
 | v0.8.0 | 2026-12-07 | readModel 프로젝터(`feat/10-readmodel-projector`) 반영. 구현 구조 메모(09 4장), 10 항목 완료(12). |
+| v0.7.2 | 2026-12-07 | 재고 입고 시 `StockReceived` 발행 반영(`feat/09b-stock-received`). 09 항목 완료, 시드 입고 이벤트의 `operatorId`는 null (12). |
 | v0.7.1 | 2026-12-04 | Outbox·Inbox·Kafka 공통 설정(`feat/04-common-outbox-inbox`) 반영. outbox·processed_events는 JPA 엔티티 없이 JDBC로 처리(`@EntityScan` 불필요, 02 7장·01 4장). Outbox는 `opstalk.outbox.enabled: true`인 서비스에만 등록, 설정 키 `opstalk.outbox.*`(07 8장). 릴레이 헤더에 `traceId` 추가. Kafka 기본값은 common이 가장 낮은 우선순위로 제공 — 서비스 yml에는 bootstrap·group-id만(07 9장). 계약(04·06) 변경 없음. |
 | v0.7.0 | 2026-12-04 | 재고 API(`feat/09-stock-api`) 반영. 06 4장: 입고 이력 응답 형태·`receivedBy` 0 = 시스템, 입고 401(운영자 없음), 다건·검색 규칙. 목록 응답 공통 record `common.web.PageResponse`. 조건부 UPDATE는 JdbcTemplate 조각으로 구현(07). 시드 러너는 프로필 대신 `stock.seed.enabled`(09). `types.ts`에 `StockReceiptHistory`. |
 | v0.6.1 | 2026-12-04 | 멱등성(`feat/06-common-idempotency`) 반영. 같은 키 판단에 메서드·경로 포함, 첫 요청 대기 한도 `lock-timeout`(기본 10초 → 409), 서비스별 켜기 설정 `opstalk.idempotency.enabled` (07, 12, 14). Testcontainers 1.21.4로 올림(Docker 29 호환). |

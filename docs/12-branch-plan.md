@@ -298,9 +298,9 @@ flowchart LR
 - [x] `StockRepository` 조건부 UPDATE ... RETURNING 4종(JdbcTemplate 조각 `StockQuantityUpdates`) + **DB 테스트(가용 부족 시 0행, CHECK 제약 위반 불가, 동시 예약 2건 → 1건)**
 - [x] API: `GET /stocks/{sku}`, `GET /stocks?skus=`, `GET /products?q=`, `POST /stocks/{sku}/receipts`(멱등), `GET /stocks/{sku}/receipts`
 - [x] 시드 러너(입고 로직으로 초기 수량, `stock.seed.enabled`, 테스트에서 끔)
-- [ ] 입고 시 `StockReceived` outbox → **04 머지 후 `feat/09b-stock-received`** (`StockCommandService.receive`의 TODO 한 곳)
+- [x] 입고 시 `StockReceived` outbox (`feat/09b-stock-received`, `opstalk.outbox.enabled: true`). 시드 입고 이벤트의 `operatorId`는 null(시스템)
 
-**DoD**: curl 입고 → Kafka UI에 StockReceived (09b) · 같은 키 입고 2회 → 1회 반영 ✅
+**DoD**: curl 입고 → Kafka UI에 StockReceived ✅ · 같은 키 입고 2회 → 1회 반영 ✅
 
 #### `feat/10-readmodel-projector` · 사람 2
 - [x] Flyway(`ddl/readmodel.sql`), projector_user 실행 · agent_user SELECT 확인 (INSERT·`stock_svc` 접근은 거부됨)
