@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.9.5** · 기준일: 2026-12-07
+> 문서 버전: **v0.9.6** · 기준일: 2026-12-07
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,7 +44,8 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
-| v0.9.5 | 2026-12-07 | 에이전트 조회 도구(`feat/21-agent-read-tools`) 반영. 08 4장: 서비스 주소 설정을 코드와 맞춤(`services.*`, 연결 2초·응답 5초), 6.1 구현 메모(도구 등록 `AgentTools`, 없음·실패를 값으로). 08 5장 프롬프트 5항·6장: `get_stock` 이 그 품목을 기다리는 보류 주문 건수·수량도 함께 줌. 06 6장: `/agent/views/*` 응답 예시. 09 5장: 보류 주문 조회 최대 50건·정렬 보조키. types.ts readModel 조회 타입 추가. 21 항목 완료(12). |
+| v0.9.6 | 2026-12-07 | 에이전트 조회 도구(`feat/21-agent-read-tools`) 반영. 08 4장: 서비스 주소 설정을 코드와 맞춤(`services.*`, 연결 2초·응답 5초), 6.1 구현 메모(도구 등록 `AgentTools`, 없음·실패를 값으로). 08 5장 프롬프트 5항·6장: `get_stock` 이 그 품목을 기다리는 보류 주문 건수·수량도 함께 줌. 06 6장: `/agent/views/*` 응답 예시. 09 5장: 보류 주문 조회 최대 50건·정렬 보조키. types.ts readModel 조회 타입 추가. 21 항목 완료(12). |
+| v0.9.5 | 2026-12-07 | 출고·취소·재처리 API(`feat/12-order-commands`) 반영. 06 3장: 세 API 공통 404·401·409 `ORDER_BUSY`, 취소 memo 200자·로그만. 12 항목 완료. |
 | v0.9.4 | 2026-12-07 | 에이전트 채팅(`feat/20-agent-chat`) 반영. **LLM 을 Claude → OpenAI 로 변경**(00 D8): 키 하나(`OPENAI_API_KEY`)로 채팅·임베딩, 모델 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`). 08 4장: temperature 0.2·max-tokens 4096, 8.1 구현 메모. 06 6장: 대화 목록 응답(title, updatedAt), 스트림 전 오류는 JSON·중복 메시지 409. types.ts `Conversation` 필드 추가. 공통 에러 응답은 Accept 와 상관없이 JSON. 01·11·13·README·.env.example·compose 의 Anthropic 설정 정리. 20 항목 완료(12). |
 | v0.9.3 | 2026-12-07 | 주문 측 Saga 수신(`feat/11-order-saga`) 반영. 11 항목 완료 (12). |
 | v0.9.2 | 2026-12-07 | 06 3장 `POST /orders`: `MANUAL`인데 `X-Operator-Id` 없으면 401 `UNAUTHENTICATED`, `EXTERNAL`은 헤더 없이 받아 등록자 null (02 `created_by` 설명과 맞춤, 입고 API와 같은 방식). 새 에러 코드 없음. |

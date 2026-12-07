@@ -323,9 +323,9 @@ flowchart LR
 - [x] 테스트(**EventFixtures로 StockReserved/Failed 발행**): PENDING → CONFIRMED / PENDING → STOCK_SHORT / CANCELLED에 StockReserved → 변화 없음 / 같은 이벤트 두 번 → 이벤트 1개만 발행
 
 #### `feat/12-order-commands` · 사람 1
-- [ ] `POST /orders/{id}/cancel`, `/retry`, `/ship` (전부 멱등, 비관적 락) → OrderCancelled(previousStatus) / OrderRetryRequested / OrderShipped
-- [ ] 잠금 대기 3초 초과 → `OrderBusyException` → 409 `ORDER_BUSY` ([06](06-api-spec.md) 1.3)
-- [ ] 테스트: 허용 상태별 성공, 불허 상태 409 / **같은 주문 출고·취소 동시 요청 → 하나만 성공** / 같은 키 2회 → 1회
+- [x] `POST /orders/{id}/cancel`, `/retry`, `/ship` (전부 멱등, 비관적 락) → OrderCancelled(previousStatus) / OrderRetryRequested / OrderShipped
+- [x] 잠금 대기 3초 초과 → `OrderBusyException` → 409 `ORDER_BUSY` ([06](06-api-spec.md) 1.3)
+- [x] 테스트: 허용 상태별 성공, 불허 상태 409 / **같은 주문 출고·취소 동시 요청 → 하나만 성공** / 같은 키 2회 → 1회
 
 #### `feat/13-stock-saga` · 사람 2
 - [x] `order-events` 리스너 → `ReservationService`

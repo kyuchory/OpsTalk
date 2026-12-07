@@ -129,7 +129,8 @@ public class Order {
     /**
      * 취소: 출고 전 상태(PENDING·STOCK_SHORT·CONFIRMED)에서만.
      *
-     * @return 취소 직전 상태. OrderCancelled 의 previousStatus 로 실려 재고 측이 해제 여부를 판단합니다.
+     * @return 취소 직전 상태. OrderCancelled 와 취소 응답의 previousStatus 로 실립니다. (재고 측은 이 값이 아니라 자기 예약 행의 상태로
+     *     해제 여부를 판단합니다.)
      */
     public OrderStatus cancel(Instant now) {
         if (status != OrderStatus.PENDING

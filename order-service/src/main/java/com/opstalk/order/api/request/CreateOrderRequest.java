@@ -1,4 +1,4 @@
-package com.opstalk.order.api;
+package com.opstalk.order.api.request;
 
 import com.opstalk.common.event.type.OrderChannel;
 import com.opstalk.order.application.CreateOrderCommand;
