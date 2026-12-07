@@ -324,6 +324,7 @@ flowchart LR
 
 #### `feat/12-order-commands` · 사람 1
 - [ ] `POST /orders/{id}/cancel`, `/retry`, `/ship` (전부 멱등, 비관적 락) → OrderCancelled(previousStatus) / OrderRetryRequested / OrderShipped
+- [ ] 잠금 대기 3초 초과 → `OrderBusyException` → 409 `ORDER_BUSY` ([06](06-api-spec.md) 1.3)
 - [ ] 테스트: 허용 상태별 성공, 불허 상태 409 / **같은 주문 출고·취소 동시 요청 → 하나만 성공** / 같은 키 2회 → 1회
 
 #### `feat/13-stock-saga` · 사람 2

@@ -68,7 +68,7 @@ class OrderLockingImpl implements OrderLocking {
 
 > **`@QueryHints(jakarta.persistence.lock.timeout = 3000)`를 쓰지 않는 이유**: Hibernate 6.6의 PostgreSQL 방언은 0(즉시 실패)과 SKIP LOCKED만 반영하고 양수 값은 무시합니다. PostgreSQL에 `FOR UPDATE WAIT n` 문법이 없기 때문입니다. 그래서 힌트만 두면 **한도 없이 기다립니다.** `IdempotencyExecutor`와 같이 `SET LOCAL lock_timeout`으로 겁니다(07a에서 확인, `OrderRepositoryIntegrationTest`).
 >
-> 3초를 넘기면 PostgreSQL이 `55P03 lock_not_available`을 내고 Spring은 `PessimisticLockingFailureException`으로 바꿉니다. 트랜잭션은 이미 실패 상태라 롤백됩니다. API 응답은 409로 정했고 에러 코드는 06 계약 PR에서 추가합니다(12 출고·취소·재처리에서 사용). 리스너에서 나면 공통 오류 처리기가 1초 간격 3번 다시 시도합니다(9장).
+> 3초를 넘기면 PostgreSQL이 `55P03 lock_not_available`을 내고 Spring은 `PessimisticLockingFailureException`으로 바꿉니다. 트랜잭션은 이미 실패 상태라 롤백됩니다. API는 이 예외를 `OrderBusyException`으로 바꿔 **409 `ORDER_BUSY`**로 응답합니다([06](06-api-spec.md) 1.3, 12 출고·취소·재처리에서 사용). 멱등성 기록도 함께 롤백되므로 같은 키로 다시 보내면 처음부터 처리됩니다. 리스너에서 나면 공통 오류 처리기가 1초 간격 3번 다시 시도합니다(9장).
 
 ### 출고 유스케이스 (API)
 

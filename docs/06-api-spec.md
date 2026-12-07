@@ -51,6 +51,7 @@
 | 404 | `NOT_FOUND` | 없는 API 주소 (업무 대상이 아니라 경로 자체가 없음) |
 | 405 | `METHOD_NOT_ALLOWED` | 주소는 있지만 지원하지 않는 HTTP 메서드 |
 | 409 | `INVALID_ORDER_STATE` | 상태 전이 규칙 위반 |
+| 409 | `ORDER_BUSY` | 다른 작업이 같은 주문을 처리 중 (주문 잠금 대기 3초 초과, [07](07-concurrency-idempotency.md) 3장). 아무것도 반영되지 않았으므로 같은 `Idempotency-Key`로 다시 보내면 처리됨 |
 | 409 | `ACTION_ALREADY_HANDLED` | 이미 확인·거절된 작업 (더블클릭, 동시 확인) |
 | 409 | `ACTION_EXPIRED` | 제안 후 5분 경과 |
 | 409 | `IDEMPOTENCY_IN_PROGRESS` | 같은 키의 첫 요청이 아직 처리 중 |

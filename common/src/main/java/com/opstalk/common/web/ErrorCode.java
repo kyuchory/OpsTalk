@@ -19,6 +19,7 @@ public enum ErrorCode {
     NOT_FOUND(404, "요청한 주소를 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(405, "지원하지 않는 요청 방식입니다."),
     INVALID_ORDER_STATE(409, "현재 주문 상태에서는 할 수 없는 작업입니다."),
+    ORDER_BUSY(409, "다른 작업이 이 주문을 처리하고 있습니다. 잠시 후 다시 시도해 주세요."),
     ACTION_ALREADY_HANDLED(409, "이미 처리된 확인 작업입니다."),
     ACTION_EXPIRED(409, "확인 시간이 지났습니다."),
     IDEMPOTENCY_IN_PROGRESS(409, "같은 요청을 아직 처리하고 있습니다."),
