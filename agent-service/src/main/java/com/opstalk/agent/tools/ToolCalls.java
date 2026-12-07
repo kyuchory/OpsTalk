@@ -15,7 +15,7 @@ import org.springframework.web.client.RestClientException;
  * <ul>
  *   <li>화면에 진행 표시: SSE {@code tool} start → end (docs/06 6장)
  *   <li>traceId: 도구는 Spring AI 가 다른 스레드에서 부르므로 대화의 traceId 를 다시 열어 로그·서비스 호출에 이어 줌
- *   <li>서비스·DB 실패는 예외 대신 {@link ToolResults.Failure} 로 돌려줌
+ *   <li>서비스·DB·임베딩 실패는 예외 대신 {@link ToolResults.Failure} 로 돌려줌
  * </ul>
  */
 @Slf4j
@@ -36,6 +36,10 @@ final class ToolCalls {
             } catch (DataAccessException e) {
                 log.warn("도구 실패 tool={} cause={}", name, e.toString());
                 return new ToolResults.Failure("현황 데이터를 조회하지 못했습니다.");
+            } catch (RuntimeException e) {
+                // 임베딩(OpenAI) 오류 등. 대화는 이어 가고 원인은 로그로
+                log.error("도구 실패 tool={}", name, e);
+                return new ToolResults.Failure("조회 중 오류가 났습니다.");
             } finally {
                 sink.toolEnd(name);
             }

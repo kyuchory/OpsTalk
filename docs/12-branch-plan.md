@@ -402,9 +402,9 @@ flowchart LR
 - [ ] `/dev/action-card`에서 목 데이터로 먼저 개발 → 25 머지 후 채팅에 연결
 
 #### `feat/24-agent-rag` · 사람 2
-- [ ] `PolicyIngestor`(섹션 + 토큰 분할), `search_policy` 도구, 정책 API
-- [ ] 시드 정책 문서 5개 작성 (**재처리 우선순위·출고·취소 규칙은 사람 1이 리뷰**) + 기동 시 자동 적재
-- [ ] 테스트: "재처리 순서" 검색 → policy-01 3장 상위
+- [x] `PolicyIngestor`(섹션 + 토큰 분할), `search_policy` 도구, 정책 API
+- [x] 시드 정책 문서 5개 작성 (**재처리 우선순위·출고·취소 규칙은 사람 1이 리뷰**) + 기동 시 자동 적재
+- [x] 테스트: "재처리 순서" 검색 → policy-01 3장 상위 (실제 임베딩 1위, [08](08-agent-ai.md) 9.5)
 
 #### `fe/25-fe-chat` · 사람 2
 - [ ] 대화 목록, `sse/chatStream`(fetch-event-source), 스트리밍 말풍선, 도구 진행 표시, 기록 복원

@@ -339,9 +339,18 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 
 | 경로 | 설명 |
 |---|---|
-| GET `/agent/policies` | 문서 목록 |
+| GET `/agent/policies` | 문서 목록 (docId 순, `contentMd` 는 null) |
+| GET `/agent/policies/{docId}` | 문서 하나 (본문 포함, 정책 화면 편집용). 없으면 404 `NOT_FOUND` |
 | PUT `/agent/policies/{docId}` 🔑 | `{ "title": "...", "contentMd": "..." }` 등록·수정 → 기존 조각 삭제 후 재적재 |
-| DELETE `/agent/policies/{docId}` | 문서와 조각 삭제 |
+| DELETE `/agent/policies/{docId}` | 문서와 조각 삭제 → 204. 없는 문서여도 204 |
+
+```json
+// GET /agent/policies/{docId}, PUT 응답(contentMd 는 null)
+{ "docId": "policy-01", "title": "재고 부족 처리 기준", "contentMd": "# 재고 부족 처리 기준\n\n## 1. 보류\n...",
+  "chunkCount": 4, "updatedAt": "..." }
+```
+- docId 는 소문자·숫자·하이픈 1~50자(예: `policy-01`), title 200자, contentMd 2만 자까지. 어기면 400 `VALIDATION_FAILED`
+- PUT·DELETE 는 운영자만(`X-Operator-Id` 없으면 401). 임베딩(OpenAI) 실패 → 503 `LLM_UNAVAILABLE`, 기존 문서는 그대로
 
 ---
 

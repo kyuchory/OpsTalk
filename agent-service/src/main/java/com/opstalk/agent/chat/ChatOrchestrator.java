@@ -80,6 +80,10 @@ public class ChatOrchestrator {
                             for (Generation g : response.getResults()) {
                                 String text = visibleText(g);
                                 if (!text.isEmpty()) {
+                                    // 도구 앞에서 한 말과 도구 뒤 답변이 붙지 않게 (도구 결과를 받은 다음 LLM 응답은 새 문단)
+                                    if (recording.takeToolBreak() && !answer.isEmpty()) {
+                                        text = "\n\n" + text;
+                                    }
                                     answer.append(text);
                                     recording.token(text);
                                 }
@@ -172,11 +176,15 @@ public class ChatOrchestrator {
         return context;
     }
 
-    /** 제안 도구가 내보낸 마지막 확인 카드 ID 를 기억 → 답변 메시지에 함께 저장 (docs/08 8장 최소 기준) */
+    /**
+     * 제안 도구가 내보낸 마지막 확인 카드 ID 를 기억 → 답변 메시지에 함께 저장 (docs/08 8장 최소 기준). 도구가 실행됐는지도 기억해 답변 문단을 나눕니다.
+     */
     static final class ActionRecordingSink implements ChatStreamSink {
 
         private final ChatStreamSink delegate;
         private volatile UUID lastActionId;
+        private final java.util.concurrent.atomic.AtomicBoolean toolRan =
+                new java.util.concurrent.atomic.AtomicBoolean();
 
         ActionRecordingSink(ChatStreamSink delegate) {
             this.delegate = delegate;
@@ -186,6 +194,11 @@ public class ChatOrchestrator {
             return lastActionId;
         }
 
+        /** 마지막 답변 글자 이후 도구가 실행됐는지. 읽으면 지움 */
+        boolean takeToolBreak() {
+            return toolRan.getAndSet(false);
+        }
+
         @Override
         public void token(String text) {
             delegate.token(text);
@@ -193,6 +206,7 @@ public class ChatOrchestrator {
 
         @Override
         public void toolStart(String toolName, String label) {
+            toolRan.set(true);
             delegate.toolStart(toolName, label);
         }
 

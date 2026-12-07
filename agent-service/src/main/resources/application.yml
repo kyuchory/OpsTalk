@@ -51,6 +51,14 @@ spring:
 agent:
   history-limit: 20                # LLM 에 다시 보내는 최근 메시지 수
   chat-timeout: PT2M               # 답변 스트림 최대 시간
+  policy:                          # 정책 문서 RAG (docs/08 9장)
+    seed: true                     # 정책 문서가 하나도 없으면 resources/policies/*.md 를 기동 시 적재
+    top-k: 4                       # 검색 결과 최대 조각 수
+    similarity-threshold: 0.35     # 이보다 덜 비슷한 조각은 버림. 실제 임베딩 측정: 관련 질문 1위 0.40 이상, 무관 질문 0.27 이하 (08 9.3)
+
+opstalk:
+  idempotency:
+    enabled: true                  # idempotency_record 테이블 있음 (V1). 정책 문서 PUT 🔑, 22 확인 API 🔑
 
 services:                          # 조회 도구가 부르는 원본 서비스 (client/)
   order-url: ${ORDER_SERVICE_URL:http://localhost:8081}

@@ -113,17 +113,19 @@ services:                                # 도구가 부르는 원본 서비스 
 
 [원칙]
 1. 숫자(재고, 주문 수, 상태)는 반드시 도구로 조회한 값만 말한다. 추측하지 않는다.
+   쓸 수 있는 조회 도구가 없거나 조회에 실패하면, 숫자를 말하지 말고 지금은 확인할 수 없다고 말한다.
 2. 데이터를 바꾸는 일(주문 등록, 입고, 재처리, 출고, 취소)은 직접 하지 않는다.
    반드시 propose_* 도구로 제안하고, 사용자가 화면의 확인 버튼을 눌러야 실행된다.
    "처리했습니다"라고 말하지 말고 "아래 내용으로 진행할까요?"라고 말한다.
 3. 수량, 거래처, 품목 중 하나라도 불분명하면 제안하지 말고 되묻는다.
-4. 처리 기준·순서·규칙을 판단해야 하면 search_policy로 근거를 찾고, 답변에 출처 문서명을 붙인다.
+4. 처리 기준·순서·규칙, 용어 뜻, 문제가 생겼을 때 대응 방법을 물으면 search_policy로 근거를 찾고, 답변 끝에 (출처: 문서 제목 > 섹션) 을 붙인다.
    근거를 못 찾으면 그렇다고 말한다.
 5. 재고 수량 질문 중 품목 하나를 콕 집으면 get_stock(원본), 여러 품목이나 조건 검색이면 list_stock을 쓴다.
    재고를 답할 때 그 품목을 기다리는 재고 부족 보류 주문이 있으면 건수와 수량을 함께 알린다.
 6. 상태 이름은 한국어로 바꿔 말한다: PENDING=처리 중, CONFIRMED=확정, STOCK_SHORT=재고 부족 보류,
    SHIPPED=출고 완료, CANCELLED=취소, TIMEOUT=시간 초과 취소.
 7. 답변은 짧게. 핵심 숫자 → 필요하면 제안 순서.
+8. 도구가 필요하면 먼저 부르고 결과를 본 뒤 답한다. 도구를 부르기 전에 짐작으로 답하거나 "확인해 보겠습니다"라고 말하지 않는다.
 ```
 
 ## 6. 도구 명세
@@ -390,8 +392,8 @@ public class PolicyIngestor {
 public List<PolicyHit> searchPolicy(String question, ToolContext ctx) {
     List<Document> hits = vectorStore.similaritySearch(SearchRequest.builder()
             .query(question)
-            .topK(4)                       // 상위 4개 조각
-            .similarityThreshold(0.55)     // 이보다 먼 조각은 버림 → "근거 없음"을 정직하게
+            .topK(4)                       // 상위 4개 조각 (agent.policy.top-k)
+            .similarityThreshold(0.35)     // 이보다 먼 조각은 버림 → "근거 없음"을 정직하게 (agent.policy.similarity-threshold)
             .build());
     return hits.stream()
             .map(d -> new PolicyHit((String) d.getMetadata().get("title"),
@@ -423,6 +425,30 @@ public List<PolicyHit> searchPolicy(String question, ToolContext ctx) {
 ```
 
 시드 문서 목록: `policy-01-stock-short.md`, `policy-02-ship-cancel.md`, `policy-03-customers.md`, `policy-04-glossary.md`, `policy-05-incident.md`. 서버 시작 시 `policy_document`가 비어 있으면 자동 적재합니다.
+
+### 9.5 구현 메모 (24에서 결정)
+
+- **구성**: `rag/PolicyIngestor`(분할·임베딩·적재), `rag/PolicySeeder`(기동 시 시드), `tools/PolicyTools`(`search_policy`), `api/PolicyController`(06 6장). 시드 원문은 `agent-service/src/main/resources/policies/policy-NN-*.md` — 파일 이름 앞부분이 docId, 첫 `# ` 줄이 제목.
+- **분할**: `## ` 섹션 단위 → 400토큰 넘는 섹션만 `TokenTextSplitter` 로 다시 자름. 시드 섹션은 모두 짧아 **섹션 1개 = 조각 1개**(5문서 22조각). 조각 본문 앞에 `문서 제목 > 섹션 제목` 을 붙여 짧은 섹션도 검색되게 함. 메타데이터 `docId`, `title`, `section` (확인 카드 `basis` 의 source·section 으로 그대로 씀).
+- **재적재**: 같은 docId 로 올리면 기존 조각 삭제 → 새로 적재를 한 트랜잭션에서. 임베딩이 실패하면 503 `LLM_UNAVAILABLE` 이고 기존 문서·조각은 그대로. 같은 문서 동시 수정은 `pg_advisory_xact_lock(hashtext(docId))` 로 줄 세움.
+- **시드**: `policy_document` 가 비어 있으면 5개를 **한 트랜잭션**으로 적재(전부 또는 없음). 키가 없거나 OpenAI 가 실패해도 서버는 뜨고 다음 기동 때 다시 시도. 테스트 프로필은 끔(`agent.policy.seed: false`).
+- **유사도 기준 0.35** (초안 0.55 에서 변경): 실제 `text-embedding-3-small` 로 시드 문서를 적재해 측정한 코사인 유사도.
+
+  | 질문 | 1위 조각 | 점수 |
+  |---|---|---|
+  | 재고 부족 주문 재처리 우선순위 | 재고 부족 처리 기준 > 3. 재처리 우선순위 | 0.736 |
+  | 보류 주문 재처리 순서는? | 재고 부족 처리 기준 > 3. 재처리 우선순위 | 0.645 |
+  | 출고한 주문도 취소할 수 있어? | 출고·취소 규칙 > 4. 확정 주문 취소 (2위 3. 취소 가능 상태 0.684) | 0.699 |
+  | 확인 카드 일부만 실패했어 | 이상 상황 대응 절차 > 3. 확인 카드 일부 실패 | 0.702 |
+  | 주문이 처리 중에서 안 넘어가 | 이상 상황 대응 절차 > 1. 주문이 처리 중에서 멈춤 | 0.656 |
+  | 우선 거래처가 어디야? | 거래처별 조건 > 4 / 1 | 0.499 |
+  | TIMEOUT 이 뭐야? | 출고·취소 규칙 > 6. 시간 초과 | 0.402 |
+  | 점심 메뉴 추천해줘 (무관) | - | 0.270 |
+  | 내일 날씨 어때? (무관) | - | 0.216 |
+
+  관련 질문의 1위는 0.40 이상, 무관 질문은 0.27 이하라 그 사이로 정했습니다. 0.55 였다면 "TIMEOUT 이 뭐야?", "우선 거래처" 질문이 근거 없음이 됩니다. 문서를 크게 바꾸면 다시 재 봅니다.
+- **자동 테스트**는 `FakeOpenAiApi` 의 글자 바이그램 가짜 임베딩이라 의미 순위는 보장하지 않습니다(흐름만 확인). 순위는 위 표처럼 실제 임베딩으로 확인합니다.
+- **답변 문단**: 모델이 도구를 부르기 전에 먼저 말하는 경우가 있어(gpt-4.1-mini, 프롬프트 8항으로 줄였지만 가끔 남음), 도구 뒤 답변 앞에 빈 줄을 넣어 붙지 않게 했습니다(`ChatOrchestrator`).
 
 ## 10. 안전장치 요약
 

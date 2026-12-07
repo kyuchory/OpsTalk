@@ -8,3 +8,7 @@ spring:
       api-key: test-key
     retry:
       max-attempts: 1                # 실패 테스트가 재시도로 느려지지 않게
+
+agent:
+  policy:
+    seed: false                      # 시드 적재는 RAG 테스트에서만 (임베딩 호출이 생김)
