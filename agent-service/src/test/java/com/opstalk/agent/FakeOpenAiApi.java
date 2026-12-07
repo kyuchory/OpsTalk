@@ -62,6 +62,38 @@ public class FakeOpenAiApi {
         replies.add(new Reply(200, "text/event-stream", stream("stop", tokens)));
     }
 
+    /**
+     * 다음 요청에 답 대신 도구 호출을 요청 (finish_reason=tool_calls). 실제 API 처럼 인자를 두 조각으로 나눠 보냅니다. Spring AI 가
+     * 도구를 실행하고 결과를 담아 다시 요청하므로, 그 요청에 줄 답을 이어서 {@link #willAnswer} 로 넣습니다.
+     *
+     * @param argumentsJson 도구 인자 JSON, 예: {@code {"sku":"A-100"}}
+     */
+    public void willCallTool(String toolName, String argumentsJson) {
+        StringBuilder sse = new StringBuilder();
+        String callId = "call_" + toolName;
+        chunk(
+                sse,
+                "{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"index\":0,\"id\":"
+                        + quote(callId)
+                        + ",\"type\":\"function\",\"function\":{\"name\":"
+                        + quote(toolName)
+                        + ",\"arguments\":\"\"}}]}",
+                null);
+        int half = argumentsJson.length() / 2;
+        for (String part :
+                new String[] {argumentsJson.substring(0, half), argumentsJson.substring(half)}) {
+            chunk(
+                    sse,
+                    "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":"
+                            + quote(part)
+                            + "}}]}",
+                    null);
+        }
+        chunk(sse, "{}", "tool_calls");
+        sse.append("data: [DONE]\n\n");
+        replies.add(new Reply(200, "text/event-stream", sse.toString()));
+    }
+
     /** 다음 요청을 콘텐츠 정책으로 막음 (답변 없음, finish_reason=content_filter) */
     public void willFilter() {
         replies.add(new Reply(200, "text/event-stream", stream("content_filter")));

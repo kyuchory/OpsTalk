@@ -379,10 +379,10 @@ flowchart LR
 **DoD**: curl `-N`으로 질문 → 토큰 스트리밍 (도구 없이)
 
 #### `feat/21-agent-read-tools` · 사람 2
-- [ ] `client/StockClient`, `client/OrderClient`의 **조회 메서드** (쓰기 메서드는 22에서 사람 1이 추가)
-- [ ] `ReadModelQueries`(SELECT 전용), views API(`/agent/views/*`)
-- [ ] 조회 도구 8종 + `tool` 진행 이벤트
-- [ ] 테스트: 도구 단위(WireMock) / 수동: "A-100 몇 개야?"
+- [x] `client/StockClient`, `client/OrderClient`의 **조회 메서드** (쓰기 메서드는 22에서 사람 1이 추가)
+- [x] `ReadModelQueries`(SELECT 전용), views API(`/agent/views/*`)
+- [x] 조회 도구 8종 + `tool` 진행 이벤트 (새 도구 클래스는 `implements AgentTools`, [08](08-agent-ai.md) 6.1)
+- [x] 테스트: 도구 단위(가짜 서비스 `FakeServiceApi`) / 수동: "A-100 몇 개야?"
 
 ---
 

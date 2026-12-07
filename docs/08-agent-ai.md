@@ -99,10 +99,11 @@ agent:
   history-limit: 20                      # LLM에 보내는 최근 메시지 수
   chat-timeout: PT2M                     # 답변 스트림 최대 시간
   action-ttl: PT5M                       # 확인 카드 유효 시간
-  clients:
-    order-base-url: http://order-service:8081
-    stock-base-url: http://stock-service:8082
-    timeout: PT3S
+services:                                # 도구가 부르는 원본 서비스 (compose 는 ORDER_SERVICE_URL·STOCK_SERVICE_URL)
+  order-url: ${ORDER_SERVICE_URL:http://localhost:8081}
+  stock-url: ${STOCK_SERVICE_URL:http://localhost:8082}
+  connect-timeout: PT2S
+  read-timeout: PT5S
 ```
 
 ## 5. 시스템 프롬프트 (초안)
@@ -178,6 +179,16 @@ public class StockTools {
 ```
 
 **도구 안에서 예외를 던지지 말고 "없음/실패"를 값으로 돌려줍니다.** 예외가 나면 대화가 끊기고, 값으로 주면 LLM이 "A-999라는 품목은 없습니다. A-100을 말씀하신 건가요?"처럼 대응할 수 있습니다.
+
+### 6.1 구현 메모 (21에서 결정)
+
+- **도구 등록**: `tools/AgentTools` 를 구현한 `@Component` 의 `@Tool` 메서드가 모든 채팅 요청에 등록됩니다(`ChatConfig`). 22 `ProposalTools`, 24 `PolicyTools` 도 `implements AgentTools` 만 하면 됩니다. 모든 도구 메서드는 마지막 인자로 `ToolContext` 를 받습니다.
+- **공통 처리** `ToolCalls.run(ctx, name, label, body)`: SSE `tool` start/end, 대화 traceId 다시 열기(도구는 Spring AI 가 다른 스레드에서 부름 → 서비스 호출 `X-Trace-Id` 로 이어짐), 서비스·DB 실패를 값으로 바꿈.
+- **반환 값**: 정상이면 조회 결과(JSON 으로 바뀌어 LLM 에 전달). 대상 없음 `{"found":false,"message":"..."}`(`ToolResults.NotFound`), 조회 실패 `{"error":"..."}`(`ToolResults.Failure`).
+- **원본 조회**(`get_stock`, `get_order`, `search_products`, `find_customer`): `client/StockClient`·`OrderClient`. 404 는 `Optional.empty()`, 그 밖은 예외 → 도구가 Failure 로. 연결 2초·응답 5초 제한.
+- **readModel 조회**: `readmodel/ReadModelQueries`(NamedParameterJdbcTemplate, `readmodel.` 스키마 이름을 붙여 SELECT). 쿼리는 09 5장과 같고, 조건은 WHERE 를 조립합니다(PostgreSQL 은 `:x IS NULL` 의 null 파라미터 타입을 추론하지 못함).
+- **건수 제한**: `search_orders` 기본 20·최대 50건 + 전체 건수(`totalCount`), `find_stock_short_orders` 최대 50건. LLM 에 보내는 양(토큰)을 줄이기 위함. `search_orders` 의 status 는 대소문자 무시, 틀리면 허용값을 Failure 로 알려 줌.
+- **테스트**: 주문·재고 서비스는 WireMock 대신 JDK `HttpServer` 로 만든 `FakeServiceApi`(가짜 OpenAI 서버와 같은 방식, 의존성 추가 없음). `FakeOpenAiApi.willCallTool()` 로 도구 호출 → 결과 재요청 → 답변까지 확인.
 
 ## 7. 확인 후 실행
 

@@ -317,6 +317,21 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 | GET `/agent/views/orders` | `status`, `sku`, `customer`, `page`, `size` | 주문 현황 (order_status) |
 | GET `/agent/views/stock-short-summary` | - | 품목별 보류 주문 수·수량 + 가용재고 |
 
+```json
+// GET /agent/views/stocks — 배열, 가용 적은 순. productName 은 주문 이벤트로 채우므로 주문이 없던 품목은 null
+[ { "sku": "B-200", "productName": "열전사 라벨 프린터", "onHand": 10, "reserved": 7, "available": 3, "updatedAt": "..." } ]
+
+// GET /agent/views/orders — 목록 응답, 최근 접수 순. customer 는 거래처 이름 부분 일치
+{ "content": [ { "orderId": 1023, "customerId": 1, "customerName": "OO상사", "customerGrade": "PRIORITY",
+                 "sku": "A-100", "productName": "무선 바코드 스캐너", "quantity": 30,
+                 "status": "STOCK_SHORT", "shortReason": "INSUFFICIENT", "createdAt": "...", "updatedAt": "..." } ],
+  "page": 0, "size": 20, "totalElements": 1 }
+
+// GET /agent/views/stock-short-summary — 배열, 보류 수량 많은 순. available 은 재고 현황에 없는 품목이면 null
+[ { "sku": "A-100", "productName": "무선 바코드 스캐너", "shortOrders": 2, "shortQuantity": 50, "available": 10 } ]
+```
+- `status` 가 주문 상태 값이 아니면 400 `VALIDATION_FAILED`. 값은 원본보다 0.5~2초 늦을 수 있습니다(09 7장).
+
 ### 정책 문서 관리 (RAG 적재)
 
 | 경로 | 설명 |

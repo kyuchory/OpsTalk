@@ -52,9 +52,11 @@ agent:
   history-limit: 20                # LLM 에 다시 보내는 최근 메시지 수
   chat-timeout: PT2M               # 답변 스트림 최대 시간
 
-services:
+services:                          # 조회 도구가 부르는 원본 서비스 (client/)
   order-url: ${ORDER_SERVICE_URL:http://localhost:8081}
   stock-url: ${STOCK_SERVICE_URL:http://localhost:8082}
+  connect-timeout: PT2S            # 서비스가 꺼져 있으면 빨리 포기 (답변이 늦어지지 않게)
+  read-timeout: PT5S
 
 management:
   endpoints:

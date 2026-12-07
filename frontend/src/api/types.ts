@@ -286,4 +286,38 @@ export interface BurstProgress {
   failed: number
 }
 
-// readModel 조회(/agent/views/*) 응답 타입은 docs/09 의 조회 테이블 기준으로 21번 브랜치에서 추가합니다.
+// ── readModel 조회 (06 6장 /agent/views/*) ─────────────────
+
+/** GET /agent/views/stocks 항목. productName 은 주문이 없던 품목이면 null */
+export interface StockRow {
+  sku: string
+  productName: string | null
+  onHand: number
+  reserved: number
+  available: number
+  updatedAt: string
+}
+
+/** GET /agent/views/orders 의 content 항목 */
+export interface OrderStatusRow {
+  orderId: number
+  customerId: number
+  customerName: string
+  customerGrade: CustomerGrade
+  sku: string
+  productName: string
+  quantity: number
+  status: OrderStatus
+  shortReason: StockShortReason | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** GET /agent/views/stock-short-summary 항목. available 은 재고 현황에 없는 품목이면 null */
+export interface StockShortSummary {
+  sku: string
+  productName: string
+  shortOrders: number
+  shortQuantity: number
+  available: number | null
+}
