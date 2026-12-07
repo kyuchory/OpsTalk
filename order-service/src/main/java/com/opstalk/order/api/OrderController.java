@@ -5,8 +5,13 @@ import com.opstalk.common.event.type.OrderStatus;
 import com.opstalk.common.idempotency.IdempotencyExecutor;
 import com.opstalk.common.web.OperatorContext;
 import com.opstalk.common.web.PageResponse;
+import com.opstalk.order.api.request.CancelOrderRequest;
+import com.opstalk.order.api.request.CreateOrderRequest;
 import com.opstalk.order.api.response.OrderAcceptedResponse;
+import com.opstalk.order.api.response.OrderCancelResponse;
 import com.opstalk.order.api.response.OrderResponse;
+import com.opstalk.order.api.response.OrderRetryResponse;
+import com.opstalk.order.api.response.OrderShipResponse;
 import com.opstalk.order.application.OrderCommandService;
 import com.opstalk.order.application.OrderQueryService;
 import com.opstalk.order.application.view.OrderView;
@@ -16,6 +21,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -29,7 +35,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 주문 API (docs/06 3장). 출고·취소·재처리는 12 에서 추가합니다. */
+/** 주문 API (docs/06 3장). 쓰기 API 는 모두 🔑 멱등이며, 출고·취소·재처리는 주문을 잠그고(최대 3초) 처리합니다. */
 @RestController
 @RequestMapping("/orders")
 @RequiredArgsConstructor
@@ -67,6 +73,64 @@ public class OrderController {
     @GetMapping("/{orderId}")
     public OrderResponse get(@PathVariable long orderId) {
         return OrderResponse.from(orderQueryService.getOrder(orderId));
+    }
+
+    /** 출고 🔑 — CONFIRMED 에서만. 아니면 409 INVALID_ORDER_STATE, 잠금 대기 초과면 409 ORDER_BUSY */
+    @PostMapping("/{orderId}/ship")
+    public ResponseEntity<OrderShipResponse> ship(
+            @PathVariable long orderId,
+            @RequestHeader(value = IdempotencyExecutor.HEADER, required = false) String key,
+            HttpServletRequest httpRequest) {
+        long operatorId = OperatorContext.require();
+        return idempotency.execute(
+                key,
+                httpRequest,
+                Map.of("orderId", orderId),
+                OrderShipResponse.class,
+                () ->
+                        ResponseEntity.ok(
+                                OrderShipResponse.from(
+                                        orderCommandService.ship(orderId, operatorId))));
+    }
+
+    /** 취소 🔑 — 출고 전(PENDING·STOCK_SHORT·CONFIRMED)에서만. 본문(memo)은 선택 */
+    @PostMapping("/{orderId}/cancel")
+    public ResponseEntity<OrderCancelResponse> cancel(
+            @PathVariable long orderId,
+            @RequestHeader(value = IdempotencyExecutor.HEADER, required = false) String key,
+            @Valid @RequestBody(required = false) CancelOrderRequest request,
+            HttpServletRequest httpRequest) {
+        long operatorId = OperatorContext.require();
+        CancelOrderRequest body = request == null ? CancelOrderRequest.EMPTY : request;
+        return idempotency.execute(
+                key,
+                httpRequest,
+                Map.of("orderId", orderId, "request", body),
+                OrderCancelResponse.class,
+                () ->
+                        ResponseEntity.ok(
+                                OrderCancelResponse.from(
+                                        orderCommandService.cancel(
+                                                orderId, body.memo(), operatorId))));
+    }
+
+    /** 재처리 🔑 — STOCK_SHORT 에서만. 202: 예약 결과는 이벤트로 나중에 결정 */
+    @PostMapping("/{orderId}/retry")
+    public ResponseEntity<OrderRetryResponse> retry(
+            @PathVariable long orderId,
+            @RequestHeader(value = IdempotencyExecutor.HEADER, required = false) String key,
+            HttpServletRequest httpRequest) {
+        long operatorId = OperatorContext.require();
+        return idempotency.execute(
+                key,
+                httpRequest,
+                Map.of("orderId", orderId),
+                OrderRetryResponse.class,
+                () ->
+                        ResponseEntity.status(HttpStatus.ACCEPTED)
+                                .body(
+                                        OrderRetryResponse.from(
+                                                orderCommandService.retry(orderId, operatorId))));
     }
 
     /** 원본 목록·다건 조회. 조건은 모두 선택이며 함께 주면 AND */
