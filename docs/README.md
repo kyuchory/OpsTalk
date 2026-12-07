@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.9.3** · 기준일: 2026-12-07
+> 문서 버전: **v0.9.4** · 기준일: 2026-12-07
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,7 +44,8 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
-| v0.9.3 | 2026-12-07 | 에이전트 채팅(`feat/20-agent-chat`) 반영. 08 4장: temperature 제거(최근 모델이 400), max-tokens 16000, 8.1 구현 메모. 06 6장: 대화 목록 응답(title, updatedAt), 스트림 전 오류는 JSON·중복 메시지 409. types.ts `Conversation` 필드 추가. 공통 에러 응답은 Accept 와 상관없이 JSON. 20 항목 완료(12). |
+| v0.9.4 | 2026-12-07 | 에이전트 채팅(`feat/20-agent-chat`) 반영. **LLM 을 Claude → OpenAI 로 변경**(00 D8): 키 하나(`OPENAI_API_KEY`)로 채팅·임베딩, 모델 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`). 08 4장: temperature 0.2·max-tokens 4096, 8.1 구현 메모. 06 6장: 대화 목록 응답(title, updatedAt), 스트림 전 오류는 JSON·중복 메시지 409. types.ts `Conversation` 필드 추가. 공통 에러 응답은 Accept 와 상관없이 JSON. 01·11·13·README·.env.example·compose 의 Anthropic 설정 정리. 20 항목 완료(12). |
+| v0.9.3 | 2026-12-07 | 주문 측 Saga 수신(`feat/11-order-saga`) 반영. 11 항목 완료 (12). |
 | v0.9.2 | 2026-12-07 | 06 3장 `POST /orders`: `MANUAL`인데 `X-Operator-Id` 없으면 401 `UNAUTHENTICATED`, `EXTERNAL`은 헤더 없이 받아 등록자 null (02 `created_by` 설명과 맞춤, 입고 API와 같은 방식). 새 에러 코드 없음. |
 | v0.9.1 | 2026-12-07 | 주문 등록(`feat/07b-order-create`) 반영. 07b 항목 완료, 운영자 헤더가 없는 외부 채널 주문은 `createdBy` null (12). |
 | v0.9.0 | 2026-12-07 | 에러 코드 `ORDER_BUSY`(409) 추가: 다른 작업이 같은 주문을 잡고 있어 잠금 대기 3초를 넘김. 같은 키로 다시 보내면 처리됨 (06 1.3, 07 3장, 12). 기존 코드는 그대로(호환). common `ErrorCode`·`frontend/src/api/types.ts` 함께 수정. |
