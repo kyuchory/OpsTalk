@@ -133,6 +133,16 @@ public class ReadModelQueries {
                                 rs.getObject("available", Integer.class)));
     }
 
+    /** 품목 하나에 걸린 재고 부족 보류 주문 (get_stock 이 원본 재고와 함께 알려 줌) */
+    public StockShortage stockShortOf(String sku) {
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) AS short_orders, COALESCE(SUM(quantity), 0) AS short_qty"
+                        + " FROM readmodel.order_status"
+                        + " WHERE status = 'STOCK_SHORT' AND sku = :sku",
+                new MapSqlParameterSource("sku", sku),
+                (rs, n) -> new StockShortage(rs.getLong("short_orders"), rs.getLong("short_qty")));
+    }
+
     /** summarize_stock_short: 품목별 보류 건수·수량 vs 가용. 보류 수량 많은 순 */
     public List<StockShortSummaryRow> summarizeStockShort() {
         return jdbc.query(

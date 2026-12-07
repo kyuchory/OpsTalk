@@ -120,6 +120,7 @@ services:                                # 도구가 부르는 원본 서비스 
 4. 처리 기준·순서·규칙을 판단해야 하면 search_policy로 근거를 찾고, 답변에 출처 문서명을 붙인다.
    근거를 못 찾으면 그렇다고 말한다.
 5. 재고 수량 질문 중 품목 하나를 콕 집으면 get_stock(원본), 여러 품목이나 조건 검색이면 list_stock을 쓴다.
+   재고를 답할 때 그 품목을 기다리는 재고 부족 보류 주문이 있으면 건수와 수량을 함께 알린다.
 6. 상태 이름은 한국어로 바꿔 말한다: PENDING=처리 중, CONFIRMED=확정, STOCK_SHORT=재고 부족 보류,
    SHIPPED=출고 완료, CANCELLED=취소, TIMEOUT=시간 초과 취소.
 7. 답변은 짧게. 핵심 숫자 → 필요하면 제안 순서.
@@ -129,7 +130,7 @@ services:                                # 도구가 부르는 원본 서비스 
 
 | 도구 | 입력 | 출처 | 반환 | 설명(LLM에게 보이는 문구 요지) |
 |---|---|---|---|---|
-| `get_stock` | sku | 재고 API (원본) | 실재고·예약·가용 | 품목 하나의 현재 재고. 작업 제안 직전에도 사용 |
+| `get_stock` | sku | 재고 API (원본) + readModel | 실재고·예약·가용 + 기다리는 보류 주문 건수·수량 | 품목 하나의 현재 재고. 작업 제안 직전에도 사용 |
 | `list_stock` | availableBelow? | readModel | 품목별 현황 | 여러 품목 현황, 부족 품목 찾기. 몇 초 늦을 수 있음 |
 | `search_products` | keyword | 재고 API | sku, 품명 | 품명으로 품목 코드 찾기 ("바코드 스캐너" → A-100) |
 | `find_customer` | name | 주문 API | 거래처 후보 | 거래처 이름으로 ID 찾기. 여러 개면 사용자에게 확인 |
@@ -186,6 +187,7 @@ public class StockTools {
 - **공통 처리** `ToolCalls.run(ctx, name, label, body)`: SSE `tool` start/end, 대화 traceId 다시 열기(도구는 Spring AI 가 다른 스레드에서 부름 → 서비스 호출 `X-Trace-Id` 로 이어짐), 서비스·DB 실패를 값으로 바꿈.
 - **반환 값**: 정상이면 조회 결과(JSON 으로 바뀌어 LLM 에 전달). 대상 없음 `{"found":false,"message":"..."}`(`ToolResults.NotFound`), 조회 실패 `{"error":"..."}`(`ToolResults.Failure`).
 - **원본 조회**(`get_stock`, `get_order`, `search_products`, `find_customer`): `client/StockClient`·`OrderClient`. 404 는 `Optional.empty()`, 그 밖은 예외 → 도구가 Failure 로. 연결 2초·응답 5초 제한.
+- **get_stock 에 보류 주문 함께**: 원본 재고에 그 품목의 STOCK_SHORT 주문 건수·수량(readModel)을 붙여 줍니다. 실제 대화에서 "75개 모두 가용"만 답하고 보류 1,998개를 빠뜨려서 추가했습니다(+ 프롬프트 5항). readModel 조회가 실패하면 그 두 값만 null.
 - **readModel 조회**: `readmodel/ReadModelQueries`(NamedParameterJdbcTemplate, `readmodel.` 스키마 이름을 붙여 SELECT). 쿼리는 09 5장과 같고, 조건은 WHERE 를 조립합니다(PostgreSQL 은 `:x IS NULL` 의 null 파라미터 타입을 추론하지 못함).
 - **건수 제한**: `search_orders` 기본 20·최대 50건 + 전체 건수(`totalCount`), `find_stock_short_orders` 최대 50건. LLM 에 보내는 양(토큰)을 줄이기 위함. `search_orders` 의 status 는 대소문자 무시, 틀리면 허용값을 Failure 로 알려 줌.
 - **테스트**: 주문·재고 서비스는 WireMock 대신 JDK `HttpServer` 로 만든 `FakeServiceApi`(가짜 OpenAI 서버와 같은 방식, 의존성 추가 없음). `FakeOpenAiApi.willCallTool()` 로 도구 호출 → 결과 재요청 → 답변까지 확인.

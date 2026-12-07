@@ -101,8 +101,12 @@ class ReadToolsIntegrationTest {
 
     @Test
     void 재고를_물으면_get_stock으로_원본을_조회해_답하고_화면에_진행을_알린다() throws Exception {
-        // given
+        // given: A-100 을 기다리는 보류 주문 2건 (다른 품목·다른 상태는 세지 않음)
         stockService.willReturn("/stocks/A-100", 200, A100);
+        order(1001, "OO상사", "PRIORITY", "A-100", 30, "STOCK_SHORT", 1);
+        order(1002, "△△유통", "NORMAL", "A-100", 40, "STOCK_SHORT", 2);
+        order(1003, "OO상사", "PRIORITY", "B-200", 5, "STOCK_SHORT", 3);
+        order(1004, "OO상사", "PRIORITY", "A-100", 9, "CONFIRMED", 4);
         llm.willCallTool("get_stock", "{\"sku\":\"A-100\"}");
         llm.willAnswer("A-100 은 ", "가용 50개예요.");
         UUID conversationId = startConversation();
@@ -127,6 +131,8 @@ class ReadToolsIntegrationTest {
         JsonNode result = objectMapper.readTree(toolMessage.get("content").asText());
         assertThat(result.get("available").asInt()).isEqualTo(50);
         assertThat(result.get("onHand").asInt()).isEqualTo(70);
+        assertThat(result.get("stockShortOrders").asLong()).isEqualTo(2);
+        assertThat(result.get("stockShortQuantity").asLong()).isEqualTo(70);
 
         // then: 재고 서비스 호출에 traceId 가 이어지고, 답변은 기록에 저장
         assertThat(stockService.requests()).hasSize(1);
