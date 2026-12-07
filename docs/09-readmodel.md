@@ -106,6 +106,8 @@ public class StockProjection {
 }
 ```
 
+> **구현(10)**: 위 코드와 규칙은 같고 구조만 나눴습니다. SQL은 `infra/OrderStatusRepository`·`StockSnapshotRepository`, Inbox·분기는 `application/OrderProjection`·`StockProjection`, 구독은 `ReadModelEventListener`(두 토픽 한 리스너, 토픽으로 분기). 주문 페이로드는 `JsonNode` 대신 계약 record(`OrderCreatedPayload` 등)로 읽습니다.
+
 ## 5. 조회 쿼리 (에이전트 `ReadModelQueries`)
 
 ```sql

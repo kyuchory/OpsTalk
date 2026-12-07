@@ -41,6 +41,7 @@ public class OrderProjection {
                 OrderCreatedPayload p = envelopeReader.payload(e, OrderCreatedPayload.class);
                 orderStatus.insertPending(p, e.occurredAt());
                 stockSnapshot.fillProductNameIfMissing(p.sku(), p.productName());
+                log.info("주문 현황 추가 orderId={} sku={}", orderId, p.sku());
                 return true;
             }
             case EventTypes.ORDER_CONFIRMED -> {
@@ -77,6 +78,7 @@ public class OrderProjection {
             log.warn("주문 행 없음, 상태 반영 건너뜀 orderId={} eventType={}", orderId, e.eventType());
             return false;
         }
+        log.info("주문 현황 반영 orderId={} status={}", orderId, status);
         return true;
     }
 }

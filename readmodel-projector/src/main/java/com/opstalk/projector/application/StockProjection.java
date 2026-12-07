@@ -47,7 +47,13 @@ public class StockProjection {
 
         boolean applied =
                 stockSnapshot.upsertIfNewer(sku, productName, snapshot, e.occurredAt()) == 1;
-        if (!applied) {
+        if (applied) {
+            log.info(
+                    "재고 현황 반영 sku={} available={} stockVersion={}",
+                    sku,
+                    snapshot.available(),
+                    snapshot.stockVersion());
+        } else {
             log.info(
                     "옛 재고 이벤트 무시 sku={} stockVersion={} eventType={}",
                     sku,
