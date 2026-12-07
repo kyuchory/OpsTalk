@@ -12,6 +12,9 @@ services:
 spring:
   application:
     name: gateway
+  autoconfigure:
+    # 로그인은 직접 구현 (auth/). spring-security 클래스가 있어 생기는 기본 계정(임시 비밀번호 로그)을 끔
+    exclude: org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration
   cloud:
     gateway:
       server:
@@ -43,10 +46,26 @@ spring:
               uri: ${services.simulator-url}
               predicates: [ "Path=/api/simulator/**" ]
 
-# 로그인·JWT 설정(auth.jwt, auth.operators)은 feat/08-gateway-auth 에서 추가 (docs/11-infra-local.md 6장)
+# 로그인 (docs/06 2장, docs/11 6장). 운영자는 설정 파일 기반 (회원 관리 없음)
 auth:
   jwt:
-    secret: ${JWT_SECRET:change-me-to-32-bytes-or-longer-secret}
+    secret: ${JWT_SECRET:change-me-to-32-bytes-or-longer-secret}   # 32바이트 이상
+    ttl: PT8H                                                       # 토큰·쿠키 8시간
+  cookie-secure: ${AUTH_COOKIE_SECURE:false}                        # https 배포면 true
+  operators:
+    # 로컬·시연용 비밀번호는 둘 다 opstalk1234. 바꾸려면 BCrypt 해시를 환경변수로 (docs/11 6장)
+    - id: 1
+      username: operator1
+      name: 김운영
+      password-hash: ${OPERATOR1_PASSWORD_HASH:{bcrypt}$2a$10$pdb.stMInyH/QGWKg7wF1uxGivVFko9tPs5FCK4nRgqfGGqiu.BDe}
+    - id: 2
+      username: operator2
+      name: 이물류
+      password-hash: ${OPERATOR2_PASSWORD_HASH:{bcrypt}$2a$10$pdb.stMInyH/QGWKg7wF1uxGivVFko9tPs5FCK4nRgqfGGqiu.BDe}
+
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"   # 모든 로그에 traceId (Gateway 는 접근 로그·에러 로그에서 채움)
 
 management:
   endpoints:

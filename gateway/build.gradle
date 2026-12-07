@@ -1,4 +1,7 @@
 dependencies {
-    // Spring Cloud Gateway (WebFlux). 로그인·JWT는 feat/08-gateway-auth 에서 추가
+    // Spring Cloud Gateway (WebFlux)
     implementation 'org.springframework.cloud:spring-cloud-starter-gateway-server-webflux'
+    // 로그인 (docs/06 2장): BCrypt 비밀번호 확인, JWT(HS256) 발급·검증. Spring Security 필터 체인은 쓰지 않음
+    implementation 'org.springframework.security:spring-security-crypto'
+    implementation 'org.springframework.security:spring-security-oauth2-jose'   // nimbus-jose-jwt 버전 관리용
 }

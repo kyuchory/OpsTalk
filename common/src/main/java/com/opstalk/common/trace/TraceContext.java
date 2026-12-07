@@ -54,7 +54,8 @@ public final class TraceContext {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 16);
     }
 
-    static boolean isValid(String traceId) {
+    /** 밖에서 받은 traceId 를 그대로 이어 써도 되는지 (Gateway 도 같은 규칙) */
+    public static boolean isValid(String traceId) {
         return traceId != null && VALID.matcher(traceId).matches();
     }
 

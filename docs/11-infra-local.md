@@ -187,18 +187,23 @@ logging:
 # gateway/src/main/resources/application.yml
 auth:
   jwt:
-    secret: ${JWT_SECRET}
-    ttl: PT8H
+    secret: ${JWT_SECRET:...}                 # 32바이트 이상 (짧으면 Gateway 가 뜨지 않음)
+    ttl: PT8H                                 # 토큰·쿠키 유효 기간
+  cookie-secure: ${AUTH_COOKIE_SECURE:false}  # https 배포면 true
   operators:                                  # 범위상 설정 파일 기반 (회원 관리 없음)
     - id: 1
       username: operator1
       name: 김운영
-      password-hash: "{bcrypt}$2a$10$..."     # BCrypt 해시만 저장
+      password-hash: ${OPERATOR1_PASSWORD_HASH:{bcrypt}$2a$10$...}   # BCrypt 해시만 저장
     - id: 2
       username: operator2
       name: 이물류
-      password-hash: "{bcrypt}$2a$10$..."
+      password-hash: ${OPERATOR2_PASSWORD_HASH:{bcrypt}$2a$10$...}
 ```
+
+- 로컬·시연 기본 비밀번호는 두 계정 모두 `opstalk1234` 입니다. 시연 외 환경에서는 환경변수로 해시를 바꿉니다.
+- 해시 만들기: `htpasswd -bnBC 10 "" 새비밀번호 | tr -d ':\n' | sed 's/^\$2y/$2a/'` → 앞에 `{bcrypt}` 를 붙여 넣습니다.
+- 로그인 확인: `curl -c cj.txt -H 'Content-Type: application/json' -d '{"username":"operator1","password":"opstalk1234"}' localhost:8080/api/auth/login` → 이후 `curl -b cj.txt localhost:8080/api/stocks/A-100`
 
 ## 7. 자주 쓰는 확인 명령
 

@@ -259,7 +259,7 @@ flowchart LR
 - [x] `BusinessException` 계층, `GlobalExceptionHandler` (03에서 만든 `ErrorCode` 사용). 컨트롤러 밖 오류(필터·서블릿)도 `ErrorResponseController`가 같은 형식으로 응답
 - [x] `TraceIdFilter`: `X-Trace-Id` 읽기/생성 → MDC → 응답 헤더 / `common.trace.TraceContext` (`open(traceId)`, `currentTraceId()`)
 - [x] `OperatorContext`: `X-Operator-Id` → `current()`(없으면 null) / `require()`(없으면 401)
-- [x] 로그 패턴에 traceId (시뮬레이터 포함 서블릿 서비스 전부. Gateway는 14에서)
+- [x] 로그 패턴에 traceId (시뮬레이터 포함 서블릿 서비스 전부. Gateway는 14에서 접근·에러 로그에)
 - [x] 에러 코드 추가: `NOT_FOUND`(404, 없는 경로), `METHOD_NOT_ALLOWED`(405) — [06](06-api-spec.md) 1.3
 
 **DoD**: 없는 경로 호출 시 공통 에러 JSON + traceId, 로그에 traceId
@@ -335,11 +335,11 @@ flowchart LR
 - [x] 잠금 순서: `stock_reservation` → `stock`
 - [x] 테스트(**EventFixtures로 주문 이벤트 발행**): 충분 → StockReserved / 부족 → Failed / **가용 10에 8개 2건 동시 → 1건만 예약** / 취소 → 해제 / 취소 선도착 → 방어행 → 뒤늦은 예약 무시 / 출고 → on_hand·reserved 감소
 
-#### `feat/14-gateway-auth` · 사람 2 · ◐ 뼈대 (라우트만 완료)
+#### `feat/14-gateway-auth` · 사람 2
 - [x] 라우트([06](06-api-spec.md) 1.1), `StripPrefix=1`, SSE 경로 응답 타임아웃 해제 — `gateway/application.yml`, 확인용 `/api/health` 라우트 포함
-- [ ] `POST /api/auth/login|logout`, `GET /api/auth/me` — 설정 파일 계정, BCrypt, JWT HttpOnly 쿠키
-- [ ] 글로벌 필터: JWT 검증 → 외부 `X-Operator-Id` 제거 후 JWT 값 설정 → `X-Trace-Id` 생성
-- [ ] 테스트: 쿠키 없음 401 / 위조 `X-Operator-Id` 무시
+- [x] `POST /api/auth/login|logout`, `GET /api/auth/me` — 설정 파일 계정, BCrypt, JWT HttpOnly 쿠키
+- [x] 글로벌 필터: JWT 검증 → 외부 `X-Operator-Id` 제거 후 JWT 값 설정 → `X-Trace-Id` 생성 (WebFilter라 Gateway 자체 API에도 적용. 접근 로그에 traceId, 에러는 06 1.3 형식)
+- [x] 테스트: 쿠키 없음 401 / 위조 `X-Operator-Id` 무시
 
 #### `test/15-saga-integration` · 같이 · **체크포인트 1** (3주차 마지막 날 반나절)
 - [ ] 진짜 주문·재고 서비스 + 프로젝터를 함께 띄워 [13](13-testing.md) 시나리오 S1~S10 확인

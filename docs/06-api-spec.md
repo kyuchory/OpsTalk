@@ -88,6 +88,11 @@
 ### POST `/api/auth/logout` → 204 (쿠키 만료)
 ### GET `/api/auth/me` → 200 `{ "operatorId": 1, "name": "김운영" }`
 
+- 로그인 실패는 아이디가 없든 비밀번호가 틀리든 같은 401 `LOGIN_FAILED` 입니다. 빈 값은 400 `VALIDATION_FAILED`.
+- 로그인 없이 부를 수 있는 경로: `/api/auth/login`, `/api/auth/logout`, `/api/health`. 나머지는 쿠키가 없거나 토큰이 틀리면(위조·만료) 401 `UNAUTHENTICATED`.
+- Gateway 는 토큰이 든 `Cookie` 헤더를 서비스로 넘기지 않습니다. 서비스는 `X-Operator-Id` 만 봅니다.
+- 대상 서비스가 꺼져 연결할 수 없으면 Gateway 가 503 + `INTERNAL_ERROR` 형식으로 응답합니다.
+
 ---
 
 ## 3. 주문 서비스
