@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -119,6 +120,9 @@ public class GlobalExceptionHandler {
                 log.warn("요청 오류 status={} reason={}", status, e.getMessage());
             }
             return ResponseEntity.status(status)
+                    .contentType(
+                            MediaType.APPLICATION_JSON) // Accept 가 text/event-stream 이어도 JSON 에러
+                    // (406 방지)
                     .body(
                             ErrorResponse.of(
                                     code,
@@ -133,6 +137,9 @@ public class GlobalExceptionHandler {
     private static ResponseEntity<ErrorResponse> respond(
             ErrorCode code, String message, Map<String, Object> details) {
         return ResponseEntity.status(code.httpStatus())
+                .contentType(
+                        MediaType.APPLICATION_JSON) // Accept 가 text/event-stream 이어도 JSON 에러 (406
+                // 방지)
                 .body(ErrorResponse.of(code, message, TraceContext.currentTraceId(), details));
     }
 }

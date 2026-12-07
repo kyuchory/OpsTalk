@@ -181,7 +181,11 @@ export interface Notification {
 
 export interface Conversation {
   conversationId: string
+  /** 첫 질문 앞부분 (질문 전이면 null) */
+  title: string | null
   createdAt: string
+  /** 마지막 질문 시각. 목록은 이 순서 */
+  updatedAt: string
 }
 
 export type MessageRole = 'USER' | 'ASSISTANT'

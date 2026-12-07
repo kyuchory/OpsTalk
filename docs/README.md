@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.9.4** · 기준일: 2026-12-07
+> 문서 버전: **v0.9.5** · 기준일: 2026-12-07
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -11,10 +11,6 @@
 
 | # | 문서 | 내용 | 주로 보는 때 |
 |---|---|---|---|
-| v0.9.4 | 2026-12-07 | 출고·취소·재처리 API(`feat/12-order-commands`) 반영. 06 3장: 세 API 공통 404·401·409 `ORDER_BUSY`, 취소 memo 200자·로그만. 12 항목 완료. |
-| v0.9.3 | 2026-12-07 | 주문 측 Saga 수신(`feat/11-order-saga`) 반영. 11 항목 완료 (12). |
-| v0.9.2 | 2026-12-07 | 06 3장 `POST /orders`: `MANUAL`인데 `X-Operator-Id` 없으면 401 `UNAUTHENTICATED`, `EXTERNAL`은 헤더 없이 받아 등록자 null (02 `created_by` 설명과 맞춤, 입고 API와 같은 방식). 새 에러 코드 없음. |
-| v0.9.1 | 2026-12-07 | 주문 등록(`feat/07b-order-create`) 반영. 07b 항목 완료, 운영자 헤더가 없는 외부 채널 주문은 `createdBy` null (12). |
 | 0 | [00-overview.md](00-overview.md) | 목적, 범위, 확정 결정 사항, 용어집 | 처음 |
 | 1 | [01-architecture.md](01-architecture.md) | 전체 구조, 서비스 책임, 통신 원칙, 저장소 구조, 포트 | 처음 / 새 서비스 만들 때 |
 | 2 | [02-erd.md](02-erd.md) | 스키마별 ERD, 테이블 설명, 인덱스 | DB 작업 |
@@ -48,6 +44,11 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.9.5 | 2026-12-07 | 출고·취소·재처리 API(`feat/12-order-commands`) 반영. 06 3장: 세 API 공통 404·401·409 `ORDER_BUSY`, 취소 memo 200자·로그만. 12 항목 완료. |
+| v0.9.4 | 2026-12-07 | 에이전트 채팅(`feat/20-agent-chat`) 반영. **LLM 을 Claude → OpenAI 로 변경**(00 D8): 키 하나(`OPENAI_API_KEY`)로 채팅·임베딩, 모델 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`). 08 4장: temperature 0.2·max-tokens 4096, 8.1 구현 메모. 06 6장: 대화 목록 응답(title, updatedAt), 스트림 전 오류는 JSON·중복 메시지 409. types.ts `Conversation` 필드 추가. 공통 에러 응답은 Accept 와 상관없이 JSON. 01·11·13·README·.env.example·compose 의 Anthropic 설정 정리. 20 항목 완료(12). |
+| v0.9.3 | 2026-12-07 | 주문 측 Saga 수신(`feat/11-order-saga`) 반영. 11 항목 완료 (12). |
+| v0.9.2 | 2026-12-07 | 06 3장 `POST /orders`: `MANUAL`인데 `X-Operator-Id` 없으면 401 `UNAUTHENTICATED`, `EXTERNAL`은 헤더 없이 받아 등록자 null (02 `created_by` 설명과 맞춤, 입고 API와 같은 방식). 새 에러 코드 없음. |
+| v0.9.1 | 2026-12-07 | 주문 등록(`feat/07b-order-create`) 반영. 07b 항목 완료, 운영자 헤더가 없는 외부 채널 주문은 `createdBy` null (12). |
 | v0.9.0 | 2026-12-07 | 에러 코드 `ORDER_BUSY`(409) 추가: 다른 작업이 같은 주문을 잡고 있어 잠금 대기 3초를 넘김. 같은 키로 다시 보내면 처리됨 (06 1.3, 07 3장, 12). 기존 코드는 그대로(호환). common `ErrorCode`·`frontend/src/api/types.ts` 함께 수정. |
 | v0.8.3 | 2026-12-07 | Gateway 로그인·인증(`feat/14-gateway-auth`) 반영. 06 2장: 로그인 실패·공개 경로·서비스 연결 실패 503 메모. 11 6장: 실제 설정, 시연 비밀번호 `opstalk1234`, 해시 만드는 법. 14 항목 완료(12). |
 | v0.8.2 | 2026-12-07 | 재고 측 Saga(`feat/13-stock-saga`) 반영. Saga 잠금 대기 3초 메모(07), 13 항목 완료(12). |

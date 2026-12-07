@@ -371,10 +371,10 @@ flowchart LR
 - [ ] 로그인 화면, 인증 가드(`/api/auth/me`), 로그아웃, 401 시 로그인 이동
 
 #### `feat/20-agent-chat` · 사람 2
-- [ ] Spring AI 설정([08](08-agent-ai.md) 4장), Flyway(`ddl/agent_svc.sql`)
-- [ ] 대화 API(생성·목록·기록), `ChatStreamSink` 구현(SseEmitter), `ChatOrchestrator`
-- [ ] 시스템 프롬프트, 최근 20개 기록, clientMessageId 중복 방지
-- [ ] `ToolContext`에 `ToolContextKeys` 값 전달 (사람 1의 제안 도구가 사용)
+- [x] Spring AI 설정([08](08-agent-ai.md) 4장), Flyway(`ddl/agent_svc.sql`)
+- [x] 대화 API(생성·목록·기록), `ChatStreamSink` 구현(SseEmitter), `ChatOrchestrator`
+- [x] 시스템 프롬프트, 최근 20개 기록, clientMessageId 중복 방지
+- [x] `ToolContext`에 `ToolContextKeys` 값 전달 (사람 1의 제안 도구가 사용)
 
 **DoD**: curl `-N`으로 질문 → 토큰 스트리밍 (도구 없이)
 

@@ -4,6 +4,7 @@ import com.opstalk.common.trace.TraceContext;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.web.servlet.error.ErrorController;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,6 +25,9 @@ public class ErrorResponseController implements ErrorController {
         int status = attr instanceof Integer s ? s : 500;
         ErrorCode code = ErrorCodes.fromHttpStatus(status);
         return ResponseEntity.status(status)
+                .contentType(
+                        MediaType.APPLICATION_JSON) // Accept 가 text/event-stream 이어도 JSON 에러 (406
+                // 방지)
                 .body(
                         ErrorResponse.of(
                                 code, code.defaultMessage(), TraceContext.currentTraceId(), null));
