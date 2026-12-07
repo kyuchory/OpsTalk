@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.8.0** · 기준일: 2026-12-07
+> 문서 버전: **v0.8.1** · 기준일: 2026-12-07
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,6 +44,7 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.8.1 | 2026-12-07 | 주문 엔티티·조회 API(`feat/07a-order-query`) 반영. 07 3장: 주문 잠금 대기 3초를 `@QueryHints` 대신 `SET LOCAL lock_timeout`으로 구현(Hibernate 6.6 PostgreSQL 방언이 양수 lock.timeout을 무시해 한도 없이 기다림), 대기 초과 시 동작. 03 1장 엔티티 예시의 `shortReason`·`channel`을 common enum(`StockShortReason`, `OrderChannel`)으로 맞춤. 12: 07을 07a(엔티티·조회)·07b(등록)로 쪼갬. |
 | v0.8.0 | 2026-12-07 | readModel 프로젝터(`feat/10-readmodel-projector`) 반영. 구현 구조 메모(09 4장), 10 항목 완료(12). |
 | v0.7.2 | 2026-12-07 | 재고 입고 시 `StockReceived` 발행 반영(`feat/09b-stock-received`). 09 항목 완료, 시드 입고 이벤트의 `operatorId`는 null (12). |
 | v0.7.1 | 2026-12-04 | Outbox·Inbox·Kafka 공통 설정(`feat/04-common-outbox-inbox`) 반영. outbox·processed_events는 JPA 엔티티 없이 JDBC로 처리(`@EntityScan` 불필요, 02 7장·01 4장). Outbox는 `opstalk.outbox.enabled: true`인 서비스에만 등록, 설정 키 `opstalk.outbox.*`(07 8장). 릴레이 헤더에 `traceId` 추가. Kafka 기본값은 common이 가장 낮은 우선순위로 제공 — 서비스 yml에는 bootstrap·group-id만(07 9장). 계약(04·06) 변경 없음. |
