@@ -267,6 +267,15 @@ export interface PolicyDocumentRequest {
   contentMd: string
 }
 
+/** GET /agent/policies(목록: contentMd null), GET·PUT /agent/policies/{docId} */
+export interface PolicyDocument {
+  docId: string
+  title: string
+  contentMd: string | null
+  chunkCount: number
+  updatedAt: string
+}
+
 // ── 시뮬레이터 (06 7장) ───────────────────────────────────
 
 export interface BurstRequest {

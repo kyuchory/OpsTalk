@@ -147,7 +147,32 @@ class ReadToolsIntegrationTest {
     }
 
     @Test
-    void 채팅_요청에_조회_도구_8개를_등록한다() throws Exception {
+    void 도구_앞에서_한_말과_도구_뒤_답변은_줄을_나눠_저장한다() throws Exception {
+        // given: 모델이 도구 전에 한마디 하고 도구를 부름
+        stockService.willReturn("/stocks/A-100", 200, A100);
+        llm.willSayThenCallTool("확인해 볼게요.", "get_stock", "{\"sku\":\"A-100\"}");
+        llm.willAnswer("가용 50개예요.");
+        UUID conversationId = startConversation();
+
+        // when
+        List<Event> events = send(conversationId, "A-100 몇 개야?", "c-1");
+
+        // then: 화면에 가는 토큰과 저장된 답변 모두 문단이 나뉨
+        assertThat(events)
+                .extracting(Event::name)
+                .containsExactly("token", "tool", "tool", "token", "done");
+        assertThat(events.get(3).data().get("text").asText()).isEqualTo("\n\n가용 50개예요.");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT content->>'text' FROM message WHERE conversation_id = ?"
+                                        + " AND role = 'ASSISTANT'",
+                                String.class,
+                                conversationId))
+                .isEqualTo("확인해 볼게요.\n\n가용 50개예요.");
+    }
+
+    @Test
+    void 채팅_요청에_조회_도구_8개와_정책_검색_도구를_등록한다() throws Exception {
         // given
         llm.willAnswer("안녕하세요");
 
@@ -169,7 +194,8 @@ class ReadToolsIntegrationTest {
                         "get_order",
                         "search_orders",
                         "find_stock_short_orders",
-                        "summarize_stock_short");
+                        "summarize_stock_short",
+                        "search_policy");
     }
 
     @Test
