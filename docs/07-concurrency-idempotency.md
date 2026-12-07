@@ -617,7 +617,7 @@ public DefaultErrorHandler kafkaErrorHandler() {
 | 항목 | 값 |
 |---|---|
 | 격리 수준 | READ COMMITTED (PostgreSQL 기본) |
-| 잠금 대기 | 3초 (`jakarta.persistence.lock.timeout`) |
+| 잠금 대기 | 3초. `SET LOCAL lock_timeout` 으로 겁니다 (JPA 힌트는 PostgreSQL 에서 무시됨, 3장). 주문: `OrderLockingImpl`, 재고 Saga: `LockTimeouts.limit(SAGA)` |
 | 트랜잭션 안에서 금지 | 외부 HTTP 호출, Kafka 직접 전송, LLM 호출 |
 | 리스너 트랜잭션 | application 서비스 메서드의 `@Transactional`. Kafka 트랜잭션은 쓰지 않음 (Outbox로 대체) |
 

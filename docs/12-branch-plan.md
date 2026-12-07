@@ -327,12 +327,12 @@ flowchart LR
 - [ ] 테스트: 허용 상태별 성공, 불허 상태 409 / **같은 주문 출고·취소 동시 요청 → 하나만 성공** / 같은 키 2회 → 1회
 
 #### `feat/13-stock-saga` · 사람 2
-- [ ] `order-events` 리스너 → `ReservationService`
+- [x] `order-events` 리스너 → `ReservationService`
   - OrderCreated·OrderRetryRequested → 예약 (RESERVED면 재발행, RELEASED면 무시, 없는 sku → UNKNOWN_SKU)
   - OrderCancelled → 해제 / 예약 없으면 방어행
   - OrderShipped → 출고 차감
-- [ ] 잠금 순서: `stock_reservation` → `stock`
-- [ ] 테스트(**EventFixtures로 주문 이벤트 발행**): 충분 → StockReserved / 부족 → Failed / **가용 10에 8개 2건 동시 → 1건만 예약** / 취소 → 해제 / 취소 선도착 → 방어행 → 뒤늦은 예약 무시 / 출고 → on_hand·reserved 감소
+- [x] 잠금 순서: `stock_reservation` → `stock`
+- [x] 테스트(**EventFixtures로 주문 이벤트 발행**): 충분 → StockReserved / 부족 → Failed / **가용 10에 8개 2건 동시 → 1건만 예약** / 취소 → 해제 / 취소 선도착 → 방어행 → 뒤늦은 예약 무시 / 출고 → on_hand·reserved 감소
 
 #### `feat/14-gateway-auth` · 사람 2 · ◐ 뼈대 (라우트만 완료)
 - [x] 라우트([06](06-api-spec.md) 1.1), `StripPrefix=1`, SSE 경로 응답 타임아웃 해제 — `gateway/application.yml`, 확인용 `/api/health` 라우트 포함
