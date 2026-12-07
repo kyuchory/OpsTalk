@@ -25,7 +25,7 @@
     <path d="M288 279 H330 V206 H376" stroke="#3b5bdb" marker-end="url(#a-blue)"/>
     <!-- Gateway → 에이전트 -->
     <path d="M610 183 H696" stroke="#3b5bdb" marker-end="url(#a-blue)"/>
-    <!-- 에이전트 → Claude -->
+    <!-- 에이전트 → LLM -->
     <path d="M1060 162 H1146" stroke="#3b5bdb" marker-end="url(#a-blue)"/>
     <!-- Gateway → 주문 -->
     <path d="M495 226 V346" stroke="#3b5bdb" marker-end="url(#a-blue)"/>
@@ -54,7 +54,7 @@
     <text x="370" y="300" fill="#2b8a3e" font-weight="600">SSE</text>
   </g>
 
-  <!-- ===== 상단: 화면 / 시뮬레이터 / Gateway / 에이전트 / Claude ===== -->
+  <!-- ===== 상단: 화면 / 시뮬레이터 / Gateway / 에이전트 / LLM ===== -->
   <g>
     <rect x="48" y="120" width="240" height="86" rx="8" fill="#ffffff" stroke="#adb5bd"/>
     <text x="62" y="138" font-size="10" fill="#868e96" letter-spacing="1">CLIENT · OPERATOR</text>
@@ -83,7 +83,7 @@
   <g>
     <rect x="1150" y="120" width="200" height="82" rx="8" fill="#fff4e6" stroke="#e8590c" stroke-width="1.8"/>
     <text x="1164" y="138" font-size="10" fill="#e8590c" letter-spacing="1">LLM</text>
-    <text x="1250" y="164" font-size="15" font-weight="700" fill="#212529" text-anchor="middle">Claude API</text>
+    <text x="1250" y="164" font-size="15" font-weight="700" fill="#212529" text-anchor="middle">OpenAI API</text>
     <text x="1250" y="186" font-size="12" fill="#495057" text-anchor="middle">도구 선택 (tool_use)</text>
   </g>
 

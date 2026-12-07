@@ -6,8 +6,7 @@ dependencies {
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
 
-    // Spring AI: 채팅 = Claude, 임베딩 = OpenAI, 벡터 DB = pgvector (docs/08-agent-ai.md)
-    implementation 'org.springframework.ai:spring-ai-starter-model-anthropic'
+    // Spring AI: 채팅·임베딩 = OpenAI (키 하나), 벡터 DB = pgvector (docs/08-agent-ai.md)
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'
 

@@ -13,7 +13,7 @@
 | Saga | 다중 서비스 통합 | 두 서비스 컨텍스트 or compose | 등록 → CONFIRMED |
 | API 계약 | 슬라이스 | `@WebMvcTest`, MockMvc | 에러 JSON 형식, 헤더 필수 |
 | 에이전트 도구 | 단위 | 클라이언트 목 | 제안 시 상태 안 맞는 주문 제외 |
-| LLM 대화 | 수동 + 고정 시나리오 | 실제 Claude | 시연 대화 10개 점검표 |
+| LLM 대화 | 수동 + 고정 시나리오 | 실제 OpenAI | 시연 대화 10개 점검표 |
 
 ## 2. Testcontainers 공통 베이스
 

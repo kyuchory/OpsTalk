@@ -6,7 +6,7 @@
 
 | 한다 | 하지 않는다 |
 |---|---|
-| 자연어 해석, 도구 선택 (Claude) | DB 직접 변경 |
+| 자연어 해석, 도구 선택 (LLM, OpenAI) | DB 직접 변경 |
 | 원본 조회(서비스 API), 목록·집계 조회(readModel), 정책 검색(RAG) | LLM이 만든 SQL 실행 |
 | 작업 제안 → 확인 카드 생성 | 운영자 확인 없이 쓰기 API 호출 |
 | 확인된 작업을 서비스 API로 실행 | 서비스의 상태 규칙 판단 (서비스가 최종 판단) |
@@ -46,7 +46,7 @@ sequenceDiagram
   autonumber
   actor OP as 운영자 화면
   participant C as ChatOrchestrator
-  participant LLM as Claude
+  participant LLM as OpenAI
   participant T as Tools
   participant S as 서비스/readModel/pgvector
 
@@ -75,17 +75,15 @@ sequenceDiagram
 spring:
   ai:
     model:
-      chat: anthropic                    # 채팅 = Claude
-      embedding: openai                  # 임베딩 = OpenAI
-    anthropic:
-      api-key: ${ANTHROPIC_API_KEY}
-      chat:
-        options:
-          model: ${ANTHROPIC_MODEL}      # 사용할 Claude 모델 ID (.env)
-          max-tokens: 1024
-          temperature: 0.2               # 업무 도구 선택은 낮게
+      chat: openai                       # 채팅 = OpenAI
+      embedding: openai                  # 임베딩 = OpenAI (키 하나로 둘 다)
     openai:
       api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}   # 가성비 기본값. .env 로 바꿀 수 있음
+          temperature: 0.2               # 도구 선택은 일관되게. reasoning 계열 모델로 바꾸면 이 줄 삭제
+          max-tokens: 4096
       embedding:
         options:
           model: text-embedding-3-small
@@ -99,6 +97,7 @@ spring:
         initialize-schema: false         # Flyway가 생성
 agent:
   history-limit: 20                      # LLM에 보내는 최근 메시지 수
+  chat-timeout: PT2M                     # 답변 스트림 최대 시간
   action-ttl: PT5M                       # 확인 카드 유효 시간
   clients:
     order-base-url: http://order-service:8081
@@ -311,6 +310,16 @@ public void handle(UUID conversationId, Long operatorId, SendMessageRequest req,
             .subscribe();
 }
 ```
+
+### 8.1 구현 메모 (20에서 결정)
+
+- **두 단계**: `ChatOrchestrator.begin`(요청 스레드: 대화 확인, 최근 기록 로드, 질문 저장)과 `stream`(답변). begin 에서 난 오류(404 대화 없음, 409 중복 메시지, 400 입력 오류)는 SSE 를 열기 전이라 **일반 JSON 에러**입니다. stream 에서 난 오류만 SSE `error` 이벤트입니다.
+- **중복 메시지**: `message.client_message_id` UNIQUE 가 판단합니다(동시에 두 번 와도 하나만 저장). 중복이면 409 `IDEMPOTENCY_IN_PROGRESS`.
+- **실패한 질문은 지움**: LLM 호출 실패·빈 답변이면 저장한 질문을 지웁니다. 기록에 질문만 남지 않고, 같은 `clientMessageId` 로 다시 보낼 수 있습니다.
+- **화면이 연결을 끊어도** 답변은 끝까지 받아 저장합니다. 새로고침하면 기록에서 보입니다.
+- **LLM = OpenAI**: 채팅과 임베딩 모두 OpenAI, 키 하나(`OPENAI_API_KEY`). 모델은 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`).
+- **콘텐츠 정책 차단**: 답이 비고 finish reason 이 `content_filter` 면 `error` 이벤트(`LLM_UNAVAILABLE`)로 알립니다.
+- 시스템 프롬프트는 `agent-service/src/main/resources/prompts/system-prompt.txt`. 요청마다 같은 글자 그대로 보냅니다(바뀌는 값을 넣으면 프롬프트 캐시가 깨짐).
 
 > 도구 호출 중간 메시지(tool_use, tool_result)를 기록에 어디까지 남길지는 구현하면서 결정합니다. 최소 기준: 다음 질문에서 LLM이 "방금 제안한 카드"를 알 수 있도록 확인 카드 요약(actionId, 대상)은 ASSISTANT 메시지에 함께 저장합니다.
 

@@ -46,7 +46,7 @@ git clone <저장소 주소> opstalk && cd opstalk
 
 # 1) 환경 변수 파일 만들기 (처음 한 번)
 cp infra/.env.example infra/.env
-#    → AI 기능을 쓸 때만 infra/.env 에 ANTHROPIC_API_KEY, OPENAI_API_KEY 입력 (비워도 서버는 뜹니다)
+#    → AI 기능을 쓸 때만 infra/.env 에 OPENAI_API_KEY 입력 (채팅·임베딩 공용) (비워도 서버는 뜹니다)
 
 # 2) 전체 빌드 + 실행
 docker compose -f infra/docker-compose.yml --profile app up -d --build
@@ -123,8 +123,8 @@ docker compose -f infra/docker-compose.yml --profile app ps
 |---|---|
 | `POSTGRES_PASSWORD` | postgres 슈퍼유저 비밀번호 |
 | `ORDER_DB_PASSWORD` 외 4개 | 서비스별 DB 계정 비밀번호. **`infra/postgres/init/00-init.sql`과 값이 같아야 합니다** |
-| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | 에이전트 채팅(Claude). 비어 있어도 서버는 뜨지만 채팅은 실패합니다 |
-| `OPENAI_API_KEY` | 정책 문서 임베딩(RAG) |
+| `OPENAI_API_KEY` | 에이전트 채팅 + 정책 문서 임베딩(RAG), 키 하나로 둘 다. 비어 있어도 서버는 뜨지만 채팅은 실패합니다 |
+| `OPENAI_CHAT_MODEL` | 채팅 모델 (기본 `gpt-4.1-mini`) |
 | `JWT_SECRET` | Gateway 로그인 토큰 서명 키 (32바이트 이상) |
 
 ### 3.5 DB는 어떻게 초기화되나

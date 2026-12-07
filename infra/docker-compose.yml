@@ -147,9 +147,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/opstalk
       DB_USER: agent_user
       DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent_pw}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-not-set}
-      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-not-set}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4.1-mini}
       ORDER_SERVICE_URL: http://order-service:8081
       STOCK_SERVICE_URL: http://stock-service:8082
     depends_on:
