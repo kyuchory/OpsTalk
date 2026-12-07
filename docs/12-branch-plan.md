@@ -284,8 +284,8 @@ flowchart LR
 - [x] API: `GET /orders/{id}`, `GET /orders?ids=&status=&sku=&customerId=`, `GET /customers?name=`, `GET /customers/{id}`
 
 `feat/07b-order-create`
-- [ ] API: `POST /orders`(멱등, 202)
-- [ ] 등록 시 `OrderCreated` outbox (customerGrade 포함)
+- [x] API: `POST /orders`(멱등, 202). 운영자 헤더 없으면(외부 채널) `createdBy` null
+- [x] 등록 시 `OrderCreated` outbox (customerGrade 포함)
 
 **DoD**: curl 등록 → 202 + Kafka UI에 OrderCreated (07b)
 
