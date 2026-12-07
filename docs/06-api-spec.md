@@ -110,7 +110,7 @@
 // 202 Accepted  (예약 결과는 이벤트로 나중에 결정)
 { "orderId": 1023, "status": "PENDING", "createdAt": "2026-12-03T05:05:11Z" }
 ```
-- 404 `CUSTOMER_NOT_FOUND`
+- 404 `CUSTOMER_NOT_FOUND`, 401 `UNAUTHENTICATED`(`channel=MANUAL`인데 `X-Operator-Id` 없음 — 등록자 `created_by` 기록). `EXTERNAL`(시뮬레이터 직접 호출)은 헤더 없이 받고 `created_by`·이벤트 `operatorId`가 null
 - 품목 존재 여부는 검사하지 않습니다. 없는 품목이면 재고 서비스가 `UNKNOWN_SKU`로 실패시켜 STOCK_SHORT가 됩니다.
 
 ### GET `/orders/{orderId}`
