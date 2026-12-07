@@ -276,14 +276,18 @@ flowchart LR
 
 ### 2주차
 
-#### `feat/07-order-api` · 사람 1
-- [ ] Flyway V1(`ddl/order_svc.sql` + 공통 테이블), V2 거래처 시드(등급 포함)
-- [ ] `Order` 엔티티 + 상태 전이 메서드 전부 + **단위 테스트(03 문서 1장 표 전체)**
-- [ ] `findByIdForUpdate` (비관적 락, 3초)
-- [ ] API: `POST /orders`(멱등, 202), `GET /orders/{id}`, `GET /orders?ids=&status=&sku=&customerId=`, `GET /customers?name=`, `GET /customers/{id}`
+#### `feat/07-order-api` · 사람 1 (07a 엔티티·조회 / 07b 등록으로 쪼갬)
+`feat/07a-order-query`
+- [x] Flyway V1(`ddl/order_svc.sql` + 공통 테이블), V2 거래처 시드(등급 포함)
+- [x] `Order` 엔티티 + 상태 전이 메서드 전부 + **단위 테스트(03 문서 1장 표 전체)**
+- [x] `findByIdForUpdate` (비관적 락, 3초: `SET LOCAL lock_timeout`, [07](07-concurrency-idempotency.md) 3장) + DB 테스트(대기 초과 시 약 3초 후 실패, 풀리면 최신 상태)
+- [x] API: `GET /orders/{id}`, `GET /orders?ids=&status=&sku=&customerId=`, `GET /customers?name=`, `GET /customers/{id}`
+
+`feat/07b-order-create`
+- [ ] API: `POST /orders`(멱등, 202)
 - [ ] 등록 시 `OrderCreated` outbox (customerGrade 포함)
 
-**DoD**: curl 등록 → 202 + Kafka UI에 OrderCreated
+**DoD**: curl 등록 → 202 + Kafka UI에 OrderCreated (07b)
 
 #### `fe/08-fe-init` · 사람 1 · ◐ 뼈대 (남은 일: 레이아웃, 라우트)
 - [x] Vite + Vue 3 + TS + Pinia + Router, 프록시(`/api` → 8080)
