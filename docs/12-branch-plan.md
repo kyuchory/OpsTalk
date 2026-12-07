@@ -318,9 +318,9 @@ flowchart LR
 ### 3주차 — Saga
 
 #### `feat/11-order-saga` · 사람 1
-- [ ] `stock-events` 리스너 → StockReserved: `confirm()` → OrderConfirmed / StockReserveFailed: `markStockShort()` → OrderStockShort
-- [ ] CANCELLED·TIMEOUT 상태에서 늦게 온 결과는 무시(processed 기록만)
-- [ ] 테스트(**EventFixtures로 StockReserved/Failed 발행**): PENDING → CONFIRMED / PENDING → STOCK_SHORT / CANCELLED에 StockReserved → 변화 없음 / 같은 이벤트 두 번 → 이벤트 1개만 발행
+- [x] `stock-events` 리스너 → StockReserved: `confirm()` → OrderConfirmed / StockReserveFailed: `markStockShort()` → OrderStockShort
+- [x] CANCELLED·TIMEOUT 상태에서 늦게 온 결과는 무시(processed 기록만)
+- [x] 테스트(**EventFixtures로 StockReserved/Failed 발행**): PENDING → CONFIRMED / PENDING → STOCK_SHORT / CANCELLED에 StockReserved → 변화 없음 / 같은 이벤트 두 번 → 이벤트 1개만 발행
 
 #### `feat/12-order-commands` · 사람 1
 - [ ] `POST /orders/{id}/cancel`, `/retry`, `/ship` (전부 멱등, 비관적 락) → OrderCancelled(previousStatus) / OrderRetryRequested / OrderShipped
