@@ -353,9 +353,9 @@ flowchart LR
 ### 4주차
 
 #### `feat/16-order-timeout` · 사람 1
-- [ ] 1분 주기 스케줄러: 후보 ID → 건별 트랜잭션 `findByIdForUpdate` → `timeout()` → OrderCancelled(reason=TIMEOUT)
-- [ ] `order.pending-timeout: PT10M`
-- [ ] 테스트: 재고 리스너 정지 → 타임아웃 → 재개 후 예약 남지 않음 (S11)
+- [x] 1분 주기 스케줄러: 후보 ID → 건별 트랜잭션 `findByIdForUpdate` → `timeout()` → OrderCancelled(reason=TIMEOUT)
+- [x] `order.pending-timeout: PT10M`
+- [x] 테스트: 주문 쪽(10분 경과 → TIMEOUT + `OrderCancelled(reason=TIMEOUT)`, 후보 조건, 확정과 경합, 중복 처리, 잠금 실패 건만 건너뜀). 재고 리스너 정지 → 재개 후 예약 남지 않음(S11 전체)은 15 통합 시나리오에서
 
 #### `feat/17-notification-sse` · 사람 1
 - [ ] Flyway(`ddl/notification_svc.sql` + processed_events)
