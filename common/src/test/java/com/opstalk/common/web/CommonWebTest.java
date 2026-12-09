@@ -27,6 +27,18 @@ class CommonWebTest {
 
     @Autowired TestRestTemplate rest;
 
+    /** SSE 시간 초과는 정상 종료: ERROR 로그·스택 트레이스 없이 스트림만 닫힘 */
+    @Test
+    void SSE_시간_초과는_오류로_남기지_않고_스트림을_닫는다(CapturedOutput output) {
+        ResponseEntity<String> res = rest.getForEntity("/test/sse", String.class);
+
+        assertThat(res.getStatusCode().value()).isEqualTo(200);
+        assertThat(res.getBody()).contains("event:hello").doesNotContain("SERVICE_UNAVAILABLE");
+        assertThat(output)
+                .doesNotContain("요청 처리 실패")
+                .doesNotContain("AsyncRequestTimeoutException");
+    }
+
     @Test
     void 없는_경로는_NOT_FOUND와_traceId를_돌려준다() {
         ResponseEntity<ErrorResponse> res = rest.getForEntity("/no-such-path", ErrorResponse.class);

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** 공통 웹 처리 검사용 최소 앱. 실제 서비스처럼 자동 설정만으로 붙는지 확인합니다. */
 @SpringBootConfiguration
@@ -81,6 +82,14 @@ class WebTestApplication {
         @GetMapping("/test/operator/required")
         String operatorRequired() {
             return String.valueOf(OperatorContext.require());
+        }
+
+        /** 이벤트 하나를 보내고 0.3초 뒤 시간 초과되는 SSE (알림·채팅 스트림의 정상 종료와 같은 상황) */
+        @GetMapping("/test/sse")
+        SseEmitter sse() throws java.io.IOException {
+            SseEmitter emitter = new SseEmitter(300L);
+            emitter.send(SseEmitter.event().name("hello").data("hi"));
+            return emitter;
         }
     }
 }
