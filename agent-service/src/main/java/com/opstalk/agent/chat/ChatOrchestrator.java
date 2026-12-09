@@ -5,19 +5,25 @@ import com.opstalk.agent.config.AgentProperties;
 import com.opstalk.agent.conversation.ConversationService;
 import com.opstalk.agent.conversation.Message;
 import com.opstalk.agent.conversation.MessageRole;
+import com.opstalk.agent.tools.AgentTools;
 import com.opstalk.common.trace.TraceContext;
 import com.opstalk.common.web.ErrorCode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Component;
 
 /**
@@ -32,19 +38,38 @@ import org.springframework.stereotype.Component;
  *
  * <p>도구 호출 반복은 Spring AI 가 내부에서 처리합니다. 도구는 {@link ToolContextKeys} 로 sink·대화·운영자·traceId 를 꺼냅니다. 도구
  * 등록은 21(조회), 22(제안)에서 합니다.
+ *
+ * <p>ChatClient 를 쓰지 않고 {@link ChatModel} 을 직접 부릅니다. ChatClient 는 모델 응답을 다른 스레드로 넘겨 전달하는데, 도구는 그사이에
+ * 실행돼 도구 알림을 바로 보냅니다. 그러면 도구 앞에서 한 말보다 도구 알림이 먼저 나가고 문단 나눔도 빠집니다. ChatModel 은 도구 앞에서 한 말을 같은 스레드에서
+ * 먼저 넘긴 다음 도구를 실행하므로 순서가 지켜집니다.
  */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class ChatOrchestrator {
 
     /** OpenAI 가 콘텐츠 정책으로 답변을 막음 (finish_reason) */
     private static final String CONTENT_FILTER = "content_filter";
 
-    private final ChatClient chatClient;
+    private final ChatModel chatModel;
     private final SystemPromptProvider systemPrompt;
     private final ConversationService conversations;
     private final AgentProperties properties;
+
+    /** {@link AgentTools} 를 구현한 빈의 {@code @Tool} 메서드. 모든 채팅 요청에 등록 */
+    private final List<ToolCallback> tools;
+
+    public ChatOrchestrator(
+            ChatModel chatModel,
+            SystemPromptProvider systemPrompt,
+            ConversationService conversations,
+            AgentProperties properties,
+            List<AgentTools> tools) {
+        this.chatModel = chatModel;
+        this.systemPrompt = systemPrompt;
+        this.conversations = conversations;
+        this.properties = properties;
+        this.tools = List.of(ToolCallbacks.from(tools.toArray()));
+    }
 
     /** 대화 확인, 최근 기록 로드, 질문 저장. 남의 대화면 404, 같은 clientMessageId 면 409 */
     public ChatTurn begin(
@@ -67,14 +92,18 @@ public class ChatOrchestrator {
         StringBuilder answer = new StringBuilder();
         AtomicReference<String> finishReason = new AtomicReference<>();
 
-        chatClient
-                .prompt()
-                .system(systemPrompt.get())
-                .messages(toSpringAi(turn.history()))
-                .user(turn.question())
-                .toolContext(toolContext(turn, recording))
-                .stream()
-                .chatResponse()
+        List<org.springframework.ai.chat.messages.Message> messages = new ArrayList<>();
+        messages.add(new SystemMessage(systemPrompt.get()));
+        messages.addAll(toSpringAi(turn.history()));
+        messages.add(new UserMessage(turn.question()));
+        // 모델·온도 같은 나머지 옵션은 application.yml 의 기본 옵션과 합쳐짐
+        ToolCallingChatOptions options =
+                ToolCallingChatOptions.builder()
+                        .toolCallbacks(tools)
+                        .toolContext(toolContext(turn, recording))
+                        .build();
+
+        chatModel.stream(new Prompt(messages, options))
                 .subscribe(
                         response -> {
                             for (Generation g : response.getResults()) {
