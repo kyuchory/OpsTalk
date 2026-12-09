@@ -235,6 +235,16 @@ public ProposalSummary proposeRetry(List<Long> orderIds, ToolContext ctx) {
 | SHIP | 상태 CONFIRMED | 아닌 주문 제외 |
 | CANCEL | 상태 PENDING·STOCK_SHORT·CONFIRMED | SHIPPED 등 제외 |
 
+#### 7.1.1 구현 메모 (22a에서 결정)
+
+- **구성**: `tools/ProposalTools`(도구 5개, `implements AgentTools` 로 채팅에 자동 등록) → `action/ProposalService`(원본 재검증, 항목·경고 생성) → `PendingAction` 저장(PROPOSED, `agent.action.ttl` 5분) → `ChatStreamSink.action(card)`. 원본 조회는 트랜잭션 밖, 저장만 짧게.
+- **LLM 에 돌려주는 값**: 카드를 만들면 `{status:"WAITING_FOR_CONFIRMATION", actionId, preview, items[], excluded[], instruction}` — `instruction` 에 "아직 실행되지 않았다, 진행할까요? 라고 물어라"를 넣어 "처리했습니다"라고 말하지 않게 함. 만들지 않으면 `{proposed:false, reason, excluded[], candidates[]}`.
+- **카드를 만들지 않는 경우**: 대상이 모두 제외됨, 거래처·품목 없음, 수량 1 미만, 메모 200자 초과, 항목 50개(`agent.action.max-items`) 초과.
+- **거래처**: `find_customer` 와 같은 부분 일치 조회 → 이름이 정확히 같은 거래처가 하나면 그것, 아니면 결과가 하나일 때만. 여러 개면 `candidates` 로 돌려주고 LLM 이 되묻게 함.
+- **경고 계산**: 가용 재고를 카드 순서대로 차감. 담을 수 없는 항목은 차감하지 않고 `가용 N개 → 보류될 수 있음`(ORDER) / `다시 보류될 수 있음`(RETRY). 재고 서비스도 그 주문만 보류하고 다음 주문은 남은 가용으로 예약하기 때문.
+- **근거(basis)**: 제안 도구의 선택 인자. 도구 설명에 "search_policy 결과의 title·section 을 넣는다"고 적어 LLM 이 채움(시스템 프롬프트는 그대로). 카드를 다시 조회해도 보이도록 `pending_action.basis`(JSONB, V2)에 저장.
+- **실행용 값** `pending_action_item.params`: ORDER `{customerId, sku, productName, qty}`, RECEIVE `{sku, qty, memo}`, RETRY·SHIP `{orderId}`, CANCEL `{orderId, memo}`.
+
 ### 7.2 실행기
 
 ```java

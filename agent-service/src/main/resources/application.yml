@@ -55,6 +55,9 @@ agent:
     seed: true                     # 정책 문서가 하나도 없으면 resources/policies/*.md 를 기동 시 적재
     top-k: 4                       # 검색 결과 최대 조각 수
     similarity-threshold: 0.35     # 이보다 덜 비슷한 조각은 버림. 실제 임베딩 측정: 관련 질문 1위 0.40 이상, 무관 질문 0.27 이하 (08 9.3)
+  action:                          # 확인 후 실행 (docs/08 7장)
+    ttl: PT5M                      # 제안 후 확인할 수 있는 시간
+    max-items: 50                  # 카드 한 장의 최대 항목 수
 
 opstalk:
   idempotency:

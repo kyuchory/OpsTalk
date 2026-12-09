@@ -40,7 +40,8 @@ CREATE TABLE pending_action (
     expires_at      TIMESTAMPTZ NOT NULL,             -- 제안 후 5분
     confirmed_by    BIGINT,
     confirmed_at    TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    basis           JSONB       NOT NULL DEFAULT '[]' -- 정책 근거 [{"source":"재고 부족 처리 기준","section":"3. 재처리 우선순위"}] (V2, 22a)
 );
 CREATE INDEX idx_action_status_expires ON pending_action (status, expires_at);
 
