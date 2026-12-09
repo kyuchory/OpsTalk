@@ -205,6 +205,11 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
 - **저장 안 한 내용**: 다른 문서·화면으로 옮기거나 새로고침하면 확인을 물음.
 - **상단 바** `components/layout/AppHeader.vue`: 화면 이동(채팅·현황·정책 문서) + `OperatorMenu`. 08 레이아웃이 들어오면 그쪽으로 옮김.
 
+### 5.3 시뮬레이터 화면 메모 (30에서 결정)
+
+- `/simulator` (`views/SimulatorView.vue`): 주문 수·간격(ms)·품목(재고 현황에서 체크 + 직접 입력, 없는 코드면 UNKNOWN_SKU 보류). 검증은 서버와 같게(06 7장). 예상 소요 시간 표시.
+- 보낸 기록은 이 화면을 연 뒤의 것만(화면 상태). 끝날 때까지 0.5초마다 `GET /simulator/bursts/{id}` → 성공·실패 진행 막대. 시뮬레이터가 재시작돼 기록이 사라지면 "확인 불가".
+
 ## 6. 알림 스트림 (GET SSE)
 
 ```ts

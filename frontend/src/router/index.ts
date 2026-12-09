@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import ChatView from '@/views/ChatView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import PoliciesView from '@/views/PoliciesView.vue'
+import SimulatorView from '@/views/SimulatorView.vue'
 import LoginView from '@/views/LoginView.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -22,6 +23,7 @@ const router = createRouter({
     { path: '/conversations/:conversationId', name: 'conversation', component: ChatView },
     { path: '/dashboard', name: 'dashboard', component: DashboardView },
     { path: '/policies', name: 'policies', component: PoliciesView },
+    { path: '/simulator', name: 'simulator', component: SimulatorView },
     // 아직 없는 화면·잘못된 주소 → 메인 (로그인 후 빈 화면에 머물지 않게)
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

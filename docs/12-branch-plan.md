@@ -432,7 +432,7 @@ flowchart LR
 - [x] 재고 현황 표, 정책 문서 목록·편집(저장 시 재적재) ([10](10-frontend.md) 5.2)
 
 #### `feat/30-simulator` · 사람 2
-- [ ] `POST /simulator/bursts`, `GET /simulator/bursts/{id}` + 시뮬레이터 화면
+- [x] `POST /simulator/bursts`, `GET /simulator/bursts/{id}` + 시뮬레이터 화면 ([06](06-api-spec.md) 7장, [10](10-frontend.md) 5.3)
 
 #### `test/31-e2e` · 같이 · **체크포인트 2**
 - [ ] 전체 compose 환경에서 [13](13-testing.md) S1~S15 + 에이전트 수동 점검표 10개

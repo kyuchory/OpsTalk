@@ -1,4 +1,5 @@
 dependencies {
     // 시연용 주문 생성기: 재고 서비스(품목 조회), 주문 서비스(주문 등록)를 REST로 호출
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
 }

@@ -8,6 +8,8 @@ spring:
 services:
   order-url: ${ORDER_SERVICE_URL:http://localhost:8081}
   stock-url: ${STOCK_SERVICE_URL:http://localhost:8082}
+  connect-timeout: PT2S
+  read-timeout: PT5S
 
 management:
   endpoints:
