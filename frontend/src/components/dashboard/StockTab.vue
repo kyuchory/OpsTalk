@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue'
+import { getStocks } from '@/api/views'
+import type { ApiError, StockRow } from '@/api/types'
+import StockTable from './StockTable.vue'
+
+// 현황 > 재고 탭 (사람 2, 29). 주문 탭은 사람 1의 27
+/** 자동 새로고침 간격. readModel 은 원본보다 0.5~2초 늦음 (06 6장) */
+const REFRESH_MS = 10_000
+
+const rows = ref<StockRow[]>([])
+const below = ref<number | null>(null)
+const loading = ref(false)
+const error = ref<string | null>(null)
+const loadedAt = ref<Date | null>(null)
+let timer: ReturnType<typeof setInterval> | undefined
+let seq = 0
+
+async function load() {
+  const current = ++seq
+  loading.value = true
+  try {
+    const result = await getStocks(below.value ?? undefined)
+    if (current === seq) {
+      rows.value = result
+      error.value = null
+      loadedAt.value = new Date()
+    }
+  } catch (e) {
+    if (current === seq) {
+      error.value = (e as ApiError).message
+    }
+  } finally {
+    if (current === seq) {
+      loading.value = false
+    }
+  }
+}
+
+function onFilter() {
+  if (below.value !== null && (!Number.isInteger(below.value) || below.value < 0)) {
+    below.value = null
+  }
+  void load()
+}
+
+function onClear() {
+  below.value = null
+  void load()
+}
+
+onMounted(() => {
+  void load()
+  timer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      void load()
+    }
+  }, REFRESH_MS)
+})
+onUnmounted(() => clearInterval(timer))
+</script>
+
+<template>
+  <section class="tab">
+    <form class="toolbar" @submit.prevent="onFilter">
+      <label>
+        가용
+        <input v-model.number="below" type="number" min="0" step="1" placeholder="숫자" />
+        개 미만만
+      </label>
+      <button type="submit">보기</button>
+      <button v-if="below !== null" type="button" class="plain" @click="onClear">전체 보기</button>
+      <span class="spacer"></span>
+      <span class="meta">
+        {{ rows.length }}개 품목 · 가용 적은 순 ·
+        {{ loadedAt ? `${loadedAt.toLocaleTimeString('ko-KR')} 기준` : '불러오는 중' }}
+        (10초마다 갱신)
+      </span>
+      <button type="button" class="plain" :disabled="loading" @click="load">새로고침</button>
+    </form>
+
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <StockTable :rows="rows" :loaded="loadedAt !== null" />
+  </section>
+</template>
+
+<style scoped>
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+input {
+  width: 5rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #c4cad1;
+  border-radius: 4px;
+  font: inherit;
+}
+button {
+  padding: 0.375rem 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: #3b6fd8;
+  color: #fff;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+button.plain {
+  border: 1px solid #c4cad1;
+  background: #fff;
+  color: #343a40;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.spacer {
+  flex: 1;
+}
+.meta {
+  color: #868e96;
+  font-size: 0.8125rem;
+}
+.error {
+  margin: 0;
+  color: #c92a2a;
+  font-size: 0.875rem;
+}
+</style>

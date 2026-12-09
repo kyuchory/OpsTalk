@@ -197,6 +197,14 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
 - **로그아웃·세션 만료** 때 채팅 상태도 비움(`useChatStore().reset()`). 다음 운영자에게 이전 대화가 보이지 않게.
 - 3단 레이아웃(오른쪽 실시간 알림)은 08·18 에서 붙임. 지금은 `ChatView` 가 상단 바(`OperatorMenu`) + 대화 목록 + 채팅 2단.
 
+### 5.2 현황(재고)·정책 문서 화면 메모 (29에서 결정)
+
+- **주소**: `/dashboard`(재고 탭, `?tab=orders` 는 27 주문 탭 자리), `/policies?doc={docId}`. 고른 탭·문서가 주소에 있어 새로고침해도 유지.
+- **재고 탭** (`components/dashboard/StockTab.vue` + `StockTable.vue`): `GET /agent/views/stocks`, "가용 N개 미만만" 필터, 10초마다 자동 갱신(탭이 보일 때만). 가용 0 이하 빨강, 10 미만 노랑.
+- **정책 문서** (`views/PoliciesView.vue`, `components/policy/PolicyList.vue`): 목록·편집·새 문서·삭제. 저장(`PUT`)마다 새 `Idempotency-Key`(UUID), 버튼은 저장 중 잠금. 저장 결과의 조각 수를 안내. 503 `LLM_UNAVAILABLE` 이면 "기존 문서는 그대로" 안내. 입력 검증은 서버와 같게(docId 소문자·숫자·하이픈 1~50자, 제목 200자, 본문 2만 자).
+- **저장 안 한 내용**: 다른 문서·화면으로 옮기거나 새로고침하면 확인을 물음.
+- **상단 바** `components/layout/AppHeader.vue`: 화면 이동(채팅·현황·정책 문서) + `OperatorMenu`. 08 레이아웃이 들어오면 그쪽으로 옮김.
+
 ## 6. 알림 스트림 (GET SSE)
 
 ```ts

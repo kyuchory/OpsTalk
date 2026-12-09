@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import OperatorMenu from '@/components/auth/OperatorMenu.vue'
 import ChatInput from '@/components/chat/ChatInput.vue'
 import ConversationList from '@/components/chat/ConversationList.vue'
 import MessageList from '@/components/chat/MessageList.vue'
+import AppHeader from '@/components/layout/AppHeader.vue'
 import { useChatStore } from '@/stores/chat'
 
 // 운영 채팅 (10 문서 1장). / = 새 대화, /conversations/:conversationId = 기존 대화 (새로고침해도 복원)
-// 오른쪽 실시간 알림 칸과 3단 레이아웃은 사람 1의 fe/08·fe/18 에서 붙임
+// 오른쪽 실시간 알림 칸과 3단 레이아웃은 사람 1의 fe/08·fe/18 에서 붙임. 상단 바는 AppHeader
 const chat = useChatStore()
 const route = useRoute()
 const router = useRouter()
@@ -68,10 +68,7 @@ function onCreate() {
 
 <template>
   <div class="page">
-    <header class="top">
-      <h1>OpsTalk</h1>
-      <OperatorMenu />
-    </header>
+    <AppHeader />
 
     <div class="body">
       <ConversationList
@@ -110,18 +107,6 @@ function onCreate() {
   flex-direction: column;
   font-family: system-ui, sans-serif;
   color: #212529;
-}
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.625rem 1rem;
-  border-bottom: 1px solid #dde1e6;
-  background: #fff;
-}
-h1 {
-  margin: 0;
-  font-size: 1.125rem;
 }
 .body {
   flex: 1;
