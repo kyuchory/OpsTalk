@@ -60,6 +60,8 @@
 | 503 | `LLM_UNAVAILABLE` | LLM(OpenAI) API 오류 |
 | 500 | `INTERNAL_ERROR` | 그 외 |
 
+SSE 스트림(알림·채팅)이 정한 시간이 지나 닫히는 것은 오류가 아닙니다. 에러 본문 없이 스트림만 끝나고 서버 로그에도 오류로 남지 않습니다(`GlobalExceptionHandler`). 알림은 브라우저가 다시 연결합니다.
+
 ### 1.4 목록 응답
 
 ```json
