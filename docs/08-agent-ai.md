@@ -21,7 +21,7 @@ agent-service/src/main/java/.../agent/
 │   ├── ViewController             # readModel 조회 (현황 화면)
 │   └── PolicyController           # 정책 문서 관리
 ├── chat/
-│   ├── ChatOrchestrator           # 대화 기록 로드 → ChatClient 스트리밍 → SSE 전달 → 기록 저장
+│   ├── ChatOrchestrator           # 대화 기록 로드 → ChatModel 스트리밍 → SSE 전달 → 기록 저장
 │   ├── SystemPromptProvider
 │   └── ChatStreamSink             # 한 요청의 SSE 출력 (token/tool/action/done)
 ├── tools/                         # @Tool 메서드 (LLM이 호출)
@@ -185,7 +185,7 @@ public class StockTools {
 
 ### 6.1 구현 메모 (21에서 결정)
 
-- **도구 등록**: `tools/AgentTools` 를 구현한 `@Component` 의 `@Tool` 메서드가 모든 채팅 요청에 등록됩니다(`ChatConfig`). 22 `ProposalTools`, 24 `PolicyTools` 도 `implements AgentTools` 만 하면 됩니다. 모든 도구 메서드는 마지막 인자로 `ToolContext` 를 받습니다.
+- **도구 등록**: `tools/AgentTools` 를 구현한 `@Component` 의 `@Tool` 메서드가 모든 채팅 요청에 등록됩니다(`ChatOrchestrator`). 22 `ProposalTools`, 24 `PolicyTools` 도 `implements AgentTools` 만 하면 됩니다. 모든 도구 메서드는 마지막 인자로 `ToolContext` 를 받습니다.
 - **공통 처리** `ToolCalls.run(ctx, name, label, body)`: SSE `tool` start/end, 대화 traceId 다시 열기(도구는 Spring AI 가 다른 스레드에서 부름 → 서비스 호출 `X-Trace-Id` 로 이어짐), 서비스·DB 실패를 값으로 바꿈.
 - **반환 값**: 정상이면 조회 결과(JSON 으로 바뀌어 LLM 에 전달). 대상 없음 `{"found":false,"message":"..."}`(`ToolResults.NotFound`), 조회 실패 `{"error":"..."}`(`ToolResults.Failure`).
 - **원본 조회**(`get_stock`, `get_order`, `search_products`, `find_customer`): `client/StockClient`·`OrderClient`. 404 는 `Optional.empty()`, 그 밖은 예외 → 도구가 Failure 로. 연결 2초·응답 5초 제한.
@@ -306,16 +306,18 @@ public void handle(UUID conversationId, Long operatorId, SendMessageRequest req,
     messages.saveUser(conversationId, req);
 
     StringBuilder answer = new StringBuilder();
-    chatClient.prompt()
-            .system(systemPrompt.get())
-            .messages(toSpringAiMessages(history))
-            .user(req.text())
-            .tools(stockTools, orderTools, policyTools, proposalTools)       // @Tool 빈 등록
+    List<Message> prompt = new ArrayList<>();
+    prompt.add(new SystemMessage(systemPrompt.get()));
+    prompt.addAll(toSpringAiMessages(history));
+    prompt.add(new UserMessage(req.text()));
+    ToolCallingChatOptions options = ToolCallingChatOptions.builder()
+            .toolCallbacks(ToolCallbacks.from(stockTools, orderTools, policyTools, proposalTools)) // @Tool 빈 등록
             .toolContext(Map.of(                                             // 도구에 넘길 요청 정보
                     "conversationId", conversationId, "operatorId", operatorId,
                     "traceId", TraceContext.currentTraceId(), "sink", sink))
-            .stream()
-            .content()                                                       // Flux<String> 토큰
+            .build();
+    chatModel.stream(new Prompt(prompt, options))                            // ChatClient 를 쓰지 않음 (8.1)
+            .map(r -> r.getResult().getOutput().getText())                  // 토큰
             .doOnNext(t -> { answer.append(t); sink.token(t); })             // 화면에 토큰 전송
             .doOnComplete(() -> {
                 Long msgId = messages.saveAssistant(conversationId, answer.toString(), sink.emittedActionId());
@@ -334,6 +336,7 @@ public void handle(UUID conversationId, Long operatorId, SendMessageRequest req,
 - **화면이 연결을 끊어도** 답변은 끝까지 받아 저장합니다. 새로고침하면 기록에서 보입니다.
 - **LLM = OpenAI**: 채팅과 임베딩 모두 OpenAI, 키 하나(`OPENAI_API_KEY`). 모델은 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`).
 - **콘텐츠 정책 차단**: 답이 비고 finish reason 이 `content_filter` 면 `error` 이벤트(`LLM_UNAVAILABLE`)로 알립니다.
+- **ChatClient 대신 ChatModel 을 직접 부름**: Spring AI 의 ChatClient 는 모델 응답을 다른 스레드로 넘겨 전달합니다(`ChatModelStreamAdvisor` 의 `publishOn`). 그사이 도구가 먼저 실행되면 도구 알림(`tool`)이 도구 앞에서 한 말(`token`)보다 먼저 나가고, 문단 나눔(`\n\n`)도 빠집니다. `ChatModel.stream` 은 도구 앞에서 한 말을 같은 스레드에서 넘긴 다음 도구를 실행하므로 순서가 지켜집니다. 모델·온도 같은 옵션은 요청 옵션(도구·toolContext)과 application.yml 기본 옵션이 합쳐집니다.
 - 시스템 프롬프트는 `agent-service/src/main/resources/prompts/system-prompt.txt`. 요청마다 같은 글자 그대로 보냅니다(바뀌는 값을 넣으면 프롬프트 캐시가 깨짐).
 
 > 도구 호출 중간 메시지(tool_use, tool_result)를 기록에 어디까지 남길지는 구현하면서 결정합니다. 최소 기준: 다음 질문에서 LLM이 "방금 제안한 카드"를 알 수 있도록 확인 카드 요약(actionId, 대상)은 ASSISTANT 메시지에 함께 저장합니다.
