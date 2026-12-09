@@ -114,6 +114,20 @@ class NotificationApiIntegrationTest {
     }
 
     @Test
+    void 서버_종료가_시작되면_열린_SSE_를_닫는다() throws Exception {
+        // given
+        sse = SseClient.open(http, uri("/notifications/stream"), null);
+        await().atMost(Duration.ofSeconds(5)).until(() -> notificationStream.connectionCount() > 0);
+
+        // when: ContextClosedEvent 때 불리는 메서드를 직접 호출
+        notificationStream.closeAll();
+
+        // then: 브라우저 쪽 스트림이 끝나고 연결 목록이 비어 graceful shutdown 이 기다리지 않음
+        await().atMost(Duration.ofSeconds(5)).until(sse::ended);
+        assertThat(notificationStream.connectionCount()).isZero();
+    }
+
+    @Test
     void 목록은_afterId_이후_최신_알림을_배열로_준다() throws Exception {
         // given
         long first = save(orderConfirmed(1001, "A-100", 10));
@@ -159,6 +173,7 @@ class NotificationApiIntegrationTest {
         private final BlockingQueue<String> lines = new LinkedBlockingQueue<>();
         private Stream<String> body;
         private String lastData;
+        private volatile boolean ended;
 
         static SseClient open(HttpClient http, URI uri, Long lastEventId) throws Exception {
             HttpRequest.Builder request =
@@ -173,7 +188,16 @@ class NotificationApiIntegrationTest {
             assertThat(response.headers().firstValue("Content-Type"))
                     .hasValueSatisfying(v -> assertThat(v).startsWith("text/event-stream"));
             client.body = response.body();
-            Thread.ofVirtual().start(() -> client.body.forEach(client.lines::add));
+            Thread.ofVirtual()
+                    .start(
+                            () -> {
+                                try {
+                                    client.body.forEach(client.lines::add);
+                                } catch (RuntimeException e) {
+                                    // 테스트가 close() 로 끊음
+                                }
+                                client.ended = true;
+                            });
             return client;
         }
 
@@ -214,6 +238,11 @@ class NotificationApiIntegrationTest {
             String line = lines.poll(10, TimeUnit.SECONDS);
             assertThat(line).as("10초 안에 SSE 줄이 와야 함").isNotNull();
             return line;
+        }
+
+        /** 서버가 스트림을 닫았는지 */
+        boolean ended() {
+            return ended;
         }
 
         void close() {
