@@ -1,30 +1,66 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import OperatorMenu from '@/components/auth/OperatorMenu.vue'
+import NotificationPanel from '@/components/notification/NotificationPanel.vue'
 
-// 뼈대 확인용 화면: Gateway 가 살아 있는지 표시합니다. 실제 화면은 fe/* 브랜치에서 만듭니다.
-const gateway = ref<'확인 중' | 'UP' | 'DOWN'>('확인 중')
-
-onMounted(async () => {
-  try {
-    const res = await fetch('/api/health')
-    gateway.value = res.ok ? 'UP' : 'DOWN'
-  } catch {
-    gateway.value = 'DOWN'
-  }
-})
+// 메인 화면 3단 배치 (docs/10 1장). 대화 목록·채팅은 fe/25 에서 채움
 </script>
 
 <template>
-  <main style="font-family: sans-serif; padding: 2rem">
-    <header style="display: flex; justify-content: space-between; align-items: center">
+  <div class="home">
+    <header class="top">
       <h1>OpsTalk</h1>
       <OperatorMenu />
     </header>
-    <p>서버를 몰라도 말로 하는 재고·주문 운영</p>
-    <p>프론트엔드 뼈대가 실행 중입니다.</p>
-    <p>
-      Gateway 상태: <strong>{{ gateway }}</strong>
-    </p>
-  </main>
+    <aside class="conversations">
+      <p class="placeholder">대화 목록 (fe/25)</p>
+    </aside>
+    <main class="chat">
+      <p class="placeholder">채팅 (fe/25)</p>
+    </main>
+    <aside class="notifications">
+      <NotificationPanel />
+    </aside>
+  </div>
 </template>
+
+<style scoped>
+.home {
+  display: grid;
+  grid-template-columns: 240px 1fr 320px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'top top top'
+    'conversations chat notifications';
+  height: 100vh;
+  font-family: sans-serif;
+}
+.top {
+  grid-area: top;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+  border-bottom: 1px solid #dfe3e7;
+}
+.top h1 {
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+}
+.conversations {
+  grid-area: conversations;
+  border-right: 1px solid #dfe3e7;
+}
+.chat {
+  grid-area: chat;
+}
+.notifications {
+  grid-area: notifications;
+  min-height: 0;
+  border-left: 1px solid #dfe3e7;
+}
+.placeholder {
+  padding: 1rem;
+  color: #8a939c;
+  font-size: 0.875rem;
+}
+</style>
