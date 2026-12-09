@@ -391,9 +391,9 @@ flowchart LR
 #### `feat/22-agent-actions` · 사람 1 (크면 22a 엔티티·제안 / 22b 확인·실행으로 쪼갬)
 - [x] `action/`: `PendingAction`(+Item, `@Version`), `ProposalService`(원본 재검증, [08](08-agent-ai.md) 7.1 표) — 22a. 확인·실행 상태 전이는 22b
 - [x] `tools/ProposalTools`: propose_order/receive/retry/ship/cancel → `ChatStreamSink.action()` — 22a
-- [ ] `OrderClient`·`StockClient`에 쓰기 메서드 추가 (멱등성 키 `actionId:itemNo`)
-- [ ] `ActionController`: 조회, confirm(3단계: 선점 → 실행 → 결과), reject, retry-failed / 만료 스케줄러 / EXECUTING 잔류 복구
-- [ ] 테스트(**FakeChatStreamSink + WireMock**): 상태 안 맞는 주문 제외 / 동시 confirm 2회 → 1회 실행 / 일부 실패 → PARTIAL → retry-failed / 만료 → 409
+- [x] `OrderClient`·`StockClient`에 쓰기 메서드 추가 (멱등성 키 `actionId:itemNo`) — 22b
+- [x] `ActionController`: 조회, confirm(3단계: 선점 → 실행 → 결과), reject, retry-failed / 만료 스케줄러 / EXECUTING 잔류 복구 — 22b
+- [x] 테스트(**FakeChatStreamSink + FakeServiceApi**, WireMock 대신 21 에서 만든 가짜 서버): 상태 안 맞는 주문 제외(22a) / 동시 confirm 2회 → 1회 실행 / 일부 실패 → PARTIAL → retry-failed / 만료 → 409 / 남의 카드 → 403 — 22b
 
 #### `fe/23-fe-action-card` · 사람 1
 - [ ] `components/action/ActionCard.vue`: 체크박스, 경고, 근거, 남은 시간, 확인·거절·재시도, 상태별 표시([10](10-frontend.md) 7장)
