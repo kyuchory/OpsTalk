@@ -407,8 +407,8 @@ flowchart LR
 - [x] 테스트: "재처리 순서" 검색 → policy-01 3장 상위 (실제 임베딩 1위, [08](08-agent-ai.md) 9.5)
 
 #### `fe/25-fe-chat` · 사람 2
-- [ ] 대화 목록, `sse/chatStream`(fetch-event-source), 스트리밍 말풍선, 도구 진행 표시, 기록 복원
-- [ ] `action` 이벤트 → 사람 1의 `ActionCard` 컴포넌트 렌더 (없으면 JSON 표시로 대체)
+- [x] 대화 목록, `sse/chatStream`(fetch-event-source), 스트리밍 말풍선, 도구 진행 표시, 기록 복원 ([10](10-frontend.md) 5.1)
+- [ ] `action` 이벤트 → 사람 1의 `ActionCard` 컴포넌트 렌더 (지금은 JSON 표시로 대체, 23 머지 후 교체)
 
 **5주차 마지막 날 반나절 같이**: 실제 대화에서 제안 → 카드 → 확인까지 연결 확인
 

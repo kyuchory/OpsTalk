@@ -7,7 +7,8 @@
 | 경로 | 화면 | 설명 |
 |---|---|---|
 | `/login` | 로그인 | 아이디·비밀번호 → 쿠키 발급 |
-| `/` | 운영 채팅 (메인) | 왼쪽: 대화 목록 / 가운데: 채팅 + 확인 카드 / 오른쪽: 실시간 알림 |
+| `/` | 운영 채팅 (메인) | 왼쪽: 대화 목록 / 가운데: 채팅 + 확인 카드 / 오른쪽: 실시간 알림. `/` 는 새 대화 |
+| `/conversations/:conversationId` | 운영 채팅 (기존 대화) | `/` 와 같은 화면. 대화 ID 가 주소에 있어 새로고침해도 그 대화로 돌아옴 (25) |
 | `/dashboard` | 현황 | 재고 현황 표, 주문 현황 표(상태 필터), 보류 요약 |
 | `/policies` | 정책 문서 | 목록, 편집(마크다운), 저장 시 재적재 |
 | `/simulator` | 시뮬레이터 | 주문 N건 생성 버튼 (시연용) |
@@ -179,6 +180,22 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
   });
 }
 ```
+
+### 5.1 채팅 화면 구현 메모 (25에서 결정)
+
+- **위 코드와 다른 점** (`sse/chatStream.ts`)
+  - 스트림을 열기 전 JSON 에러(400·404·409)는 `onopen` 에서 응답 본문을 읽어 `onError` 로 넘김. 401 이면 `http.ts` 의 `notifyUnauthorized()` 로 로그인 화면(4.1과 같은 처리).
+  - `done`·`error` 없이 연결이 끝나면 `NETWORK_ERROR`("답변을 받는 중에 연결이 끊겼습니다"). 끊겨도 **다시 연결하지 않음**(같은 질문이 두 번 처리되지 않게).
+  - `signal` 로 중단 가능. 중단하면 아무 handler 도 부르지 않음.
+- **새 대화**: [+ 새 대화] 는 화면만 비우고, 서버 대화(`POST /agent/conversations`)는 **첫 질문을 보낼 때** 만듦(빈 대화가 목록에 쌓이지 않게). 만들어지면 주소를 `/conversations/{id}` 로 바꿈.
+- **다시 보내기**: `LLM_UNAVAILABLE`·`NETWORK_ERROR` 면 질문 말풍선 아래 [다시 보내기] → **같은 `clientMessageId`** 로 다시 보냄. 서버가 이미 받은 질문이면 409 `IDEMPOTENCY_IN_PROGRESS` → 대화 기록을 다시 불러와 그림.
+- **다른 대화로 옮기면** 받던 스트림을 끊음. 서버는 답변을 끝까지 받아 저장하므로(08 8.1) 다시 열면 보임. 늦게 온 기록 응답이 지금 대화를 덮지 않게 순번으로 막음.
+- **도구 진행 표시**: `tool` start 의 `label` 을 말풍선 안에 "⟳ 재고 조회 중…" 으로, end 에서 지움. 첫 글자 전에는 점 세 개(생각 중).
+- **입력**: Enter 보내기, Shift+Enter 줄바꿈. **한글 조합 중 Enter 는 무시**(`isComposing`), 안 그러면 마지막 글자가 한 번 더 전송됨. 최대 2000자(06 6장), 답변 중에는 잠금.
+- **답변 글자**는 마크다운 없이 줄바꿈만 살려 표시(`white-space: pre-wrap`). 마크다운 표시는 AI 답변 다듬기 때 함께 결정.
+- **확인 카드**: `ActionCard`(사람 1, 23) 머지 전에는 `<pre>` 로 JSON 을 그대로 보여 줌. 교체 위치는 `components/chat/MessageBubble.vue`. 후속 제안을 붙이는 함수는 `useChatStore().appendAssistant(text, card)`.
+- **로그아웃·세션 만료** 때 채팅 상태도 비움(`useChatStore().reset()`). 다음 운영자에게 이전 대화가 보이지 않게.
+- 3단 레이아웃(오른쪽 실시간 알림)은 08·18 에서 붙임. 지금은 `ChatView` 가 상단 바(`OperatorMenu`) + 대화 목록 + 채팅 2단.
 
 ## 6. 알림 스트림 (GET SSE)
 
