@@ -291,7 +291,7 @@ flowchart LR
 
 #### `fe/08-fe-init` · 사람 1 · ◐ 뼈대 (남은 일: 레이아웃, 라우트)
 - [x] Vite + Vue 3 + TS + Pinia + Router, 프록시(`/api` → 8080)
-- [ ] 3단 레이아웃(대화 목록 / 본문 / 알림), 라우트 골격(`/login`, `/`, `/dashboard`, `/policies`, `/simulator`, `/dev/action-card`) — 지금은 `/` 확인용 `HomeView` 하나
+- [ ] 3단 레이아웃(대화 목록 / 본문 / 알림), 라우트 골격(`/login`, `/`, `/dashboard`, `/policies`, `/simulator`, `/dev/action-card`) — 지금은 `/` 의 `HomeView` 하나 (18에서 3단 배치만 잡고 오른쪽에 알림 패널을 넣음, 대화 목록·채팅 칸은 비어 있음)
 - [ ] ◐ `api/http.ts`(axios 인스턴스만 있음, 에러 변환 남음), 빈 화면 컴포넌트 (`api/types.ts`는 03 에서 작성)
 
 **DoD**: 모든 라우트 이동, 레이아웃 표시
@@ -364,8 +364,8 @@ flowchart LR
 - [x] 테스트: 같은 이벤트 2번 → 알림 1개 / 재연결 시 누락분 수신
 
 #### `fe/18-fe-notifications` · 사람 1
-- [ ] 알림 패널: 최초 `afterId=0` 로드 + `EventSource` 연결, 레벨별 색, 연결 상태 표시
-- [ ] `stores/notifications`, `orderId → 최신 알림` 조회 함수 (확인 카드에서 사용)
+- [x] 알림 패널: 최초 `afterId=0` 로드 + `EventSource` 연결, 레벨별 색, 연결 상태 표시
+- [x] `stores/notifications`, `orderId → 최신 알림` 조회 함수 (확인 카드에서 사용)
 
 #### `fe/19-fe-login` · 사람 2
 - [x] 로그인 화면, 인증 가드(`/api/auth/me`), 로그아웃, 401 시 로그인 이동 ([10](10-frontend.md) 4.1)
