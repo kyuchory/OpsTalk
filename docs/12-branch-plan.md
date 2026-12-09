@@ -358,10 +358,10 @@ flowchart LR
 - [x] 테스트: 주문 쪽(10분 경과 → TIMEOUT + `OrderCancelled(reason=TIMEOUT)`, 후보 조건, 확정과 경합, 중복 처리, 잠금 실패 건만 건너뜀). 재고 리스너 정지 → 재개 후 예약 남지 않음(S11 전체)은 15 통합 시나리오에서
 
 #### `feat/17-notification-sse` · 사람 1
-- [ ] Flyway(`ddl/notification_svc.sql` + processed_events)
-- [ ] 두 토픽 리스너 → 문구·레벨([06](06-api-spec.md) 5장) → 저장
-- [ ] `GET /notifications/stream`: SseEmitter 레지스트리, `Last-Event-ID` 재전송, 25초 하트비트, 30분 만료 / `GET /notifications?afterId=`
-- [ ] 테스트: 같은 이벤트 2번 → 알림 1개 / 재연결 시 누락분 수신
+- [x] Flyway(`ddl/notification_svc.sql` + processed_events)
+- [x] 두 토픽 리스너 → 문구·레벨([06](06-api-spec.md) 5장) → 저장
+- [x] `GET /notifications/stream`: SseEmitter 레지스트리, `Last-Event-ID` 재전송, 25초 하트비트, 30분 만료 / `GET /notifications?afterId=`
+- [x] 테스트: 같은 이벤트 2번 → 알림 1개 / 재연결 시 누락분 수신
 
 #### `fe/18-fe-notifications` · 사람 1
 - [ ] 알림 패널: 최초 `afterId=0` 로드 + `EventSource` 연결, 레벨별 색, 연결 상태 표시
