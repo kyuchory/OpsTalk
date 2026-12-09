@@ -75,6 +75,21 @@ HAVING s.reserved <> COALESCE(SUM(r.quantity) FILTER (WHERE r.status = 'RESERVED
 SELECT count(*) FROM order_svc.outbox WHERE published_at IS NULL;   -- 0
 ```
 
+### 3.1 E2E 실행 (15에서 결정, 31에서 S11~ 추가)
+
+S1~S10 은 `e2e-test` 모듈(`SagaCheckpointE2ETest`)이 **실행 중인 전체 서비스**에 대고 확인합니다. Gateway API 로 주문·입고·출고·취소를 하고, 불변식은 DB 에 직접 SQL 로 검사합니다.
+
+```bash
+docker compose -f infra/docker-compose.yml --profile app up -d --build   # 전체 기동
+./gradlew :e2e-test:test -Pe2e                                           # S1~S10
+```
+
+- `-Pe2e` 가 없으면 건너뜀 → `./gradlew build`·CI 에는 영향 없음
+- 주소·DB: `E2E_BASE_URL`(기본 `http://localhost:8080`), `E2E_DB_URL`, `E2E_DB_USER`(기본 `postgres`), `E2E_DB_PASSWORD`(없으면 `infra/.env` 의 `POSTGRES_PASSWORD`)
+- 시나리오마다 새 품목 `T-xxxxxxxx` 를 DB 에 만들고(재고 0) 입고 API 로 채움 → 서로 섞이지 않음. 테스트 데이터는 지우지 않으므로 시연 전에는 초기화(32)
+- 각 시나리오 끝에 불변식 검사: 그 품목의 예약 합계 일치, 주문·재고 미발행 outbox 0
+- 거래처는 시드 첫 번째(OO상사), 운영자 `operator1` 로 로그인
+
 ## 4. 동시성 테스트 작성법
 
 ```java
