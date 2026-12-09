@@ -429,7 +429,7 @@ flowchart LR
 - [ ] 6주차: 기능이 다 들어간 상태로 다시 기동 확인, 메모리·healthcheck·SSE 프록시 점검, 시연용 시드·환경 변수 정리
 
 #### `fe/29-fe-stock-policies` · 사람 2
-- [ ] 재고 현황 표, 정책 문서 목록·편집(저장 시 재적재)
+- [x] 재고 현황 표, 정책 문서 목록·편집(저장 시 재적재) ([10](10-frontend.md) 5.2)
 
 #### `feat/30-simulator` · 사람 2
 - [ ] `POST /simulator/bursts`, `GET /simulator/bursts/{id}` + 시뮬레이터 화면
