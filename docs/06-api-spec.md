@@ -218,13 +218,15 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 | eventType | level | 문구 예 |
 |---|---|---|
 | OrderConfirmed | SUCCESS | OO상사 주문 1023 (A-100 30개) 확정 |
-| OrderStockShort | WARN | OO상사 주문 1023 재고 부족으로 보류 (가용 3개) |
+| OrderStockShort | WARN | OO상사 주문 1023 재고 부족으로 보류 (가용 3개) / 없는 품목(UNKNOWN_SKU): OO상사 주문 1023 등록되지 않은 품목(Z-999)으로 보류 |
 | OrderCancelled | INFO | 주문 1023 취소 / 주문 1023 처리 시간 초과로 취소 |
 | OrderShipped | SUCCESS | 주문 1023 출고 완료 |
 | OrderRetryRequested | INFO | 주문 1023 재처리 요청 |
 | StockReceived | INFO | A-100 50개 입고 (가용 50) |
 
 ### GET `/notifications?afterId=380&limit=50` — 놓친 알림 조회 (화면 최초 진입용)
+- `afterId`보다 큰 알림 중 **최신 `limit`개**(기본 50, 최대 100)를 id 오름차순 배열로 → 200 `[ {SSE data 와 같은 모양}, ... ]`. 최초 진입(`afterId=0`)은 가장 오래된 것이 아니라 최근 알림이 옵니다.
+- SSE 재연결 재전송도 같은 규칙(최신 100개)입니다. 그보다 많이 놓쳤으면 오래된 것은 빠집니다.
 
 ---
 
