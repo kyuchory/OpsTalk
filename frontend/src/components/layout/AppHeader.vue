@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/', label: '채팅', names: ['chat', 'conversation'] },
   { to: '/dashboard', label: '현황', names: ['dashboard'] },
   { to: '/policies', label: '정책 문서', names: ['policies'] },
+  { to: '/simulator', label: '시뮬레이터', names: ['simulator'] },
 ]
 const route = useRoute()
 const isActive = (names: string[]) => names.includes(String(route.name))
