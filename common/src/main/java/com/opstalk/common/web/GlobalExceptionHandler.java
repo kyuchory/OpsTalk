@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
@@ -106,6 +107,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException e) {
         log.warn("요청 본문 해석 실패 reason={}", e.getMostSpecificCause().getMessage());
         return respond(ErrorCode.VALIDATION_FAILED, "요청 본문을 읽을 수 없습니다.", null);
+    }
+
+    /**
+     * 비동기 응답(SSE 알림·채팅 스트림)의 시간 초과. 연결을 정한 시간만큼 열어 두었다 닫는 <b>정상 종료</b>라 오류로 남기지 않습니다. 브라우저는 다시
+     * 연결합니다.
+     *
+     * <p>이미 {@code text/event-stream} 으로 응답이 시작돼 JSON 을 쓸 수 없으므로 본문 없이 끝냅니다(null = 처리 완료).
+     */
+    @ExceptionHandler(AsyncRequestTimeoutException.class)
+    public ResponseEntity<Void> handleAsyncTimeout(AsyncRequestTimeoutException e) {
+        log.debug("비동기 응답 시간 초과 (SSE 정상 종료)");
+        return null;
     }
 
     /** 나머지 전부. Spring MVC 가 상태 코드를 정해 둔 예외(없는 경로 404, 메서드 405 등)는 그 상태를 따르고, 그 외는 500. */
