@@ -1,6 +1,20 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
+import './styles/base.css'
 import router from './router'
+import { onUnauthorized } from './api/http'
+import { useAuthStore } from './stores/auth'
 
-createApp(App).use(createPinia()).use(router).mount('#app')
+const app = createApp(App).use(createPinia()).use(router)
+
+// 쓰는 중에 세션이 만료되면(401) 로그인 화면으로. 로그인 후 보던 화면으로 돌아옴
+onUnauthorized(() => {
+  useAuthStore().clear()
+  const current = router.currentRoute.value
+  if (current.name !== 'login') {
+    router.push({ name: 'login', query: { redirect: current.fullPath } })
+  }
+})
+
+app.mount('#app')

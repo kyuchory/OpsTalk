@@ -99,15 +99,23 @@ export const http = axios.create({
   timeout: 10_000,
 });
 
-// 서버 에러를 ApiError 로 통일, 401이면 로그인 화면으로
+// 서버 에러를 ApiError 로 통일, 401이면 등록된 처리(main.ts: 로그인 화면으로)
 http.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) window.location.href = '/login';
-    return Promise.reject(err.response?.data ?? { code: 'NETWORK_ERROR', message: '서버에 연결할 수 없습니다.' });
+    if (err.response?.status === 401 && !['/auth/login', '/auth/me'].includes(err.config?.url)) unauthorizedHandler?.();
+    return Promise.reject(toApiError(err));   // 서버 ApiError 그대로, 연결 실패는 NETWORK_ERROR
   },
 );
 ```
+
+### 4.1 인증 (19에서 결정)
+
+- **로그인 상태**: `stores/auth.ts` 의 `operator`. 토큰은 HttpOnly 쿠키라 화면이 읽지 못하므로, 새로고침하면 `GET /api/auth/me` 로 다시 확인합니다(`ensureLoaded()`, 여러 번 불러도 요청 1번).
+- **가드** (`router/index.ts`): `meta.public` 이 아닌 화면은 `ensureLoaded()` 가 null 이면 `/login?redirect=원래 주소`. 로그인한 채 `/login` 에 오면 redirect(없으면 `/`)로. redirect 는 `/` 로 시작하는 같은 사이트 경로만 받음(`//`, `/\` 로 시작하면 `/`).
+- **쓰는 중 401**(세션 만료): `http.ts` 가 `onUnauthorized` 로 등록된 처리(main.ts)를 부름 → 상태 비우고 `/login?redirect=현재 화면`. http.ts 가 router 를 직접 import 하면 router → store → api → http 순환이라 등록 방식. 로그인 실패(`/auth/login`)·로그인 확인(`/auth/me`)의 401 은 화면이 직접 처리.
+- **로그아웃**: `components/auth/OperatorMenu.vue`(이름 + 로그아웃 버튼) — 08 레이아웃 상단 바에 놓음. 서버 호출이 실패해도 화면 상태는 비우고 로그인 화면으로.
+- **없는 주소**는 `/` 로 보냄(로그인 후 빈 화면 방지). 08 에서 `/dashboard` 등 라우트를 추가하면 그 주소는 그대로 동작.
 
 ```ts
 // api/agent.ts — 확인 API: 멱등성 키를 카드 단위로 고정 (더블클릭해도 같은 키)

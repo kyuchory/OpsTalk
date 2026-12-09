@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+// 로그인한 운영자 이름 + 로그아웃. 레이아웃(fe/08)의 상단 바에 놓는 용도
+const auth = useAuthStore()
+const router = useRouter()
+const leaving = ref(false)
+
+async function logout() {
+  leaving.value = true
+  try {
+    await auth.logout()
+  } catch {
+    // 서버 호출이 실패해도 화면 상태는 비웠으므로 로그인 화면으로
+  } finally {
+    leaving.value = false
+    await router.replace({ name: 'login' })
+  }
+}
+</script>
+
+<template>
+  <div v-if="auth.operator" class="operator">
+    <span>{{ auth.operator.name }}</span>
+    <button type="button" :disabled="leaving" @click="logout">로그아웃</button>
+  </div>
+</template>
+
+<style scoped>
+.operator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #c4cad1;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+</style>
