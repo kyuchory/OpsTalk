@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '@/views/HomeView.vue'
+import ChatView from '@/views/ChatView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import PoliciesView from '@/views/PoliciesView.vue'
+import SimulatorView from '@/views/SimulatorView.vue'
 import LoginView from '@/views/LoginView.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -11,12 +14,16 @@ declare module 'vue-router' {
 }
 
 // 화면 목록: docs/10-frontend.md 1장 (/login, /, /dashboard, /policies, /simulator)
-// 나머지 라우트·레이아웃은 fe/08-fe-init 에서 추가
+// 나머지 라우트·레이아웃은 fe/08-fe-init 에서 추가. 채팅은 대화 ID 를 주소에 둬 새로고침해도 복원 (25)
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/login', name: 'login', component: LoginView, meta: { public: true } },
-    { path: '/', name: 'home', component: HomeView },
+    { path: '/', name: 'chat', component: ChatView },
+    { path: '/conversations/:conversationId', name: 'conversation', component: ChatView },
+    { path: '/dashboard', name: 'dashboard', component: DashboardView },
+    { path: '/policies', name: 'policies', component: PoliciesView },
+    { path: '/simulator', name: 'simulator', component: SimulatorView },
     // 아직 없는 화면·잘못된 주소 → 메인 (로그인 후 빈 화면에 머물지 않게)
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

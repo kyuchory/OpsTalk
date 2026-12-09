@@ -291,7 +291,7 @@ flowchart LR
 
 #### `fe/08-fe-init` · 사람 1 · ◐ 뼈대 (남은 일: 레이아웃, 라우트)
 - [x] Vite + Vue 3 + TS + Pinia + Router, 프록시(`/api` → 8080)
-- [ ] 3단 레이아웃(대화 목록 / 본문 / 알림), 라우트 골격(`/login`, `/`, `/dashboard`, `/policies`, `/simulator`, `/dev/action-card`) — 지금은 `/` 의 `HomeView` 하나 (18에서 3단 배치만 잡고 오른쪽에 알림 패널을 넣음, 대화 목록·채팅 칸은 비어 있음)
+- [ ] 3단 레이아웃(대화 목록 / 본문 / 알림), 라우트 골격(`/login`, `/`, `/dashboard`, `/policies`, `/simulator`, `/dev/action-card`) — 3단은 `ChatView`(25 대화 목록·채팅 + 18 알림 패널)에 있고, 라우트는 25·29·30 에서 `/dashboard`·`/policies`·`/simulator` 추가됨. 남은 것: 공통 레이아웃 컴포넌트, `/dev/action-card`
 - [ ] ◐ `api/http.ts`(axios 인스턴스만 있음, 에러 변환 남음), 빈 화면 컴포넌트 (`api/types.ts`는 03 에서 작성)
 
 **DoD**: 모든 라우트 이동, 레이아웃 표시
@@ -407,8 +407,8 @@ flowchart LR
 - [x] 테스트: "재처리 순서" 검색 → policy-01 3장 상위 (실제 임베딩 1위, [08](08-agent-ai.md) 9.5)
 
 #### `fe/25-fe-chat` · 사람 2
-- [ ] 대화 목록, `sse/chatStream`(fetch-event-source), 스트리밍 말풍선, 도구 진행 표시, 기록 복원
-- [ ] `action` 이벤트 → 사람 1의 `ActionCard` 컴포넌트 렌더 (없으면 JSON 표시로 대체)
+- [x] 대화 목록, `sse/chatStream`(fetch-event-source), 스트리밍 말풍선, 도구 진행 표시, 기록 복원 ([10](10-frontend.md) 5.1)
+- [ ] `action` 이벤트 → 사람 1의 `ActionCard` 컴포넌트 렌더 (지금은 JSON 표시로 대체, 23 머지 후 교체)
 
 **5주차 마지막 날 반나절 같이**: 실제 대화에서 제안 → 카드 → 확인까지 연결 확인
 
@@ -429,10 +429,10 @@ flowchart LR
 - [ ] 6주차: 기능이 다 들어간 상태로 다시 기동 확인, 메모리·healthcheck·SSE 프록시 점검, 시연용 시드·환경 변수 정리
 
 #### `fe/29-fe-stock-policies` · 사람 2
-- [ ] 재고 현황 표, 정책 문서 목록·편집(저장 시 재적재)
+- [x] 재고 현황 표, 정책 문서 목록·편집(저장 시 재적재) ([10](10-frontend.md) 5.2)
 
 #### `feat/30-simulator` · 사람 2
-- [ ] `POST /simulator/bursts`, `GET /simulator/bursts/{id}` + 시뮬레이터 화면
+- [x] `POST /simulator/bursts`, `GET /simulator/bursts/{id}` + 시뮬레이터 화면 ([06](06-api-spec.md) 7장, [10](10-frontend.md) 5.3)
 
 #### `test/31-e2e` · 같이 · **체크포인트 2**
 - [ ] 전체 compose 환경에서 [13](13-testing.md) S1~S15 + 에이전트 수동 점검표 10개

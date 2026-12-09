@@ -367,4 +367,10 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 ```
 지정 간격으로 무작위 거래처·수량(1~20)의 주문을 `channel=EXTERNAL`로 등록합니다. 주문마다 새 `Idempotency-Key`를 씁니다.
 
+- 검증: `count` 1~500, `skus` 1~20개(각 50자, 빈 값 불가), `intervalMs` 0~10000. 어기면 400 `VALIDATION_FAILED`
+- 시작 전에 거래처 전체(`GET /customers`)와 품목 이름(`GET /stocks?skus=`)을 조회합니다. 실패하거나 거래처가 없으면 502 `DOWNSTREAM_FAILED`이고 주문은 보내지 않습니다.
+- 재고에 없는 품목 코드는 품목 코드를 이름으로 보냅니다 → 주문 서비스가 `UNKNOWN_SKU` 보류로 처리(시연용)
+- 시작 요청의 traceId 를 모든 주문 요청에 이어 붙입니다.
+
 ### GET `/simulator/bursts/{burstId}` → `{ "requested": 20, "sent": 12, "failed": 0 }`
+`sent` 등록 성공, `failed` 등록 실패(주문 서비스 4xx·5xx·연결 실패). `sent + failed = requested` 이면 끝. 진행 기록은 메모리에만 두며(재시작하면 사라짐) 최근 100건까지, 없으면 404 `NOT_FOUND`.

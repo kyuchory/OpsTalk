@@ -18,6 +18,11 @@ export function onUnauthorized(handler: () => void) {
   unauthorizedHandler = handler
 }
 
+/** 등록된 401 처리 실행. axios 를 거치지 않는 요청(채팅 스트림)도 여기로 알립니다 */
+export function notifyUnauthorized() {
+  unauthorizedHandler?.()
+}
+
 /** 401 이어도 로그인 화면으로 보내지 않는 요청: 로그인 실패, 로그인 여부 확인 */
 const AUTH_PATHS = ['/auth/login', '/auth/me']
 
@@ -27,7 +32,7 @@ http.interceptors.response.use(
   (err: AxiosError<ApiError>) => {
     const status = err.response?.status
     if (status === 401 && !AUTH_PATHS.includes(err.config?.url ?? '')) {
-      unauthorizedHandler?.()
+      notifyUnauthorized()
     }
     return Promise.reject(toApiError(err))
   },
