@@ -368,7 +368,7 @@ flowchart LR
 - [ ] `stores/notifications`, `orderId → 최신 알림` 조회 함수 (확인 카드에서 사용)
 
 #### `fe/19-fe-login` · 사람 2
-- [ ] 로그인 화면, 인증 가드(`/api/auth/me`), 로그아웃, 401 시 로그인 이동
+- [x] 로그인 화면, 인증 가드(`/api/auth/me`), 로그아웃, 401 시 로그인 이동 ([10](10-frontend.md) 4.1)
 
 #### `feat/20-agent-chat` · 사람 2
 - [x] Spring AI 설정([08](08-agent-ai.md) 4장), Flyway(`ddl/agent_svc.sql`)
