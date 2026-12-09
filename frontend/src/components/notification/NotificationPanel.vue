@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted } from 'vue'
+import { useNotificationsStore } from '@/stores/notifications'
+import NotificationItem from './NotificationItem.vue'
+
+// 메인 화면 오른쪽 실시간 알림 (docs/10 1장·6장)
+const store = useNotificationsStore()
+
+const STATUS_LABELS = {
+  idle: '연결 안 됨',
+  connecting: '연결 중',
+  open: '실시간',
+  reconnecting: '재연결 중',
+} as const
+
+const statusLabel = computed(() => STATUS_LABELS[store.status])
+
+onMounted(() => store.start())
+onUnmounted(() => store.stop())
+</script>
+
+<template>
+  <section class="panel" aria-label="실시간 알림">
+    <header class="head">
+      <h2>실시간 알림</h2>
+      <span class="status" :class="store.status" role="status">{{ statusLabel }}</span>
+    </header>
+    <p v-if="store.loadError" class="error">{{ store.loadError }}</p>
+    <ul v-if="store.latestFirst.length" class="list">
+      <NotificationItem v-for="n in store.latestFirst" :key="n.id" :notification="n" />
+    </ul>
+    <p v-else-if="!store.loadError" class="empty">아직 알림이 없습니다.</p>
+  </section>
+</template>
+
+<style scoped>
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border-bottom: 1px solid #dfe3e7;
+}
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.status {
+  font-size: 0.75rem;
+  color: #8a939c;
+}
+.status::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: #c4cad1;
+}
+.status.open::before {
+  background: #2e9e5b;
+}
+.status.connecting::before,
+.status.reconnecting::before {
+  background: #d08a1e;
+}
+.list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.empty,
+.error {
+  margin: 0;
+  padding: 1rem 0.75rem;
+  font-size: 0.875rem;
+  color: #8a939c;
+}
+.error {
+  color: #c0392b;
+}
+</style>

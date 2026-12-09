@@ -5,10 +5,11 @@ import ChatInput from '@/components/chat/ChatInput.vue'
 import ConversationList from '@/components/chat/ConversationList.vue'
 import MessageList from '@/components/chat/MessageList.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import NotificationPanel from '@/components/notification/NotificationPanel.vue'
 import { useChatStore } from '@/stores/chat'
 
 // 운영 채팅 (10 문서 1장). / = 새 대화, /conversations/:conversationId = 기존 대화 (새로고침해도 복원)
-// 오른쪽 실시간 알림 칸과 3단 레이아웃은 사람 1의 fe/08·fe/18 에서 붙임. 상단 바는 AppHeader
+// 3단: 대화 목록 / 채팅 / 실시간 알림(fe/18). 상단 바는 AppHeader
 const chat = useChatStore()
 const route = useRoute()
 const router = useRouter()
@@ -96,6 +97,10 @@ function onCreate() {
 
         <ChatInput ref="input" :disabled="chat.streaming || chat.loading" @send="chat.send" />
       </main>
+
+      <aside class="notifications">
+        <NotificationPanel />
+      </aside>
     </div>
   </div>
 </template>
@@ -112,7 +117,7 @@ function onCreate() {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 15rem 1fr;
+  grid-template-columns: 15rem 1fr 20rem;
 }
 .side {
   border-right: 1px solid #dde1e6;
@@ -123,6 +128,11 @@ function onCreate() {
   display: flex;
   flex-direction: column;
   background: #f5f6f8;
+}
+.notifications {
+  min-height: 0;
+  border-left: 1px solid #dde1e6;
+  background: #fff;
 }
 .banner {
   margin: 0;

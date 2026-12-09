@@ -225,6 +225,7 @@ export function connectNotifications(onNotify: (n: Notification) => void): () =>
 
 - 로그인 직후 `GET /api/notifications?afterId=0&limit=50`으로 최근 알림을 채우고, 그다음 스트림을 연결합니다.
 - 알림에 `orderId`가 있으면, 같은 주문을 가진 확인 카드 항목 옆에 결과(확정/보류)를 표시합니다. 예: 재처리 카드의 "주문 1023 · 확정됨 ✓"
+- 구현 메모 (18): 연결 상태는 `연결 중 → 실시간 ↔ 재연결 중`으로 표시합니다. 브라우저 `EventSource`는 200 이 아닌 응답(401, 서버 다운)을 받으면 재연결을 포기하므로, 그때는 5초 뒤 목록 API 로 놓친 알림을 먼저 채우고(세션 만료면 여기서 401 → 로그인 화면) 새로 연결합니다. 새 `EventSource`는 `Last-Event-ID`를 보내지 않기 때문입니다. 화면에는 최근 200개까지만 둡니다.
 
 ## 7. 확인 카드 동작
 
