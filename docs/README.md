@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.9.11** · 기준일: 2026-12-09
+> 문서 버전: **v0.10.1** · 기준일: 2026-12-09
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,7 +44,8 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
-| v0.9.11 | 2026-12-09 | 채팅 화면(`fe/25-fe-chat`) 반영. 10 1장: `/conversations/:conversationId` 주소 추가, 5.1 채팅 화면 구현 메모(스트림 오류 처리·새 대화는 첫 질문 때 생성·같은 clientMessageId 로 다시 보내기·한글 조합 Enter). 25 첫 항목 완료, 카드 렌더는 23 머지 후(12). |
+| v0.10.1 | 2026-12-09 | 채팅 화면(`fe/25-fe-chat`) 반영. 10 1장: `/conversations/:conversationId` 주소 추가, 5.1 채팅 화면 구현 메모(스트림 오류 처리·새 대화는 첫 질문 때 생성·같은 clientMessageId 로 다시 보내기·한글 조합 Enter). 25 첫 항목 완료, 카드 렌더는 23 머지 후(12). |
+| v0.10.0 | 2026-12-09 | 알림 서비스(`feat/17-notification-sse`) 반영. 17 항목 완료 (12). 06 5장: 놓친 알림 조회 응답(최신 `limit`개, id 오름차순 배열, 최대 100)과 재연결 재전송 범위 명시, UNKNOWN_SKU 보류 문구. 설정 `notification.stream-timeout`(PT30M)·`heartbeat-interval`(PT25S)·`replay-limit`(100). |
 | v0.9.10 | 2026-12-09 | 채팅 이벤트 순서 수정(`fix/agent-tool-event-order`) 반영. 08 8장 코드·8.1 메모: ChatClient 대신 ChatModel 을 직접 불러 도구 앞에서 한 말이 도구 알림보다 먼저 나가게 함. 08 1장·6.1 도구 등록 위치 `ChatConfig` → `ChatOrchestrator`. |
 | v0.9.9 | 2026-12-09 | 로그인 화면(`fe/19-fe-login`) 반영. 10 4장: http.ts 401 처리를 등록 방식(`onUnauthorized`)으로, 4.1 인증 메모(가드·redirect 검사·세션 만료·로그아웃). 19 항목 완료(12). |
 | v0.9.8 | 2026-12-08 | 주문 타임아웃(`feat/16-order-timeout`) 반영. 16 항목 완료, S11 전체 확인은 15로 (12). 설정 `order.pending-timeout`(PT10M)·`order.timeout.scan-interval`(1m), 테스트 프로필은 `order.timeout.scheduler-enabled: false`. |
