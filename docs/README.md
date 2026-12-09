@@ -45,6 +45,7 @@
 | 버전 | 날짜 | 변경 |
 |---|---|---|
 | v0.10.0 | 2026-12-09 | 알림 서비스(`feat/17-notification-sse`) 반영. 17 항목 완료 (12). 06 5장: 놓친 알림 조회 응답(최신 `limit`개, id 오름차순 배열, 최대 100)과 재연결 재전송 범위 명시, UNKNOWN_SKU 보류 문구. 설정 `notification.stream-timeout`(PT30M)·`heartbeat-interval`(PT25S)·`replay-limit`(100). |
+| v0.9.10 | 2026-12-09 | 채팅 이벤트 순서 수정(`fix/agent-tool-event-order`) 반영. 08 8장 코드·8.1 메모: ChatClient 대신 ChatModel 을 직접 불러 도구 앞에서 한 말이 도구 알림보다 먼저 나가게 함. 08 1장·6.1 도구 등록 위치 `ChatConfig` → `ChatOrchestrator`. |
 | v0.9.9 | 2026-12-09 | 로그인 화면(`fe/19-fe-login`) 반영. 10 4장: http.ts 401 처리를 등록 방식(`onUnauthorized`)으로, 4.1 인증 메모(가드·redirect 검사·세션 만료·로그아웃). 19 항목 완료(12). |
 | v0.9.8 | 2026-12-08 | 주문 타임아웃(`feat/16-order-timeout`) 반영. 16 항목 완료, S11 전체 확인은 15로 (12). 설정 `order.pending-timeout`(PT10M)·`order.timeout.scan-interval`(1m), 테스트 프로필은 `order.timeout.scheduler-enabled: false`. |
 | v0.9.7 | 2026-12-07 | 정책 문서 RAG(`feat/24-agent-rag`) 반영. 08 9.3: 유사도 기준 0.55 → 0.35(실제 임베딩 측정), 9.5 구현 메모(분할·재적재·시드·측정표). 08 5장 프롬프트 4항(대응 방법·용어도 검색, 출처 형식)·8항(도구 먼저) 추가, 1항 둘째 줄을 실제 파일과 맞춤. 06 6장 정책 API: `GET /agent/policies/{docId}` 추가, 응답·검증·에러. types.ts `PolicyDocument`. 24 항목 완료(12). |
