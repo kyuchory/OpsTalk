@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import * as agentApi from '@/api/agent'
 import type { ActionCard, ApiError, ChatMessage, Conversation, MessageRole } from '@/api/types'
 import { sendMessage } from '@/sse/chatStream'
+import { newId } from '@/utils/id'
 
 /** 화면에 그리는 메시지 한 줄. 서버 기록(ChatMessage)에 스트리밍 중 상태를 더함 */
 export interface UiMessage {
@@ -92,7 +93,7 @@ export const useChatStore = defineStore('chat', () => {
       return
     }
     messages.value.push(userMessage(question))
-    await ask(messages.value.length - 1, question, crypto.randomUUID())
+    await ask(messages.value.length - 1, question, newId())
   }
 
   /** 실패한 질문을 같은 clientMessageId 로 다시 보냄 */

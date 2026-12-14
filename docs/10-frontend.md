@@ -48,6 +48,8 @@ frontend/src/
 │   ├── chat.ts                 # 대화 목록, 현재 대화 메시지, 스트리밍 상태
 │   ├── actions.ts              # actionId → 카드 상태
 │   └── notifications.ts        # 알림 목록, 마지막 id
+├── utils/
+│   └── id.ts                   # newId(): 멱등성 키·clientMessageId. http IP 접속(비보안)에서도 동작 — crypto.randomUUID 직접 쓰지 않음
 ├── views/
 │   ├── LoginView.vue  ChatView.vue  DashboardView.vue  PoliciesView.vue  SimulatorView.vue
 └── components/

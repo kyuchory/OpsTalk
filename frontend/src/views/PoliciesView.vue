@@ -5,6 +5,7 @@ import * as policyApi from '@/api/policies'
 import type { ApiError, PolicyDocument } from '@/api/types'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import PolicyList from '@/components/policy/PolicyList.vue'
+import { newId } from '@/utils/id'
 
 // 정책 문서 (10 문서 1장): 목록·편집, 저장하면 서버가 다시 적재(임베딩) → AI 정책 검색에 바로 반영
 // 고른 문서는 주소(?doc=)에 둬 새로고침해도 유지
@@ -148,7 +149,7 @@ async function onSave() {
     const result = await policyApi.savePolicy(
       draft.docId,
       { title: draft.title.trim(), contentMd: draft.contentMd },
-      crypto.randomUUID(),
+      newId(),
     )
     saved.value = { title: draft.title, contentMd: draft.contentMd }
     meta.value = result
