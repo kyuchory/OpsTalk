@@ -82,6 +82,29 @@ public class PendingActionItem {
                 errorMessage);
     }
 
+    /** 실행 대상: 체크됐고 아직 성공하지 않은 항목. FAILED 는 재시도·복구 때 같은 멱등성 키로 다시 실행 */
+    boolean isRunnable() {
+        return selected && (status == ItemStatus.WAITING || status == ItemStatus.FAILED);
+    }
+
+    /** 운영자가 체크 해제 → 실행하지 않음 */
+    void skip() {
+        this.selected = false;
+        this.status = ItemStatus.SKIPPED;
+    }
+
+    /** 실행 결과 기록. 성공하면 이전 실패 사유를 지움 */
+    void record(ItemResult result) {
+        this.status = result.status();
+        this.resultRef = result.resultRef();
+        this.errorCode = result.errorCode();
+        this.errorMessage = result.errorMessage();
+    }
+
+    ActionResult.Item toResultItem() {
+        return new ActionResult.Item(id.itemNo, status, resultRef, errorCode, errorMessage);
+    }
+
     /** 복합 키 (action_id, item_no) */
     @Embeddable
     @Getter

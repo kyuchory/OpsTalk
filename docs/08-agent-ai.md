@@ -280,6 +280,18 @@ public class ActionExecutor {
 }
 ```
 
+#### 7.2.1 구현 메모 (22b에서 결정)
+
+- **구성**: `api/ActionController` → `action/ActionService`(3단계) → `ActionExecutor`(2단계) → `OrderClient`·`StockClient` 쓰기 메서드. 상태 전이 규칙은 엔티티 `PendingAction` 메서드에 둠(`startExecution`, `restartFailed`, `finish`, `reject`, `expireIfOverdue`, `claimForRecovery`).
+- **2단계로 넘기는 값**: 1단계에서 엔티티 대신 `ExecutionPlan(actionId, type, operatorId, items[itemNo, params])` 를 꺼내 트랜잭션 밖으로 넘김. 키는 `actionId:itemNo`.
+- **실패 분류**: 서비스가 4xx 로 거절 → `ServiceErrorException` → 응답의 `code`·`message` 그대로 항목에. 연결 실패·타임아웃·5xx → `DOWNSTREAM_FAILED` + "응답을 받지 못했습니다. 실패 항목 재시도로 다시 실행할 수 있습니다." (실제로는 처리됐을 수 있으나 같은 키로 재시도하면 안전).
+- **운영자**: 서비스에 `X-Operator-Id` = 확인한 운영자. 주문 등록은 `channel=MANUAL`.
+- **`confirmed_by`·`confirmed_at`**: 확인·거절한 운영자와 시각. 실패 재시도도 `confirmed_at` 을 갱신 → EXECUTING 잔류 판단 기준이 "마지막 실행 시작 시각"이 되게.
+- **만료**: 확인·거절 시점에 검사(작업을 `EXPIRED` 로 커밋하고 409) + 1분 주기 스케줄러가 남은 것을 `EXPIRED` 로(카드 상태 표시용). 실패 재시도는 만료 검사 안 함.
+- **스케줄러 위치**: agent-service 는 기능별 패키지(2장)라 `infra/` 가 없어 `action/PendingActionScheduler` 에 둠. `@EnableScheduling` 은 `config/SchedulingConfig`.
+- **대화 기록의 카드**: `GET /agent/conversations/{id}/messages` 가 답변의 `action_id` 로 카드 최신 상태를 붙임(`ActionService.cards`, 한 번에 조회). 25 의 TODO 해소 → 새로고침해도 카드와 실행 결과가 복원됨.
+- **테스트**: `ActionIntegrationTest` (17) — `FakeServiceApi` 로 받은 요청의 키·운영자·본문을 검사. 동시 확인은 두 탭(다른 키)이 동시에 누르는 상황 + 같은 버전을 읽은 두 트랜잭션의 버전 충돌을 따로 확인. 같은 키 재요청은 replay.
+
 ### 7.3 후속 제안 (입고 → 재처리)
 
 RECEIVE 작업이 DONE이 되면 `FollowUpProposer`가 실행됩니다.

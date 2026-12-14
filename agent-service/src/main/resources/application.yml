@@ -58,6 +58,8 @@ agent:
   action:                          # 확인 후 실행 (docs/08 7장)
     ttl: PT5M                      # 제안 후 확인할 수 있는 시간
     max-items: 50                  # 카드 한 장의 최대 항목 수
+    sweep-interval: PT1M           # 만료 정리·EXECUTING 잔류 복구 주기
+    stuck-after: PT10M             # 이보다 오래 EXECUTING 이면 실행 중 서버가 죽은 것으로 보고 같은 멱등성 키로 다시 실행
 
 opstalk:
   idempotency:
