@@ -7,4 +7,5 @@ include 'common',
         'notification-service',
         'agent-service',
         'readmodel-projector',
-        'simulator'
+        'simulator',
+        'e2e-test'

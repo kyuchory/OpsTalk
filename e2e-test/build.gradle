@@ -1,0 +1,31 @@
+// 실행 중인 전체 서비스(compose)에 대고 시나리오를 확인하는 E2E 테스트 (docs/13 3장, 브랜치 15·31)
+//
+// 평소 빌드·CI 에서는 건너뜀. 돌리려면:
+//   docker compose -f infra/docker-compose.yml --profile app up -d --build
+//   ./gradlew :e2e-test:test -Pe2e
+// 주소·DB 는 환경 변수로 바꿀 수 있음 (E2E_BASE_URL, E2E_DB_URL, E2E_DB_USER, E2E_DB_PASSWORD)
+
+dependencies {
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+    testImplementation 'org.awaitility:awaitility'
+    testRuntimeOnly 'org.postgresql:postgresql'
+}
+
+tasks.named('test') {
+    onlyIf('-Pe2e 를 줄 때만 (서비스가 떠 있어야 함)') { project.hasProperty('e2e') }
+    outputs.upToDateWhen { false }   // 서비스 상태가 바뀌므로 매번 다시 돌림
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        exceptionFormat 'full'
+    }
+    // DB 비밀번호: 환경 변수가 없으면 infra/.env 의 POSTGRES_PASSWORD (값은 출력하지 않음)
+    if (!System.getenv('E2E_DB_PASSWORD')) {
+        def env = rootProject.file('infra/.env')
+        if (env.exists()) {
+            def line = env.readLines().find { it.startsWith('POSTGRES_PASSWORD=') }
+            if (line) {
+                environment 'E2E_DB_PASSWORD', line.substring('POSTGRES_PASSWORD='.length()).trim()
+            }
+        }
+    }
+}

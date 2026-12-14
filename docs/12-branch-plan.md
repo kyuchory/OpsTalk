@@ -342,9 +342,9 @@ flowchart LR
 - [x] 테스트: 쿠키 없음 401 / 위조 `X-Operator-Id` 무시
 
 #### `test/15-saga-integration` · 같이 · **체크포인트 1** (3주차 마지막 날 반나절)
-- [ ] 진짜 주문·재고 서비스 + 프로젝터를 함께 띄워 [13](13-testing.md) 시나리오 S1~S10 확인
-- [ ] 불변식 검사 SQL 통과 (예약 합계 일치, 미발행 outbox 0)
-- [ ] 여기서 나온 계약 불일치는 04·06 문서와 코드를 그 자리에서 수정
+- [x] 진짜 주문·재고 서비스 + 프로젝터를 함께 띄워 [13](13-testing.md) 시나리오 S1~S10 확인 (`e2e-test` 모듈, [13](13-testing.md) 3.1)
+- [x] 불변식 검사 SQL 통과 (예약 합계 일치, 미발행 outbox 0)
+- [x] 여기서 나온 계약 불일치는 04·06 문서와 코드를 그 자리에서 수정 — 불일치 없음
 
 **DoD**: S1~S10 자동 테스트 통과 · 여기가 늦어지면 4주차 이후 전체가 밀리므로 최우선
 
@@ -391,9 +391,9 @@ flowchart LR
 #### `feat/22-agent-actions` · 사람 1 (크면 22a 엔티티·제안 / 22b 확인·실행으로 쪼갬)
 - [x] `action/`: `PendingAction`(+Item, `@Version`), `ProposalService`(원본 재검증, [08](08-agent-ai.md) 7.1 표) — 22a. 확인·실행 상태 전이는 22b
 - [x] `tools/ProposalTools`: propose_order/receive/retry/ship/cancel → `ChatStreamSink.action()` — 22a
-- [ ] `OrderClient`·`StockClient`에 쓰기 메서드 추가 (멱등성 키 `actionId:itemNo`)
-- [ ] `ActionController`: 조회, confirm(3단계: 선점 → 실행 → 결과), reject, retry-failed / 만료 스케줄러 / EXECUTING 잔류 복구
-- [ ] 테스트(**FakeChatStreamSink + WireMock**): 상태 안 맞는 주문 제외 / 동시 confirm 2회 → 1회 실행 / 일부 실패 → PARTIAL → retry-failed / 만료 → 409
+- [x] `OrderClient`·`StockClient`에 쓰기 메서드 추가 (멱등성 키 `actionId:itemNo`) — 22b
+- [x] `ActionController`: 조회, confirm(3단계: 선점 → 실행 → 결과), reject, retry-failed / 만료 스케줄러 / EXECUTING 잔류 복구 — 22b
+- [x] 테스트(**FakeChatStreamSink + FakeServiceApi**, WireMock 대신 21 에서 만든 가짜 서버): 상태 안 맞는 주문 제외(22a) / 동시 confirm 2회 → 1회 실행 / 일부 실패 → PARTIAL → retry-failed / 만료 → 409 / 남의 카드 → 403 — 22b
 
 #### `fe/23-fe-action-card` · 사람 1
 - [ ] `components/action/ActionCard.vue`: 체크박스, 경고, 근거, 남은 시간, 확인·거절·재시도, 상태별 표시([10](10-frontend.md) 7장)

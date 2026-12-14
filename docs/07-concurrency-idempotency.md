@@ -315,7 +315,9 @@ public ActionResult confirm(UUID actionId, Long operatorId, Set<Integer> selecte
 
 **DB 잠금을 잡은 채 다른 서비스를 호출하지 않는 것**이 핵심입니다. 1단계에서 상태를 `EXECUTING`으로 바꿔 선점했으므로, 2단계 동안 들어온 다른 확인 요청은 `ACTION_ALREADY_HANDLED`로 걸러집니다.
 
-2단계 중 서버가 죽으면 작업이 `EXECUTING`에 남습니다. 서버를 재시작하면 같은 멱등성 키로 항목을 다시 실행해서 `DONE`/`PARTIAL`/`FAILED`로 마무리합니다. 이미 성공한 항목은 서비스가 저장된 응답을 그대로 돌려줍니다.
+2단계 중 서버가 죽으면 작업이 `EXECUTING`에 남습니다. 정리 스케줄러(`PendingActionScheduler`, 1분 주기)가 `agent.action.stuck-after`(10분)보다 오래 `EXECUTING` 인 작업을 같은 멱등성 키로 다시 실행해서 `DONE`/`PARTIAL`/`FAILED`로 마무리합니다. 이미 성공한 항목은 서비스가 저장된 응답을 그대로 돌려줍니다. 10분은 정상 실행의 최대 시간(50항목 × (연결 2초 + 응답 5초) ≈ 6분)보다 길게 잡은 값이라, 아직 실행 중인 작업을 복구하지 않습니다.
+
+**확인 API 의 멱등성 키와 함께 쓸 때 (22b):** 컨트롤러의 `IdempotencyExecutor` 가 바깥에 트랜잭션을 열기 때문에, 1·3단계는 `REQUIRES_NEW` 로 따로 커밋합니다. 같이 묶이면 `EXECUTING` 선점이 끝까지 커밋되지 않아 다른 요청에 보이지 않습니다. 바깥 트랜잭션이 2단계 동안 잡고 있는 것은 그 키의 `idempotency_record` 행뿐이라, 같은 키 재요청만 기다렸다가 처음 응답을 받고 작업 행은 잠그지 않습니다.
 
 ## 6. 이벤트 수신 멱등성 (Inbox)
 
