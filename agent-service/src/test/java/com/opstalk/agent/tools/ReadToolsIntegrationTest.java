@@ -172,7 +172,7 @@ class ReadToolsIntegrationTest {
     }
 
     @Test
-    void 채팅_요청에_조회_도구_8개와_정책_검색_도구를_등록한다() throws Exception {
+    void 채팅_요청에_조회_도구_8개와_정책_검색_도구와_제안_도구_5개를_등록한다() throws Exception {
         // given
         llm.willAnswer("안녕하세요");
 
@@ -195,7 +195,12 @@ class ReadToolsIntegrationTest {
                         "search_orders",
                         "find_stock_short_orders",
                         "summarize_stock_short",
-                        "search_policy");
+                        "search_policy",
+                        "propose_order",
+                        "propose_receive",
+                        "propose_retry",
+                        "propose_ship",
+                        "propose_cancel");
     }
 
     @Test
