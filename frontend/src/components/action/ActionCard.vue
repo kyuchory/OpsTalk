@@ -61,7 +61,7 @@ const selectedItemNos = computed(() =>
 )
 
 function noticeOf(item: ActionItem) {
-  return item.status === 'DONE' ? store.noticeFor(state.value, item.resultRef) : undefined
+  return store.noticeFor(state.value, item)
 }
 
 function onConfirm() {

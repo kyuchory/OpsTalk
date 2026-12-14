@@ -252,7 +252,7 @@ export function connectNotifications(onNotify: (n: Notification) => void): () =>
 - **오류**: `ACTION_EXPIRED` → 카드 EXPIRED + 안내. `ACTION_ALREADY_HANDLED`(다른 탭이 처리), `IDEMPOTENCY_*`, `NETWORK_ERROR`(결과를 모름) → 서버 `message` 표시 후 `GET /agent/actions/{id}` 로 최신 카드를 다시 그림. 그 밖은 `message` 만.
 - **남은 시간**: 0 이 되면 화면에서 EXPIRED 로 바꿈(서버도 확인 시점에 409, 1분 안에 스케줄러가 EXPIRED). 1분 아래는 빨강.
 - **EXECUTING 으로 받은 카드**(다른 탭에서 실행 중, 새로고침): 끝날 때까지 2초마다 다시 받음. 없는 카드·남의 카드(404·403)면 그만.
-- **알림 결과**: 주문 작업(ORDER·RETRY·SHIP·CANCEL)의 DONE 항목은 `resultRef`(주문 ID)의 가장 최근 알림을 옆에 표시(확정됨·재고 부족 보류·출고 완료·취소됨·재처리 중). **실행을 누른 뒤에 온 알림만** 씀 — 재처리 직후 예전 "보류" 알림이 결과처럼 보이지 않게. 기록에서 복원한 카드는 받은 알림 중 최근 것. ORDER·RETRY 는 알림 전까지 "결과 기다리는 중…".
+- **알림 결과**: 주문 작업(ORDER·RETRY·SHIP·CANCEL)의 DONE 항목은 `resultRef`(주문 ID)의 가장 최근 알림을 옆에 표시(확정됨·재고 부족 보류·출고 완료·취소됨·재처리 중). **그 항목을 실행한 뒤에 온 알림만** 씀 — 재처리 직후 예전 "보류" 알림이 결과처럼 보이지 않게. 기준점은 항목마다 둠(실패 재시도는 실패 항목만 다시 실행하므로 성공 항목의 "확정됨"은 유지). 기록에서 복원한 카드는 받은 알림 중 최근 것. ORDER·RETRY 는 알림 전까지 "결과 기다리는 중…".
 - **`followUp` emit**: 계약(8장)대로 선언만 해 둠. 확인 응답의 `followUp` 연결은 26.
 - **로그아웃·세션 만료** 때 `useActionsStore().reset()` (다시 받기 타이머 정리).
 - **개발용 화면** `/dev/action-card`: `npm run dev` 에서만 등록, 로그인 없이 상태별 목 카드. 버튼은 실제 API 를 부름.

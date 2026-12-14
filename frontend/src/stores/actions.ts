@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, toRaw } from 'vue'
 import * as agentApi from '@/api/agent'
-import type { ActionCard, ActionResult, ApiError, Notification } from '@/api/types'
+import type { ActionCard, ActionItem, ActionResult, ApiError, Notification } from '@/api/types'
 import { useNotificationsStore } from '@/stores/notifications'
 import { newId } from '@/utils/id'
 
@@ -13,8 +13,12 @@ export interface CardState {
   pending: 'confirm' | 'reject' | 'retry' | null
   /** 카드 아래 안내 (서버 message 그대로) */
   error: string | null
-  /** 마지막 실행을 시작할 때의 알림 id. 이보다 뒤의 알림만 항목 결과로 봄 (0 = 기록에서 복원한 카드) */
-  noticeAfter: number
+  /**
+   * itemNo → 그 항목을 마지막으로 실행할 때의 알림 id. 이보다 뒤의 알림만 항목 결과로 봄.
+   * 항목마다 따로 둠: 실패 재시도는 실패 항목만 다시 실행하므로 성공 항목의 결과("확정됨")는 그대로 둬야 함.
+   * 없으면 0 (기록에서 복원한 카드 → 받은 알림 중 최근 것)
+   */
+  noticeAfter: Record<number, number>
 }
 
 /** 다른 탭·요청이 이미 처리했거나 처리 결과를 모르는 경우 → 서버의 최신 카드로 다시 그림 */
@@ -55,7 +59,7 @@ export const useActionsStore = defineStore('actions', () => {
     if (existing) {
       existing.card = copy(raw)
     } else {
-      cards.value[card.actionId] = { card: copy(raw), pending: null, error: null, noticeAfter: 0 }
+      cards.value[card.actionId] = { card: copy(raw), pending: null, error: null, noticeAfter: {} }
     }
     watchExecuting(card.actionId)
     return cards.value[card.actionId]!
@@ -66,18 +70,26 @@ export const useActionsStore = defineStore('actions', () => {
   }
 
   async function confirm(actionId: string, selectedItemNos: number[]) {
-    await run(actionId, 'confirm', () => agentApi.confirmAction(actionId, selectedItemNos))
+    await run(actionId, 'confirm', selectedItemNos, () =>
+      agentApi.confirmAction(actionId, selectedItemNos),
+    )
   }
 
   async function reject(actionId: string) {
-    await run(actionId, 'reject', async () => {
+    await run(actionId, 'reject', [], async () => {
       const { status } = await agentApi.rejectAction(actionId)
       return status
     })
   }
 
   async function retryFailed(actionId: string) {
-    await run(actionId, 'retry', () => agentApi.retryFailedAction(actionId, newId()))
+    const failed = cards.value[actionId]?.card.items.filter((i) => i.status === 'FAILED') ?? []
+    await run(
+      actionId,
+      'retry',
+      failed.map((i) => i.itemNo),
+      () => agentApi.retryFailedAction(actionId, newId()),
+    )
   }
 
   /** 남은 시간이 끝남. 서버도 확인 시점에 EXPIRED 로 막고, 1분 안에 스케줄러가 같은 상태로 바꿈 */
@@ -92,16 +104,20 @@ export const useActionsStore = defineStore('actions', () => {
    * 항목 옆에 보여 줄 알림 (확정·보류 등). 이 카드 실행 뒤에 온 그 주문의 가장 최근 알림.
    * 실행 직후 예전 알림(재처리 전 "보류")이 결과처럼 보이지 않게 noticeAfter 로 거름
    */
-  function noticeFor(state: CardState, resultRef: string | undefined): Notification | undefined {
-    if (!resultRef || !ORDER_ACTIONS.includes(state.card.actionType)) {
+  function noticeFor(state: CardState, item: ActionItem): Notification | undefined {
+    if (
+      item.status !== 'DONE' ||
+      !item.resultRef ||
+      !ORDER_ACTIONS.includes(state.card.actionType)
+    ) {
       return undefined
     }
-    const orderId = Number(resultRef)
+    const orderId = Number(item.resultRef)
     if (!Number.isInteger(orderId)) {
       return undefined
     }
     const notice = useNotificationsStore().latestForOrder(orderId)
-    return notice && notice.id > state.noticeAfter ? notice : undefined
+    return notice && notice.id > (state.noticeAfter[item.itemNo] ?? 0) ? notice : undefined
   }
 
   /** 서버의 최신 카드로 다시 그림 (실패하면 지금 화면 그대로) */
@@ -124,6 +140,8 @@ export const useActionsStore = defineStore('actions', () => {
   async function run(
     actionId: string,
     kind: NonNullable<CardState['pending']>,
+    /** 이번에 실행하는 항목 (알림 기준점을 새로 잡음) */
+    itemNos: number[],
     call: () => Promise<ActionResult | ActionCard['status']>,
   ) {
     const state = cards.value[actionId]
@@ -132,8 +150,9 @@ export const useActionsStore = defineStore('actions', () => {
     }
     state.pending = kind
     state.error = null
-    if (kind !== 'reject') {
-      state.noticeAfter = useNotificationsStore().lastId
+    const lastId = useNotificationsStore().lastId
+    for (const itemNo of itemNos) {
+      state.noticeAfter[itemNo] = lastId
     }
     try {
       const result = await call()
