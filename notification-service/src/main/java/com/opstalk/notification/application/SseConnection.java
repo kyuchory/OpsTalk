@@ -57,6 +57,15 @@ final class SseConnection {
         }
     }
 
+    /** 서버가 연결을 닫음 (종료 시). 이미 끊긴 연결이면 무시 */
+    synchronized void close() {
+        try {
+            emitter.complete();
+        } catch (IllegalStateException e) {
+            // 이미 완료됨
+        }
+    }
+
     /** SSE 주석(": ...") 한 줄. 화면에는 이벤트로 오지 않음 */
     synchronized boolean comment(String text) {
         try {
