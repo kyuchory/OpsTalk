@@ -74,8 +74,8 @@ subprojects {
     }
 }
 
-// 실행 가능한 서비스 모듈 (common 제외)에 공통 적용
-configure(subprojects.findAll { it.name != 'common' }) {
+// 실행 가능한 서비스 모듈 (common, e2e-test 제외)에 공통 적용
+configure(subprojects.findAll { !(it.name in ['common', 'e2e-test']) }) {
     apply plugin: 'org.springframework.boot'
 
     dependencies {

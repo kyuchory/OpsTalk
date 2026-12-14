@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -69,6 +71,21 @@ public class NotificationStream {
     /** 하트비트. 끊긴 연결은 여기서 정리됨 */
     public void heartbeat() {
         connections.removeIf(c -> !c.comment("ping"));
+    }
+
+    /**
+     * 서버 종료가 시작되면(ContextClosedEvent: 웹 서버 graceful shutdown 보다 먼저) 열린 SSE 를 모두 닫습니다. 닫지 않으면
+     * graceful shutdown 이 "처리 중인 요청"으로 보고 최대 30초를 기다려, {@code docker stop}(기본 10초)이 강제 종료하게 됩니다.
+     * 브라우저는 서버가 다시 뜨면 재연결합니다.
+     */
+    @EventListener(ContextClosedEvent.class)
+    public void closeAll() {
+        int count = connections.size();
+        connections.forEach(SseConnection::close);
+        connections.clear();
+        if (count > 0) {
+            log.info("종료: SSE 연결 {}개 닫음", count);
+        }
     }
 
     /** 현재 연결 수 (테스트·모니터링용) */
