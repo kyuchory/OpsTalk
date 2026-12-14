@@ -4,6 +4,7 @@ import App from './App.vue'
 import './styles/base.css'
 import router from './router'
 import { onUnauthorized } from './api/http'
+import { useActionsStore } from './stores/actions'
 import { useAuthStore } from './stores/auth'
 import { useChatStore } from './stores/chat'
 
@@ -13,6 +14,7 @@ const app = createApp(App).use(createPinia()).use(router)
 onUnauthorized(() => {
   useAuthStore().clear()
   useChatStore().reset()
+  useActionsStore().reset()
   const current = router.currentRoute.value
   if (current.name !== 'login') {
     router.push({ name: 'login', query: { redirect: current.fullPath } })

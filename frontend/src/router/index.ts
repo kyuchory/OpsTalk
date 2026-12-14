@@ -24,6 +24,16 @@ const router = createRouter({
     { path: '/dashboard', name: 'dashboard', component: DashboardView },
     { path: '/policies', name: 'policies', component: PoliciesView },
     { path: '/simulator', name: 'simulator', component: SimulatorView },
+    // 개발용 (npm run dev 에서만): 확인 카드 상태별 모양 (23)
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/dev/action-card',
+            component: () => import('@/views/DevActionCardView.vue'),
+            meta: { public: true },
+          },
+        ]
+      : []),
     // 아직 없는 화면·잘못된 주소 → 메인 (로그인 후 빈 화면에 머물지 않게)
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
