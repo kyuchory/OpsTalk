@@ -396,10 +396,10 @@ flowchart LR
 - [x] 테스트(**FakeChatStreamSink + FakeServiceApi**, WireMock 대신 21 에서 만든 가짜 서버): 상태 안 맞는 주문 제외(22a) / 동시 confirm 2회 → 1회 실행 / 일부 실패 → PARTIAL → retry-failed / 만료 → 409 / 남의 카드 → 403 — 22b
 
 #### `fe/23-fe-action-card` · 사람 1
-- [ ] `components/action/ActionCard.vue`: 체크박스, 경고, 근거, 남은 시간, 확인·거절·재시도, 상태별 표시([10](10-frontend.md) 7장)
-- [ ] 확인 키 `confirm:{actionId}`, 클릭 즉시 비활성화
-- [ ] 알림 store와 연결: 항목 옆에 확정/보류 결과
-- [ ] `/dev/action-card`에서 목 데이터로 먼저 개발 → 25 머지 후 채팅에 연결
+- [x] `components/action/ActionCard.vue`: 체크박스, 경고, 근거, 남은 시간, 확인·거절·재시도, 상태별 표시([10](10-frontend.md) 7장)
+- [x] 확인 키 `confirm:{actionId}`, 클릭 즉시 비활성화
+- [x] 알림 store와 연결: 항목 옆에 확정/보류 결과
+- [x] `/dev/action-card`(개발 서버에서만)에서 상태별 목 카드 확인 → 채팅 `MessageBubble`에 연결
 
 #### `feat/24-agent-rag` · 사람 2
 - [x] `PolicyIngestor`(섹션 + 토큰 분할), `search_policy` 도구, 정책 API

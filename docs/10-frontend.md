@@ -1,6 +1,6 @@
 # 10. 프론트엔드
 
-> v0.3.0 · 모듈: `frontend` · 담당: 사람 1, 사람 2 (8장) · Vue 3 + Vite + TypeScript + Pinia + Vue Router
+> v0.3.1 · 모듈: `frontend` · 담당: 사람 1, 사람 2 (8장) · Vue 3 + Vite + TypeScript + Pinia + Vue Router
 
 ## 1. 화면
 
@@ -195,7 +195,7 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
 - **도구 진행 표시**: `tool` start 의 `label` 을 말풍선 안에 "⟳ 재고 조회 중…" 으로, end 에서 지움. 첫 글자 전에는 점 세 개(생각 중).
 - **입력**: Enter 보내기, Shift+Enter 줄바꿈. **한글 조합 중 Enter 는 무시**(`isComposing`), 안 그러면 마지막 글자가 한 번 더 전송됨. 최대 2000자(06 6장), 답변 중에는 잠금.
 - **답변 글자**는 마크다운 없이 줄바꿈만 살려 표시(`white-space: pre-wrap`). 마크다운 표시는 AI 답변 다듬기 때 함께 결정.
-- **확인 카드**: `ActionCard`(사람 1, 23) 머지 전에는 `<pre>` 로 JSON 을 그대로 보여 줌. 교체 위치는 `components/chat/MessageBubble.vue`. 후속 제안을 붙이는 함수는 `useChatStore().appendAssistant(text, card)`.
+- **확인 카드**: `components/chat/MessageBubble.vue` 가 `ActionCard`(사람 1, 23)를 그림. 후속 제안을 붙이는 함수는 `useChatStore().appendAssistant(text, card)`.
 - **로그아웃·세션 만료** 때 채팅 상태도 비움(`useChatStore().reset()`). 다음 운영자에게 이전 대화가 보이지 않게.
 - 3단 레이아웃(오른쪽 실시간 알림)은 08·18 에서 붙임. 지금은 `ChatView` 가 상단 바(`OperatorMenu`) + 대화 목록 + 채팅 2단.
 
@@ -242,6 +242,20 @@ export function connectNotifications(onNotify: (n: Notification) => void): () =>
 - [예]를 누르면 즉시 버튼을 비활성화합니다(서버 낙관적 락·멱등성 키와 별개로 UI에서도 막음).
 - 응답에 `followUp`이 있으면 채팅에 AI 메시지와 새 카드를 이어 붙입니다.
 - 409 `ACTION_EXPIRED` → "시간이 지나 다시 요청해 주세요" 표시, 카드 EXPIRED 처리.
+
+### 7.1 확인 카드 구현 메모 (23에서 결정)
+
+- **파일**: `components/action/ActionCard.vue`(카드), `ActionItemRow.vue`(항목 한 줄), `ExpiryTimer.vue`(남은 시간), `stores/actions.ts`(actionId → 카드 상태), API 는 `api/agent.ts`.
+- **카드 상태는 store 의 사본**: 채팅 메시지의 카드(서버 기록)는 고치지 않음. 채팅이 기록을 다시 불러와 **새 카드 객체**를 넘길 때만 서버 값으로 덮고, 같은 객체로 다시 그려질 때는 확인 결과를 유지.
+- **멱등성 키**: 확인 `confirm:{actionId}`, 거절 `reject:{actionId}`(07 7.1). 실패 재시도는 여러 번 할 수 있어 **누를 때마다 새 키** `retry-failed:{actionId}:{UUID}` — 같은 키면 첫 재시도 응답이 그대로 돌아오기 때문.
+- **버튼 잠금**: 요청 중에는 카드 버튼 전부 잠금. 체크 0개면 [예] 비활성.
+- **오류**: `ACTION_EXPIRED` → 카드 EXPIRED + 안내. `ACTION_ALREADY_HANDLED`(다른 탭이 처리), `IDEMPOTENCY_*`, `NETWORK_ERROR`(결과를 모름) → 서버 `message` 표시 후 `GET /agent/actions/{id}` 로 최신 카드를 다시 그림. 그 밖은 `message` 만.
+- **남은 시간**: 0 이 되면 화면에서 EXPIRED 로 바꿈(서버도 확인 시점에 409, 1분 안에 스케줄러가 EXPIRED). 1분 아래는 빨강.
+- **EXECUTING 으로 받은 카드**(다른 탭에서 실행 중, 새로고침): 끝날 때까지 2초마다 다시 받음. 없는 카드·남의 카드(404·403)면 그만.
+- **알림 결과**: 주문 작업(ORDER·RETRY·SHIP·CANCEL)의 DONE 항목은 `resultRef`(주문 ID)의 가장 최근 알림을 옆에 표시(확정됨·재고 부족 보류·출고 완료·취소됨·재처리 중). **실행을 누른 뒤에 온 알림만** 씀 — 재처리 직후 예전 "보류" 알림이 결과처럼 보이지 않게. 기록에서 복원한 카드는 받은 알림 중 최근 것. ORDER·RETRY 는 알림 전까지 "결과 기다리는 중…".
+- **`followUp` emit**: 계약(8장)대로 선언만 해 둠. 확인 응답의 `followUp` 연결은 26.
+- **로그아웃·세션 만료** 때 `useActionsStore().reset()` (다시 받기 타이머 정리).
+- **개발용 화면** `/dev/action-card`: `npm run dev` 에서만 등록, 로그인 없이 상태별 목 카드. 버튼은 실제 API 를 부름.
 
 ## 8. 담당과 개발 순서 (2인 분담)
 
