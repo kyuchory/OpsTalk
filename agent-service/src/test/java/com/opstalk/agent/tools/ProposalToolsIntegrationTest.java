@@ -378,6 +378,21 @@ class ProposalToolsIntegrationTest {
                                 UUID.class,
                                 conversationId))
                 .isEqualTo(UUID.fromString(card.get("actionId").asText()));
+
+        // then: 새로고침해도 대화 기록의 답변에 카드가 붙어 복원됨
+        HttpResponse<String> history =
+                http.send(
+                        HttpRequest.newBuilder(
+                                        uri("/agent/conversations/" + conversationId + "/messages"))
+                                .header("X-Operator-Id", String.valueOf(OPERATOR))
+                                .GET()
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+        JsonNode restored = objectMapper.readTree(history.body());
+        assertThat(restored.get(0).get("action").isNull()).isTrue(); // 질문
+        assertThat(restored.get(1).get("action").get("actionId").asText())
+                .isEqualTo(card.get("actionId").asText());
+        assertThat(restored.get(1).get("action").get("status").asText()).isEqualTo("PROPOSED");
     }
 
     // ---- 도우미 ----

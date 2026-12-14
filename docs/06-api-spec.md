@@ -255,6 +255,7 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
   { "id": 14, "role": "ASSISTANT", "text": "아래 2건을 재처리할까요?", "action": { /* 확인 카드 */ } }
 ]
 ```
+- `action` 은 제안 당시가 아니라 카드의 **지금 상태**(확인 후면 `DONE`·`PARTIAL` 과 항목 결과, 5분 지나면 `EXPIRED`)입니다. 카드가 없는 메시지는 `null`.
 
 ### POST `/agent/conversations/{id}/messages` — 질문 보내기 (SSE 스트리밍 응답)
 ```json
@@ -294,6 +295,8 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 ```
 
 ### GET `/agent/actions/{actionId}` — 카드 최신 상태
+위 확인 카드 JSON. 실행 후에는 항목에 `resultRef`·`errorCode`·`errorMessage` 가 채워집니다.
+- 404 `ACTION_NOT_FOUND`, 403 `FORBIDDEN`(다른 운영자의 카드), 401 `UNAUTHENTICATED`(`X-Operator-Id` 없음 — 아래 쓰기 API 도 같음)
 
 ### POST `/agent/actions/{actionId}/confirm` 🔑 — 확인 후 실행
 ```json
@@ -305,16 +308,24 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
   "items": [
     { "itemNo": 1, "status": "DONE",   "resultRef": "1023" },
     { "itemNo": 2, "status": "FAILED", "errorCode": "INVALID_ORDER_STATE",
-      "errorMessage": "주문 1024는 이미 CANCELLED 상태입니다." }
+      "errorMessage": "주문 1024는 이미 CANCELLED 상태입니다." },
+    { "itemNo": 3, "status": "SKIPPED" }
   ]
 }
 ```
-- 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`, 409 `ACTION_EXPIRED`
+- `items` 에는 체크 해제한 항목(`SKIPPED`)까지 카드의 모든 항목이 itemNo 순으로 들어갑니다.
+- 최종 상태: 선택 항목 전부 성공 `DONE` / 일부 성공 `PARTIAL` / 전부 실패 `FAILED`
+- 항목 실패 `errorCode`: 서비스가 4xx 로 거절하면 그 코드 그대로(`INVALID_ORDER_STATE`, `ORDER_BUSY` 등), 연결 실패·타임아웃·5xx 는 `DOWNSTREAM_FAILED`
+- 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`(이미 확인·거절·실행 중. 동시에 두 번 확인하면 늦은 쪽), 409 `ACTION_EXPIRED`(작업은 `EXPIRED` 로 남음), 400 `VALIDATION_FAILED`(`selectedItemNos` 가 비었거나 카드에 없는 번호)
+- 같은 `Idempotency-Key` 로 다시 보내면 실행하지 않고 처음 200 응답 + `Idempotent-Replayed: true`
 - 확인 결과는 "요청 접수"까지입니다. 재처리 후 확정 여부는 SSE 알림으로 옵니다.
 
 ### POST `/agent/actions/{actionId}/reject` 🔑 → 200 `{ "status": "REJECTED" }`
+- 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`(PROPOSED 아님), 409 `ACTION_EXPIRED`
 
 ### POST `/agent/actions/{actionId}/retry-failed` 🔑 — 실패 항목만 다시 실행 → confirm과 같은 응답
+- `PARTIAL`·`FAILED` 작업의 `FAILED` 항목만 처음과 같은 멱등성 키로 다시 실행. 성공 항목은 다시 부르지 않음. 확인 시간(5분) 검사는 하지 않음 (이미 확인한 작업)
+- 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`(그 밖의 상태)
 
 ### readModel 조회 (현황 화면용, 에이전트 도구와 같은 쿼리)
 

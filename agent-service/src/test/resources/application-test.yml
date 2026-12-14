@@ -12,3 +12,5 @@ spring:
 agent:
   policy:
     seed: false                      # 시드 적재는 RAG 테스트에서만 (임베딩 호출이 생김)
+  action:
+    sweep-interval: PT1H             # 스케줄러가 테스트 데이터를 건드리지 않게. 정리·복구는 테스트에서 직접 호출

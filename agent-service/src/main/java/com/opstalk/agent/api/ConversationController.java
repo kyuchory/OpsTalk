@@ -1,17 +1,22 @@
 package com.opstalk.agent.api;
 
+import com.opstalk.agent.action.ActionCard;
+import com.opstalk.agent.action.ActionService;
 import com.opstalk.agent.chat.ChatOrchestrator;
 import com.opstalk.agent.chat.ChatTurn;
 import com.opstalk.agent.chat.SseChatStreamSink;
 import com.opstalk.agent.config.AgentProperties;
 import com.opstalk.agent.conversation.Conversation;
 import com.opstalk.agent.conversation.ConversationService;
+import com.opstalk.agent.conversation.Message;
 import com.opstalk.common.web.OperatorContext;
 import com.opstalk.common.web.PageResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -37,6 +42,7 @@ public class ConversationController {
     private final ConversationService conversations;
     private final ChatOrchestrator orchestrator;
     private final AgentProperties properties;
+    private final ActionService actions;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -57,11 +63,24 @@ public class ConversationController {
                 ConversationResponse::from);
     }
 
-    /** 새로고침 시 화면 복원 */
+    /** 새로고침 시 화면 복원. 답변에 확인 카드가 있으면 카드의 최신 상태를 붙임 */
     @GetMapping("/{id}/messages")
     public List<ChatMessageResponse> messages(@PathVariable UUID id) {
-        return conversations.history(id, OperatorContext.require()).stream()
-                .map(ChatMessageResponse::from)
+        List<Message> history = conversations.history(id, OperatorContext.require());
+        Map<UUID, ActionCard> cards =
+                actions.cards(
+                        history.stream()
+                                .map(Message::getActionId)
+                                .filter(Objects::nonNull)
+                                .toList());
+        return history.stream()
+                .map(
+                        m ->
+                                ChatMessageResponse.from(
+                                        m,
+                                        m.getActionId() == null
+                                                ? null
+                                                : cards.get(m.getActionId())))
                 .toList();
     }
 
