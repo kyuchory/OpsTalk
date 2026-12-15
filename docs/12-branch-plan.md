@@ -435,8 +435,9 @@ flowchart LR
 - [x] `POST /simulator/bursts`, `GET /simulator/bursts/{id}` + 시뮬레이터 화면 ([06](06-api-spec.md) 7장, [10](10-frontend.md) 5.3)
 
 #### `test/31-e2e` · 같이 · **체크포인트 2**
-- [ ] 전체 compose 환경에서 [13](13-testing.md) S1~S15 + 에이전트 수동 점검표 10개
-- [ ] 장애 시연: 알림 서비스 중지 → 재시작, 재고 서비스 중지 → 복구
+- [x] 전체 compose 환경에서 [13](13-testing.md) S1~S15 (자동, 13 3.1)
+- [ ] 에이전트 수동 점검표 10개 (`OPENAI_API_KEY` 필요)
+- [x] 장애: 알림 서비스 중지 → 재시작, 재고 서비스 중지 → 복구 (자동, `ServiceOutageE2ETest`). 시연 절차는 32
 
 #### `chore/32-demo-runbook` · 같이
 - [ ] `scripts/reset-demo.sh`: 초기화 → 시드 → 시연 시작 상태(A-100 가용 0, 보류 2건)

@@ -75,20 +75,29 @@ HAVING s.reserved <> COALESCE(SUM(r.quantity) FILTER (WHERE r.status = 'RESERVED
 SELECT count(*) FROM order_svc.outbox WHERE published_at IS NULL;   -- 0
 ```
 
-### 3.1 E2E 실행 (15에서 결정, 31에서 S11~ 추가)
+### 3.1 E2E 실행 (S1~S10 은 15, S11~S15·장애는 31)
 
-S1~S10 은 `e2e-test` 모듈(`SagaCheckpointE2ETest`)이 **실행 중인 전체 서비스**에 대고 확인합니다. Gateway API 로 주문·입고·출고·취소를 하고, 불변식은 DB 에 직접 SQL 로 검사합니다.
+S1~S15 와 장애 시나리오는 `e2e-test` 모듈이 **실행 중인 전체 서비스**에 대고 확인합니다. Gateway API 로 주문·입고·출고·취소를 하고, 불변식은 DB 에 직접 SQL 로 검사합니다.
 
 ```bash
 docker compose -f infra/docker-compose.yml --profile app up -d --build   # 전체 기동
-./gradlew :e2e-test:test -Pe2e                                           # S1~S10
+./gradlew :e2e-test:test -Pe2e                                           # 전부
+./gradlew :e2e-test:test -Pe2e --tests '*SagaCheckpointE2ETest'          # 하나만
 ```
+
+| 클래스 | 시나리오 | 재현 방법 |
+|---|---|---|
+| `SagaCheckpointE2ETest` | S1~S10 | API 만 사용 |
+| `EventDeliveryE2ETest` | S12, S13 | outbox 를 미발행으로 되돌려 같은 eventId 재전송 / 옛 입고 이벤트를 새 eventId 로 늦게 전송. 발행은 실제 릴레이가 함 |
+| `ActionConfirmE2ETest` | S14, S15 | 확인 카드(SHIP)만 DB 에 직접 만들고(LLM 없이) 확인·재시도는 실제 API |
+| `ServiceOutageE2ETest` | S11, 재고 서비스 중지 → 복구, 알림 서비스 중지 → 복구 | `docker stop`·`start` 로 실제 컨테이너를 멈춤. S11 의 10분은 `pending_since` 를 11분 전으로 당겨 대신함(스캔 주기 1분은 그대로) |
 
 - `-Pe2e` 가 없으면 건너뜀 → `./gradlew build`·CI 에는 영향 없음
 - 주소·DB: `E2E_BASE_URL`(기본 `http://localhost:8080`), `E2E_DB_URL`, `E2E_DB_USER`(기본 `postgres`), `E2E_DB_PASSWORD`(없으면 `infra/.env` 의 `POSTGRES_PASSWORD`)
 - 시나리오마다 새 품목 `T-xxxxxxxx` 를 DB 에 만들고(재고 0) 입고 API 로 채움 → 서로 섞이지 않음. 테스트 데이터는 지우지 않으므로 시연 전에는 초기화(32)
 - 각 시나리오 끝에 불변식 검사: 그 품목의 예약 합계 일치, 주문·재고 미발행 outbox 0
-- 거래처는 시드 첫 번째(OO상사), 운영자 `operator1` 로 로그인
+- 거래처는 시드 첫 번째(OO상사), 운영자 `operator1` 로 로그인. S14·S15 는 이 운영자의 대화 목록에 `[E2E] 확인 카드` 대화를 남김
+- 장애 시나리오는 재고·알림 서비스를 멈췄다 켬(실패해도 다시 켬). 같은 PC 의 docker 가 필요하고, 컨테이너 이름 앞부분은 `E2E_COMPOSE_PROJECT`(기본 `opstalk`)
 
 ## 4. 동시성 테스트 작성법
 

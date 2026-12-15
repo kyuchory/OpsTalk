@@ -94,6 +94,29 @@ final class OpsApi {
         return expect(get("/agent/views/orders?sku=" + sku + "&size=50"), 200).body();
     }
 
+    /** readModel 재고 현황에서 품목 하나 (없으면 null) */
+    JsonNode viewStock(String sku) {
+        for (JsonNode row : expect(get("/agent/views/stocks"), 200).body()) {
+            if (row.get("sku").asText().equals(sku)) {
+                return row;
+            }
+        }
+        return null;
+    }
+
+    /** 확인 카드 최신 상태 */
+    JsonNode action(UUID actionId) {
+        return expect(get("/agent/actions/" + actionId), 200).body();
+    }
+
+    Response confirmAction(UUID actionId) {
+        return post("/agent/actions/" + actionId + "/confirm", Map.of(), newKey());
+    }
+
+    Response retryFailedAction(UUID actionId) {
+        return post("/agent/actions/" + actionId + "/retry-failed", Map.of(), newKey());
+    }
+
     static String newKey() {
         return UUID.randomUUID().toString();
     }
