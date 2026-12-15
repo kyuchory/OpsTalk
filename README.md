@@ -33,7 +33,7 @@
 | Node.js | 22 LTS | 프론트를 `npm run dev`로 개발할 때 |
 
 > Docker Desktop의 메모리는 **6GB 이상**으로 설정하세요. (Settings → Resources)
-> 전체 실행 시 컨테이너 11개가 약 3GB를 씁니다.
+> 전체 실행 시 컨테이너 11개가 약 3.2GB를 씁니다.
 
 Gradle은 설치하지 않아도 됩니다. 저장소에 들어 있는 `./gradlew`를 씁니다.
 
@@ -55,7 +55,7 @@ docker compose -f infra/docker-compose.yml --profile app up -d --build
 docker compose -f infra/docker-compose.yml --profile app ps
 ```
 
-브라우저에서 **http://localhost:3000** 을 열면 "Gateway 상태: UP"이 보입니다.
+브라우저에서 **http://localhost:3000** 을 열면 로그인 화면이 나옵니다. 로컬·시연용 계정은 `operator1`, `operator2` 이고 비밀번호는 [docs/11](docs/11-infra-local.md) 6장에 있습니다.
 
 ---
 
@@ -82,7 +82,7 @@ docker compose -f infra/docker-compose.yml --profile app ps
 | **애플리케이션** | `gateway`, `order-service`, `stock-service`, `notification-service`, `agent-service`, `readmodel-projector`, `simulator`, `frontend` | `--profile app` 을 붙였을 때 |
 
 **기동 순서는 compose가 알아서 지킵니다.**
-`postgres`·`kafka` 정상 → `kafka-init` 토픽 생성 완료 → 각 서비스 기동 → 모든 서비스 healthy → `gateway` → `frontend`
+`postgres`·`kafka` 정상 → `kafka-init` 토픽 생성 완료 → 각 서비스 기동 → 모든 서비스(readmodel-projector 포함) healthy → `gateway` → `frontend`
 
 ### 3.2 명령어 모음
 
@@ -100,8 +100,8 @@ docker compose -f infra/docker-compose.yml --profile app ps
 | 로그 보기 (전체 / 특정 서비스) | `dc logs -f` / `dc logs -f order-service` |
 | **서비스 하나만 다시 빌드·재시작** | `dc up -d --build order-service` |
 | 서비스 하나 끄기 / 켜기 (장애 시연) | `dc stop notification-service` / `dc start notification-service` |
-| 전체 끄기 (데이터는 유지) | `dc down` |
-| **전체 끄고 데이터까지 삭제** (DB 초기화) | `dc down -v` |
+| 전체 끄기 (DB·Kafka 데이터는 유지) | `dc down` |
+| **전체 끄고 데이터까지 삭제** (DB·Kafka 초기화) | `dc down -v` |
 | 컨테이너 안에서 셸 열기 | `dc exec order-service bash` |
 
 > ⚠️ `down` 할 때도 `--profile app`을 붙여야 앱 컨테이너까지 같이 내려갑니다. (`dc` 별칭을 쓰면 자동)
@@ -126,6 +126,8 @@ docker compose -f infra/docker-compose.yml --profile app ps
 | `OPENAI_API_KEY` | 에이전트 채팅 + 정책 문서 임베딩(RAG), 키 하나로 둘 다. 비어 있어도 서버는 뜨지만 채팅은 실패합니다 |
 | `OPENAI_CHAT_MODEL` | 채팅 모델 (기본 `gpt-4.1-mini`) |
 | `JWT_SECRET` | Gateway 로그인 토큰 서명 키 (32바이트 이상) |
+| `AUTH_COOKIE_SECURE` | (선택) https 배포면 `true`. 기본 `false` |
+| `OPERATOR1_PASSWORD_HASH`, `OPERATOR2_PASSWORD_HASH` | (선택) 운영자 비밀번호 BCrypt 해시. `$` 가 있어 작은따옴표로 감쌈 |
 
 ### 3.5 DB는 어떻게 초기화되나
 
