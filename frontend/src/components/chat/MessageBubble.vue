@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { UiMessage } from '@/stores/chat'
+import ActionCard from '@/components/action/ActionCard.vue'
+import { useChatStore, type UiMessage } from '@/stores/chat'
 import ToolProgress from './ToolProgress.vue'
 
 const props = defineProps<{ message: UiMessage }>()
 const emit = defineEmits<{ retry: [message: UiMessage] }>()
+
+const chat = useChatStore()
 
 const isUser = computed(() => props.message.role === 'USER')
 /** 첫 글자가 오기 전 (도구도 안 부름) → 생각 중 표시 */
@@ -26,8 +29,12 @@ const waiting = computed(
 
       <ToolProgress v-if="message.tools.length" :tools="message.tools" />
 
-      <!-- 확인 카드: 사람 1의 ActionCard(fe/23) 머지 후 교체 (10 문서 8장) -->
-      <pre v-if="message.action" class="action">{{ message.action }}</pre>
+      <!-- 확인 카드 (사람 1, 10 문서 8장 컴포넌트 경계) -->
+      <ActionCard
+        v-if="message.action"
+        :card="message.action"
+        @follow-up="(text, card) => chat.appendAssistant(text, card)"
+      />
 
       <p v-if="message.error" class="error" role="alert">{{ message.error }}</p>
     </div>
@@ -99,15 +106,6 @@ const waiting = computed(
   40% {
     opacity: 1;
   }
-}
-.action {
-  margin: 0;
-  padding: 0.5rem;
-  max-height: 16rem;
-  overflow: auto;
-  background: #f5f6f8;
-  border-radius: 6px;
-  font-size: 0.75rem;
 }
 .error {
   margin: 0;

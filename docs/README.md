@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.10.10** · 기준일: 2026-12-09
+> 문서 버전: **v0.10.11** · 기준일: 2026-12-14
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,6 +44,7 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.10.11 | 2026-12-14 | 확인 카드 화면(`fe/23-fe-action-card`). 10 7.1 구현 메모: 카드 상태는 `stores/actions.ts` 사본, 실패 재시도 키는 시도마다 새로(`retry-failed:{actionId}:{UUID}`), 실행 뒤 알림만 항목 결과로 표시, EXECUTING 카드 다시 받기, `/dev/action-card`. 12: 23 완료. |
 | v0.10.10 | 2026-12-09 | 비보안 접속에서도 키 생성(`fix/fe-random-uuid`). 10 구조: `utils/id.ts` 의 `newId()` 로 멱등성 키·clientMessageId 생성(`crypto.randomUUID` 는 https·localhost 에서만 있음). |
 | v0.10.9 | 2026-12-09 | 알림 서비스 종료 지연 제거(`fix/noti-sse-shutdown`). 06 5장: 종료 시 열린 SSE 연결을 먼저 닫음(graceful shutdown 30초 대기 방지). |
 | v0.10.8 | 2026-12-09 | SSE 시간 초과 오류 로그 제거(`fix/common-sse-timeout-log`). 06 1.3: SSE 스트림이 시간 초과로 닫히는 것은 오류가 아님(에러 본문·ERROR 로그 없음). |

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useActionsStore } from '@/stores/actions'
 import { useAuthStore } from '@/stores/auth'
 import { useChatStore } from '@/stores/chat'
 
 // 로그인한 운영자 이름 + 로그아웃. 레이아웃(fe/08)의 상단 바에 놓는 용도
 const auth = useAuthStore()
 const chat = useChatStore()
+const actions = useActionsStore()
 const router = useRouter()
 const leaving = ref(false)
 
@@ -19,6 +21,7 @@ async function logout() {
   } finally {
     leaving.value = false
     chat.reset() // 다음 운영자에게 이전 대화가 보이지 않게
+    actions.reset()
     await router.replace({ name: 'login' })
   }
 }
