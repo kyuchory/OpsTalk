@@ -37,6 +37,7 @@ public class ActionService {
 
     private final PendingActionRepository actions;
     private final ActionExecutor executor;
+    private final FollowUpProposer followUps;
     private final ActionProperties properties;
     private final Clock clock;
     private final TransactionTemplate tx;
@@ -44,11 +45,13 @@ public class ActionService {
     public ActionService(
             PendingActionRepository actions,
             ActionExecutor executor,
+            FollowUpProposer followUps,
             ActionProperties properties,
             Clock clock,
             PlatformTransactionManager transactionManager) {
         this.actions = actions;
         this.executor = executor;
+        this.followUps = followUps;
         this.properties = properties;
         this.clock = clock;
         this.tx = new TransactionTemplate(transactionManager);
@@ -112,7 +115,7 @@ public class ActionService {
                 plan.actionType(),
                 plan.items().size(),
                 operatorId);
-        return executeAndRecord(plan);
+        return withFollowUp(plan, executeAndRecord(plan));
     }
 
     /** 실패 항목만 다시 실행 (PARTIAL·FAILED). 같은 멱등성 키라 실제로는 성공했던 항목도 두 번 처리되지 않음 */
@@ -123,7 +126,7 @@ public class ActionService {
                 actionId,
                 plan.items().size(),
                 operatorId);
-        return executeAndRecord(plan);
+        return withFollowUp(plan, executeAndRecord(plan));
     }
 
     /** 거절. 만료된 작업이면 EXPIRED 로 남기고 409 */
@@ -220,6 +223,11 @@ public class ActionService {
                         });
         log.info("확인 작업 완료 actionId={} status={}", plan.actionId(), result.status());
         return result;
+    }
+
+    /** 입고가 끝났으면 보류 주문 재처리 카드를 붙임 (26). 잔류 복구에는 응답받을 화면이 없어 붙이지 않음 */
+    private ActionResult withFollowUp(ExecutionPlan plan, ActionResult result) {
+        return result.withFollowUp(followUps.propose(plan, result));
     }
 
     /** 1단계: 짧은 새 트랜잭션에서 상태를 바꾸고 커밋. 버전 충돌이면 다른 요청이 먼저 바꾼 것 */
