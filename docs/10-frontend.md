@@ -201,7 +201,7 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
 
 ### 5.2 현황(재고)·정책 문서 화면 메모 (29에서 결정)
 
-- **주소**: `/dashboard`(재고 탭, `?tab=orders` 는 27 주문 탭 자리), `/policies?doc={docId}`. 고른 탭·문서가 주소에 있어 새로고침해도 유지.
+- **주소**: `/dashboard`(재고 탭, `?tab=orders` 는 주문 탭, 5.4), `/policies?doc={docId}`. 고른 탭·문서가 주소에 있어 새로고침해도 유지.
 - **재고 탭** (`components/dashboard/StockTab.vue` + `StockTable.vue`): `GET /agent/views/stocks`, "가용 N개 미만만" 필터, 10초마다 자동 갱신(탭이 보일 때만). 가용 0 이하 빨강, 10 미만 노랑.
 - **정책 문서** (`views/PoliciesView.vue`, `components/policy/PolicyList.vue`): 목록·편집·새 문서·삭제. 저장(`PUT`)마다 새 `Idempotency-Key`(UUID), 버튼은 저장 중 잠금. 저장 결과의 조각 수를 안내. 503 `LLM_UNAVAILABLE` 이면 "기존 문서는 그대로" 안내. 입력 검증은 서버와 같게(docId 소문자·숫자·하이픈 1~50자, 제목 200자, 본문 2만 자).
 - **저장 안 한 내용**: 다른 문서·화면으로 옮기거나 새로고침하면 확인을 물음.
@@ -211,6 +211,14 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
 
 - `/simulator` (`views/SimulatorView.vue`): 주문 수·간격(ms)·품목(재고 현황에서 체크 + 직접 입력, 없는 코드면 UNKNOWN_SKU 보류). 검증은 서버와 같게(06 7장). 예상 소요 시간 표시.
 - 보낸 기록은 이 화면을 연 뒤의 것만(화면 상태). 끝날 때까지 0.5초마다 `GET /simulator/bursts/{id}` → 성공·실패 진행 막대. 시뮬레이터가 재시작돼 기록이 사라지면 "확인 불가".
+
+### 5.4 현황(주문) 화면 메모 (27에서 결정)
+
+- **주문 탭** (`components/dashboard/OrderTab.vue` + `OrderTable.vue`, `StockShortSummary.vue`): 위에 품목별 보류 요약(`GET /agent/views/stock-short-summary`), 아래에 주문 표(`GET /agent/views/orders`, 최근 접수 순, 20건씩). 보류 요약은 필터와 관계없이 항상 전체.
+- **조건은 주소가 원본**: `?tab=orders&status=&customer=&page=`(page 는 1부터, API 는 0부터). 새로고침·뒤로 가기에도 유지. 조건을 바꾸면 1페이지로. 잘못된 status·page 는 무시하고, 마지막 페이지를 넘으면 마지막 페이지로.
+- **갱신**: 10초마다(탭이 보일 때만). 실패하면 받아 둔 표는 두고 오류만 표시. 두 API 는 따로 처리해 하나가 실패해도 나머지는 보임. 늦게 온 이전 조건의 응답은 순번으로 버림.
+- **상태 이름** (`components/dashboard/orderStatus.ts`): 처리 중·확정·보류·출고 완료·취소·시간 초과. 보류는 사유(재고 부족·없는 품목)도 표시.
+- **조회 전용**: 출고·취소·재처리 버튼은 두지 않음. 작업은 채팅의 확인 카드로만.
 
 ## 6. 알림 스트림 (GET SSE)
 

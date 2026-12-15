@@ -421,7 +421,7 @@ flowchart LR
 - [x] 화면: `followUp`을 채팅에 이어 붙임 (25 에서 만들어 둔 `appendAssistant` 사용, 채팅 store 변경 없음)
 
 #### `fe/27-fe-order-dashboard` · 사람 1
-- [ ] 주문 현황 표(상태 필터, 거래처 검색), 보류 요약
+- [x] 주문 현황 표(상태 필터, 거래처 검색), 보류 요약 ([10](10-frontend.md) 5.4)
 
 #### `chore/28-dockerize` · 사람 1 · ◐ 뼈대 (남은 일: 완성된 서비스로 다시 점검)
 - [x] 멀티 스테이지 `Dockerfile` — 서비스별이 아니라 **루트 공통 1개**(`MODULE` 빌드 인자, [11](11-infra-local.md) 1장), 프론트 빌드 → Nginx
