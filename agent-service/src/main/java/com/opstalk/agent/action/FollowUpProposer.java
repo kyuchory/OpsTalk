@@ -28,6 +28,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 /**
  * 후속 제안: 입고(RECEIVE)가 끝나면 그 품목의 보류 주문 재처리 카드를 만듭니다 (docs/08 7.3, docs/05 3장).
@@ -63,6 +65,9 @@ public class FollowUpProposer {
     private final ActionProperties actionProperties;
     private final TransactionTemplate tx;
 
+    /** 바깥 확인 트랜잭션을 잠시 떼어 놓음 (조회 SQL 실패가 바깥 트랜잭션을 망가뜨리지 않게) */
+    private final TransactionTemplate detached;
+
     public FollowUpProposer(
             ReadModelQueries readModel,
             StockClient stockClient,
@@ -87,6 +92,8 @@ public class FollowUpProposer {
         this.actionProperties = actionProperties;
         this.tx = new TransactionTemplate(transactionManager);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.detached = new TransactionTemplate(transactionManager);
+        this.detached.setPropagationBehavior(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
     }
 
     /** 고른 주문과 건너뛴 주문 */
@@ -106,7 +113,7 @@ public class FollowUpProposer {
             return null;
         }
         try {
-            return proposeFor(plan, received);
+            return detached.execute(s -> proposeFor(plan, received));
         } catch (RuntimeException e) {
             log.warn("후속 제안 실패 actionId={} (확인 결과는 그대로)", plan.actionId(), e);
             return null;
@@ -224,15 +231,19 @@ public class FollowUpProposer {
     }
 
     /** 정책 근거. 임베딩 API 가 안 되면 근거 없이 진행 */
-    private Optional<Document> searchPolicy() {
+    Optional<Document> searchPolicy() {
+        SearchRequest request =
+                SearchRequest.builder()
+                        .query(properties.policyQuery())
+                        .topK(1)
+                        .similarityThreshold(policyProperties.similarityThreshold())
+                        .build();
         try {
+            // 임베딩 API 장애 때 Spring AI 재시도가 길어질 수 있어 전체 시간을 제한 (넘으면 작업 스레드는 중단)
             List<Document> found =
-                    vectorStore.similaritySearch(
-                            SearchRequest.builder()
-                                    .query(properties.policyQuery())
-                                    .topK(1)
-                                    .similarityThreshold(policyProperties.similarityThreshold())
-                                    .build());
+                    Mono.fromCallable(() -> vectorStore.similaritySearch(request))
+                            .subscribeOn(Schedulers.boundedElastic())
+                            .block(properties.policyTimeout());
             return found == null ? Optional.empty() : found.stream().findFirst();
         } catch (RuntimeException e) {
             log.warn("후속 제안 정책 검색 실패, 근거 없이 진행 cause={}", e.toString());

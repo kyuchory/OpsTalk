@@ -65,11 +65,12 @@ public class FollowUpWriter {
                         List.of(new SystemMessage(INSTRUCTION), new UserMessage(describe(facts))));
         // 채팅과 같은 스트리밍 호출로 모아 받음. 시간 제한을 넘으면 예외 → 기본 문장
         return chatModel.stream(prompt)
-                .timeout(properties.messageTimeout())
                 .flatMapIterable(r -> r.getResults())
                 // Reactor 의 map 은 null 을 돌려줄 수 없음. 끝 조각(finish_reason 만)은 글자가 없으므로 빈 문자열로
                 .map(FollowUpWriter::text)
                 .collect(Collectors.joining())
+                // 모은 뒤에 걸어야 전체 시간 제한. Flux 에 걸면 조각 사이 간격만 봄
+                .timeout(properties.messageTimeout())
                 .block();
     }
 

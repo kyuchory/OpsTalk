@@ -261,6 +261,25 @@ class FollowUpIntegrationTest {
     }
 
     @Test
+    void 보류_주문_조회_SQL_이_실패해도_확인은_성공하고_기록된다() throws Exception {
+        receiptOk(30, 30);
+        UUID receive = receiveAction(30);
+        jdbc.execute("ALTER TABLE readmodel.order_status RENAME TO order_status_gone");
+        try {
+            HttpResponse<String> res = confirm(receive, "confirm:" + receive);
+
+            assertThat(res.statusCode()).isEqualTo(200);
+            assertThat(json(res).get("status").asText()).isEqualTo("DONE");
+            assertThat(json(res).has("followUp")).isFalse();
+            // 멱등성 기록까지 커밋됨
+            HttpResponse<String> again = confirm(receive, "confirm:" + receive);
+            assertThat(again.headers().firstValue("Idempotent-Replayed")).contains("true");
+        } finally {
+            jdbc.execute("ALTER TABLE readmodel.order_status_gone RENAME TO order_status");
+        }
+    }
+
+    @Test
     void 같은_키로_다시_보내면_후속_카드를_다시_만들지_않고_처음_응답을_돌려준다() throws Exception {
         shortOrder(2001, "△△유통", "NORMAL", 20, 1);
         receiptOk(30, 30);
