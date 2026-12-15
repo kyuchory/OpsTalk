@@ -1,6 +1,6 @@
 # 08. 운영 AI 에이전트
 
-> v0.3.0 · 모듈: `agent-service` (Spring Boot MVC + Spring AI 1.0) · 담당: 사람 1(확인 후 실행), 사람 2(채팅·조회·RAG) — 11장
+> v0.3.1 · 모듈: `agent-service` (Spring Boot MVC + Spring AI 1.0) · 담당: 사람 1(확인 후 실행), 사람 2(채팅·조회·RAG) — 11장
 
 ## 1. 역할과 경계
 
@@ -306,6 +306,18 @@ RECEIVE 작업이 DONE이 되면 `FollowUpProposer`가 실행됩니다.
 // POST /agent/actions/{id}/confirm 응답에 추가되는 필드
 "followUp": { "message": "입고로 보류 주문 2건을 처리할 수 있습니다. 재처리할까요?", "action": { /* 확인 카드 */ } }
 ```
+
+#### 7.3.1 구현 메모 (26에서 결정)
+
+- **위 4단계와 다른 점: 주문은 코드가 고르고, LLM 은 안내 문장만 씁니다.** LLM 이 `propose_retry` 로 주문 번호·수량을 고르면 틀릴 수 있고, 확인 응답이 도구 호출 반복만큼 늦어지기 때문. 고른 결과(카드 항목·건너뛴 주문·정책 조각)를 사실로 넘기고 도구 없이 한 번 부름(`FollowUpWriter`).
+- **선택** (`FollowUpProposer.select`): readModel `findStockShortOrders`(우선 거래처 → 접수 순, 정책 3항 1·2) 순서대로, **재고 서비스의 지금 가용 재고**(readModel 은 입고 반영 전일 수 있음) 안에서 전량을 채울 수 있는 주문만 담고 못 채우는 주문은 건너뜀(3항 3, 부분 처리 없음). 카드는 기존 `ProposalService.proposeRetry` 로 저장(주문 서비스로 상태 재확인, 경고 계산).
+- **근거**: `agent.follow-up.policy-query` 로 정책 검색 1건 → 카드 `basis`. 임베딩 API 가 안 되면 근거 없이 진행.
+- **문장 실패**: LLM 오류·빈 답변·`agent.follow-up.message-timeout`(5초) 초과 → 정해 둔 문장("입고로 보류 주문 n건을 처리할 수 있습니다. [가용 재고가 모자란 m건은 이번에 넣지 않았습니다.] 재처리할까요?").
+- **확인은 절대 실패하지 않음**: 후속 제안의 어떤 예외도 잡아서 `followUp` 만 빠짐. 카드·대화 저장은 **새 트랜잭션**(REQUIRES_NEW) — 같은 트랜잭션이면 안에서 난 예외가 바깥 확인 트랜잭션(멱등성 기록)을 롤백 전용으로 만들어 확인 응답이 500 이 됨.
+- **대화 기록**: SYSTEM_EVENT("입고 완료(B-200 30개), 보류 주문 n건 존재") + 카드를 단 ASSISTANT 안내. 화면 기록·LLM 기록에는 USER·ASSISTANT 만 나가므로 SYSTEM_EVENT 는 보이지 않음. 대화 제목은 그대로, 목록 순서만 갱신.
+- **언제**: `confirm`·`retry-failed` 에서 RECEIVE 의 DONE 항목이 있을 때. EXECUTING 잔류 복구에는 응답받을 화면이 없어 붙이지 않음. 같은 키 replay 는 처음 응답 그대로(카드를 다시 만들지 않음).
+- 설정: `agent.follow-up.enabled`(true), `message-timeout`(PT5S), `policy-query`.
+- 테스트: `FollowUpIntegrationTest` (6) — 정책 순서·건너뜀·다른 품목 제외 / LLM 실패 → 기본 문장 / 보류 없음·못 채움 → 없음 / 입고 아닌 작업 → 없음 / 후속 제안 실패해도 200 + replay / 같은 키 → 카드 1장.
 
 ## 8. 채팅 스트리밍 구현
 

@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.11.0** · 기준일: 2026-12-15
+> 문서 버전: **v0.11.1** · 기준일: 2026-12-15
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -44,6 +44,7 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.11.1 | 2026-12-15 | 후속 제안 구현(`feat/26-agent-followup`). 08 7.3.1 구현 메모: 주문은 코드가 고르고(정책 순서, 지금 가용 재고, 부분 처리 없음) LLM 은 안내 문장만(실패·5초 초과 시 기본 문장), 저장은 REQUIRES_NEW, SYSTEM_EVENT + 안내 기록. 10 7.1: followUp emit 연결. 12: 26 완료. 설정 `agent.follow-up.*`. |
 | v0.11.0 | 2026-12-15 | 후속 제안 계약(`docs/26-follow-up-contract`). 06 6장: confirm·retry-failed 응답에 선택 필드 `followUp`(입고 후 재처리 카드) 추가. 08 7.3 에 있던 필드를 06 과 `types.ts` 에 반영. 구현은 `feat/26-agent-followup`. |
 | v0.10.11 | 2026-12-14 | 확인 카드 화면(`fe/23-fe-action-card`). 10 7.1 구현 메모: 카드 상태는 `stores/actions.ts` 사본, 실패 재시도 키는 시도마다 새로(`retry-failed:{actionId}:{UUID}`), 실행 뒤 알림만 항목 결과로 표시, EXECUTING 카드 다시 받기, `/dev/action-card`. 12: 23 완료. |
 | v0.10.10 | 2026-12-09 | 비보안 접속에서도 키 생성(`fix/fe-random-uuid`). 10 구조: `utils/id.ts` 의 `newId()` 로 멱등성 키·clientMessageId 생성(`crypto.randomUUID` 는 https·localhost 에서만 있음). |

@@ -417,8 +417,8 @@ flowchart LR
 ### 6주차
 
 #### `feat/26-agent-followup` · 사람 1
-- [ ] RECEIVE DONE → readModel 보류 주문 + 정책 검색 → LLM 재호출 → 재처리 카드 → 확인 응답 `followUp`
-- [ ] 화면: `followUp`을 채팅에 이어 붙임 (사람 2의 채팅 store에 추가하는 함수 하나, 리뷰 필수)
+- [x] RECEIVE DONE → readModel 보류 주문 + 정책 검색 → 재처리 카드(주문은 코드가 고름) → LLM 안내 문장 → 확인 응답 `followUp` ([08](08-agent-ai.md) 7.3.1)
+- [x] 화면: `followUp`을 채팅에 이어 붙임 (25 에서 만들어 둔 `appendAssistant` 사용, 채팅 store 변경 없음)
 
 #### `fe/27-fe-order-dashboard` · 사람 1
 - [ ] 주문 현황 표(상태 필터, 거래처 검색), 보류 요약
