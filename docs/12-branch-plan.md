@@ -423,10 +423,10 @@ flowchart LR
 #### `fe/27-fe-order-dashboard` · 사람 1
 - [x] 주문 현황 표(상태 필터, 거래처 검색), 보류 요약 ([10](10-frontend.md) 5.4)
 
-#### `chore/28-dockerize` · 사람 1 · ◐ 뼈대 (남은 일: 완성된 서비스로 다시 점검)
+#### `chore/28-dockerize` · 사람 1
 - [x] 멀티 스테이지 `Dockerfile` — 서비스별이 아니라 **루트 공통 1개**(`MODULE` 빌드 인자, [11](11-infra-local.md) 1장), 프론트 빌드 → Nginx
 - [x] `docker compose --profile app up -d --build` 한 번으로 전체 기동 (빈 서비스 기준 확인)
-- [ ] 6주차: 기능이 다 들어간 상태로 다시 기동 확인, 메모리·healthcheck·SSE 프록시 점검, 시연용 시드·환경 변수 정리
+- [x] 6주차: 기능이 다 들어간 상태로 다시 기동 확인, 메모리·healthcheck·SSE 프록시 점검, 시연용 시드·환경 변수 정리 ([11](11-infra-local.md) 1장). 시연 시작 상태(A-100 가용 0, 보류 2건)는 32 의 `reset-demo.sh`
 
 #### `fe/29-fe-stock-policies` · 사람 2
 - [x] 재고 현황 표, 정책 문서 목록·편집(저장 시 재적재) ([10](10-frontend.md) 5.2)
