@@ -1,7 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref, toRaw } from 'vue'
 import * as agentApi from '@/api/agent'
-import type { ActionCard, ActionItem, ActionResult, ApiError, Notification } from '@/api/types'
+import type {
+  ActionCard,
+  ActionItem,
+  ActionResult,
+  ApiError,
+  FollowUp,
+  Notification,
+} from '@/api/types'
 import { useNotificationsStore } from '@/stores/notifications'
 import { newId } from '@/utils/id'
 
@@ -69,8 +76,9 @@ export const useActionsStore = defineStore('actions', () => {
     return cards.value[actionId]
   }
 
+  /** 확인 후 실행. 입고 후 재처리 제안이 오면 돌려줌 (채팅에 붙이는 건 카드 컴포넌트) */
   async function confirm(actionId: string, selectedItemNos: number[]) {
-    await run(actionId, 'confirm', selectedItemNos, () =>
+    return run(actionId, 'confirm', selectedItemNos, () =>
       agentApi.confirmAction(actionId, selectedItemNos),
     )
   }
@@ -84,7 +92,7 @@ export const useActionsStore = defineStore('actions', () => {
 
   async function retryFailed(actionId: string) {
     const failed = cards.value[actionId]?.card.items.filter((i) => i.status === 'FAILED') ?? []
-    await run(
+    return run(
       actionId,
       'retry',
       failed.map((i) => i.itemNo),
@@ -143,10 +151,10 @@ export const useActionsStore = defineStore('actions', () => {
     /** 이번에 실행하는 항목 (알림 기준점을 새로 잡음) */
     itemNos: number[],
     call: () => Promise<ActionResult | ActionCard['status']>,
-  ) {
+  ): Promise<FollowUp | null> {
     const state = cards.value[actionId]
     if (!state || state.pending !== null) {
-      return
+      return null
     }
     state.pending = kind
     state.error = null
@@ -160,12 +168,14 @@ export const useActionsStore = defineStore('actions', () => {
         state.card.status = result
       } else {
         apply(state.card, result)
+        return result.followUp ?? null
       }
     } catch (e) {
       await onFailure(state, e as ApiError)
     } finally {
       state.pending = null
     }
+    return null
   }
 
   async function onFailure(state: CardState, e: ApiError) {

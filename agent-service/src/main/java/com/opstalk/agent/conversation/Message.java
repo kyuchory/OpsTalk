@@ -55,6 +55,11 @@ public class Message {
         return m;
     }
 
+    /** 시스템이 대화에 넣는 알림 (후속 제안의 "입고 완료, 보류 주문 n건"). 화면·LLM 기록에는 보이지 않음 */
+    public static Message systemEvent(UUID conversationId, String text, Instant now) {
+        return of(conversationId, MessageRole.SYSTEM_EVENT, text, now);
+    }
+
     private static Message of(UUID conversationId, MessageRole role, String text, Instant now) {
         Message m = new Message();
         m.conversationId = conversationId;

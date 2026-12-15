@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { ActionCard, ActionItem, ActionStatus, ActionType } from '@/api/types'
+import type { ActionCard, ActionItem, ActionStatus, ActionType, FollowUp } from '@/api/types'
 import { useActionsStore } from '@/stores/actions'
 import ActionItemRow from './ActionItemRow.vue'
 import ExpiryTimer from './ExpiryTimer.vue'
 
 // 확인 카드 (docs/10 7장, 컴포넌트 계약은 8장). 채팅 화면(사람 2)이 메시지의 카드를 넘겨 줌
 const props = defineProps<{ card: ActionCard }>()
-// 후속 제안(입고 → 재처리)을 채팅에 이어 붙임. 확인 응답의 followUp 은 26 에서 연결
-defineEmits<{ followUp: [message: string, card: ActionCard] }>()
+// 후속 제안(입고 → 재처리): 확인 응답에 followUp 이 오면 채팅에 AI 메시지 + 새 카드로 이어 붙임 (26)
+const emit = defineEmits<{ followUp: [message: string, card: ActionCard] }>()
 
 const store = useActionsStore()
 
@@ -64,9 +64,9 @@ function noticeOf(item: ActionItem) {
   return store.noticeFor(state.value, item)
 }
 
-function onConfirm() {
+async function onConfirm() {
   if (selectedItemNos.value.length > 0) {
-    void store.confirm(current.value.actionId, selectedItemNos.value)
+    emitFollowUp(await store.confirm(current.value.actionId, selectedItemNos.value))
   }
 }
 
@@ -74,8 +74,14 @@ function onReject() {
   void store.reject(current.value.actionId)
 }
 
-function onRetry() {
-  void store.retryFailed(current.value.actionId)
+async function onRetry() {
+  emitFollowUp(await store.retryFailed(current.value.actionId))
+}
+
+function emitFollowUp(followUp: FollowUp | null) {
+  if (followUp) {
+    emit('followUp', followUp.message, followUp.action)
+  }
 }
 
 function onExpired() {

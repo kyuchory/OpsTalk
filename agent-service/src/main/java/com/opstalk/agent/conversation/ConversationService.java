@@ -85,6 +85,21 @@ public class ConversationService {
         return saved.getId();
     }
 
+    /**
+     * 후속 제안 기록 (docs/08 7.3): 무슨 일이 있었는지(SYSTEM_EVENT) + 카드를 단 AI 안내. 새로고침해도 카드가 대화에 남음. 질문이 없으므로
+     * 대화 제목은 그대로, 목록 순서(updatedAt)만 갱신
+     *
+     * @return 저장된 안내 메시지 ID
+     */
+    @Transactional
+    public long saveFollowUp(UUID conversationId, String event, String answer, UUID actionId) {
+        messages.save(Message.systemEvent(conversationId, event, clock.instant()));
+        Message saved =
+                messages.save(Message.assistant(conversationId, answer, actionId, clock.instant()));
+        conversations.findById(conversationId).ifPresent(c -> c.touch(null, clock.instant()));
+        return saved.getId();
+    }
+
     /** 답을 못 만든 질문은 지움: 기록에 질문만 남지 않게, 같은 clientMessageId 로 다시 보낼 수 있게 */
     @Transactional
     public void discardQuestion(long messageId) {
