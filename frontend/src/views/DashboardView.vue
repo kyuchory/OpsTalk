@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import OrderTab from '@/components/dashboard/OrderTab.vue'
 import StockTab from '@/components/dashboard/StockTab.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 
@@ -40,8 +41,7 @@ function select(id: TabId) {
       </div>
 
       <StockTab v-if="tab === 'stock'" />
-      <!-- 주문 현황·보류 요약: 사람 1의 fe/27 에서 OrderTab 으로 -->
-      <p v-else class="placeholder">주문 현황은 준비 중입니다.</p>
+      <OrderTab v-else />
     </main>
   </div>
 </template>
@@ -83,9 +83,5 @@ function select(id: TabId) {
   border-bottom-color: #3b6fd8;
   color: #1c4fb8;
   font-weight: 600;
-}
-.placeholder {
-  color: #868e96;
-  font-size: 0.875rem;
 }
 </style>
