@@ -1,6 +1,6 @@
 # 06. API 명세
 
-> v0.2.0
+> v0.2.1
 
 ## 1. 공통
 
@@ -320,6 +320,10 @@ data: {"id":381,"level":"SUCCESS","eventType":"OrderConfirmed","orderId":1023,"s
 - 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`(이미 확인·거절·실행 중. 동시에 두 번 확인하면 늦은 쪽), 409 `ACTION_EXPIRED`(작업은 `EXPIRED` 로 남음), 400 `VALIDATION_FAILED`(`selectedItemNos` 가 비었거나 카드에 없는 번호)
 - 같은 `Idempotency-Key` 로 다시 보내면 실행하지 않고 처음 200 응답 + `Idempotent-Replayed: true`
 - 확인 결과는 "요청 접수"까지입니다. 재처리 후 확정 여부는 SSE 알림으로 옵니다.
+- **`followUp`** (입고 작업만, 있을 때만): 입고로 처리할 수 있는 보류 주문이 있으면 재처리 확인 카드를 함께 돌려줍니다([08](08-agent-ai.md) 7.3). 없거나 만들지 못하면 필드가 빠지고, 이 때문에 확인이 실패하지는 않습니다. 같은 키로 다시 보내면 처음 응답의 `followUp` 그대로(카드를 다시 만들지 않음). 실패 재시도(`retry-failed`) 응답에도 같은 규칙.
+  ```json
+  "followUp": { "message": "입고로 보류 주문 2건을 처리할 수 있습니다. 재처리할까요?", "action": { /* 확인 카드 JSON, status PROPOSED */ } }
+  ```
 
 ### POST `/agent/actions/{actionId}/reject` 🔑 → 200 `{ "status": "REJECTED" }`
 - 403 `FORBIDDEN`, 409 `ACTION_ALREADY_HANDLED`(PROPOSED 아님), 409 `ACTION_EXPIRED`

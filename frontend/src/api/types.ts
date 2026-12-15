@@ -260,6 +260,14 @@ export interface ActionResult {
   actionId: string
   status: ActionStatus
   items: Pick<ActionItem, 'itemNo' | 'status' | 'resultRef' | 'errorCode' | 'errorMessage'>[]
+  /** 입고 후 처리할 수 있는 보류 주문이 있으면 재처리 카드 (없으면 필드 없음) */
+  followUp?: FollowUp
+}
+
+/** 확인 응답의 후속 제안 (08 7.3). 채팅에 AI 메시지와 카드로 이어 붙임 */
+export interface FollowUp {
+  message: string
+  action: ActionCard
 }
 
 export interface PolicyDocumentRequest {
