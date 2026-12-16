@@ -436,7 +436,7 @@ flowchart LR
 
 #### `test/31-e2e` · 같이 · **체크포인트 2**
 - [x] 전체 compose 환경에서 [13](13-testing.md) S1~S15 (자동, 13 3.1)
-- [ ] 에이전트 수동 점검표 10개 (`OPENAI_API_KEY` 필요)
+- [x] 에이전트 수동 점검표 10개 ([13](13-testing.md) 6장, 2026-12-16 항목당 1회 통과)
 - [x] 장애: 알림 서비스 중지 → 재시작, 재고 서비스 중지 → 복구 (자동, `ServiceOutageE2ETest`). 시연 절차는 32
 
 #### `chore/32-demo-runbook` · 같이
