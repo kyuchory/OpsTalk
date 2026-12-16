@@ -38,6 +38,7 @@ PROJECTOR_DB_PASSWORD=projector_pw
 # AI
 OPENAI_API_KEY=          # 채팅·임베딩 공용
 OPENAI_CHAT_MODEL=gpt-4.1-mini
+# OPENAI_BASE_URL=https://gms.ssafy.io/gmsapi/api.openai.com   # 선택: SSAFY GMS 키를 쓸 때
 
 # 인증
 JWT_SECRET=change-me-to-32-bytes-or-longer-secret
@@ -121,7 +122,7 @@ services:
       kafka-init: { condition: service_completed_successfully }
 
   # stock-service, notification-service, readmodel-projector 도 같은 형태
-  # agent-service 는 OPENAI_API_KEY, OPENAI_CHAT_MODEL, 주문·재고 URL 추가
+  # agent-service 는 OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_CHAT_MODEL, 주문·재고 URL 추가
   # simulator 는 DB·Kafka 없이 주문·재고 URL만
 
   gateway:

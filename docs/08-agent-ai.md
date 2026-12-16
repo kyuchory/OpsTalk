@@ -368,7 +368,7 @@ public void handle(UUID conversationId, Long operatorId, SendMessageRequest req,
 - **중복 메시지**: `message.client_message_id` UNIQUE 가 판단합니다(동시에 두 번 와도 하나만 저장). 중복이면 409 `IDEMPOTENCY_IN_PROGRESS`.
 - **실패한 질문은 지움**: LLM 호출 실패·빈 답변이면 저장한 질문을 지웁니다. 기록에 질문만 남지 않고, 같은 `clientMessageId` 로 다시 보낼 수 있습니다.
 - **화면이 연결을 끊어도** 답변은 끝까지 받아 저장합니다. 새로고침하면 기록에서 보입니다.
-- **LLM = OpenAI**: 채팅과 임베딩 모두 OpenAI, 키 하나(`OPENAI_API_KEY`). 모델은 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`).
+- **LLM = OpenAI**: 채팅과 임베딩 모두 OpenAI, 키 하나(`OPENAI_API_KEY`). OpenAI 호환 프록시(SSAFY GMS)를 쓰면 `OPENAI_BASE_URL` 로 주소만 바꿈(기본 `https://api.openai.com`). 모델은 `OPENAI_CHAT_MODEL`(기본 `gpt-4.1-mini`).
 - **콘텐츠 정책 차단**: 답이 비고 finish reason 이 `content_filter` 면 `error` 이벤트(`LLM_UNAVAILABLE`)로 알립니다.
 - **ChatClient 대신 ChatModel 을 직접 부름**: Spring AI 의 ChatClient 는 모델 응답을 다른 스레드로 넘겨 전달합니다(`ChatModelStreamAdvisor` 의 `publishOn`). 그사이 도구가 먼저 실행되면 도구 알림(`tool`)이 도구 앞에서 한 말(`token`)보다 먼저 나가고, 문단 나눔(`\n\n`)도 빠집니다. `ChatModel.stream` 은 도구 앞에서 한 말을 같은 스레드에서 넘긴 다음 도구를 실행하므로 순서가 지켜집니다. 모델·온도 같은 옵션은 요청 옵션(도구·toolContext)과 application.yml 기본 옵션이 합쳐집니다.
 - 시스템 프롬프트는 `agent-service/src/main/resources/prompts/system-prompt.txt`. 요청마다 같은 글자 그대로 보냅니다(바뀌는 값을 넣으면 프롬프트 캐시가 깨짐).

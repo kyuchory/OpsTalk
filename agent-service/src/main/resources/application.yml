@@ -30,6 +30,8 @@ spring:
     openai:
       # 키가 비어 있어도 서버는 뜨도록 기본값을 둡니다. 실제 호출하려면 infra/.env 에 키를 넣으세요.
       api-key: ${OPENAI_API_KEY:not-set}
+      # OpenAI 호환 프록시(SSAFY GMS 등)를 쓸 때만 바꿈. /v1/... 은 Spring AI 가 붙이므로 빼고 적음
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
       chat:
         options:
           model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}

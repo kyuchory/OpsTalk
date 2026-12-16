@@ -125,6 +125,7 @@ docker compose -f infra/docker-compose.yml --profile app ps
 | `ORDER_DB_PASSWORD` 외 4개 | 서비스별 DB 계정 비밀번호. **`infra/postgres/init/00-init.sql`과 값이 같아야 합니다** |
 | `OPENAI_API_KEY` | 에이전트 채팅 + 정책 문서 임베딩(RAG), 키 하나로 둘 다. 비어 있어도 서버는 뜨지만 채팅은 실패합니다 |
 | `OPENAI_CHAT_MODEL` | 채팅 모델 (기본 `gpt-4.1-mini`) |
+| `OPENAI_BASE_URL` | (선택) OpenAI 호환 주소. SSAFY GMS 키를 쓰면 `https://gms.ssafy.io/gmsapi/api.openai.com` |
 | `JWT_SECRET` | Gateway 로그인 토큰 서명 키 (32바이트 이상) |
 | `AUTH_COOKIE_SECURE` | (선택) https 배포면 `true`. 기본 `false` |
 | `OPERATOR1_PASSWORD_HASH`, `OPERATOR2_PASSWORD_HASH` | (선택) 운영자 비밀번호 BCrypt 해시. `$` 가 있어 작은따옴표로 감쌈 |
