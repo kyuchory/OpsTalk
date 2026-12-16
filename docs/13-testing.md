@@ -94,7 +94,7 @@ docker compose -f infra/docker-compose.yml --profile app up -d --build   # 전�
 
 - `-Pe2e` 가 없으면 건너뜀 → `./gradlew build`·CI 에는 영향 없음
 - 주소·DB: `E2E_BASE_URL`(기본 `http://localhost:8080`), `E2E_DB_URL`, `E2E_DB_USER`(기본 `postgres`), `E2E_DB_PASSWORD`(없으면 `infra/.env` 의 `POSTGRES_PASSWORD`)
-- 시나리오마다 새 품목 `T-xxxxxxxx` 를 DB 에 만들고(재고 0) 입고 API 로 채움 → 서로 섞이지 않음. 테스트 데이터는 지우지 않으므로 시연 전에는 초기화(32)
+- 시나리오마다 새 품목 `T-xxxxxxxx` 를 DB 에 만들고(재고 0) 입고 API 로 채움 → 서로 섞이지 않음. 테스트 데이터는 지우지 않으므로 시연 전에는 `./scripts/reset-demo.sh` 로 초기화
 - 각 시나리오 끝에 불변식 검사: 그 품목의 예약 합계 일치, 주문·재고 미발행 outbox 0
 - 거래처는 시드 첫 번째(OO상사), 운영자 `operator1` 로 로그인. S14·S15 는 이 운영자의 대화 목록에 `[E2E] 확인 카드` 대화를 남김
 - 장애 시나리오는 재고·알림 서비스를 멈췄다 켬(실패해도 다시 켬). 같은 PC 의 docker 가 필요하고, 컨테이너 이름 앞부분은 `E2E_COMPOSE_PROJECT`(기본 `opstalk`)

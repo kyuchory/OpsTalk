@@ -440,8 +440,8 @@ flowchart LR
 - [x] 장애: 알림 서비스 중지 → 재시작, 재고 서비스 중지 → 복구 (자동, `ServiceOutageE2ETest`). 시연 절차는 32
 
 #### `chore/32-demo-runbook` · 같이
-- [ ] `scripts/reset-demo.sh`: 초기화 → 시드 → 시연 시작 상태(A-100 가용 0, 보류 2건)
-- [ ] `docs/demo-runbook.md`: 시연 대본, 장애 시연 절차, 실패 시 대처
+- [x] `scripts/reset-demo.sh`: 초기화 → 시드 → 시연 시작 상태(A-100 가용 0, 보류 2건)
+- [x] [`docs/demo-runbook.md`](demo-runbook.md): 시연 대본, 장애 시연 절차, 실패 시 대처
 
 #### `release/1.0.0` · 같이
 - [ ] 버그 수정만 → main 머지 → 태그 `v1.0.0` → develop 역머지
