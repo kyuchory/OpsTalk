@@ -102,6 +102,7 @@ docker compose -f infra/docker-compose.yml --profile app ps
 | 서비스 하나 끄기 / 켜기 (장애 시연) | `dc stop notification-service` / `dc start notification-service` |
 | 전체 끄기 (DB·Kafka 데이터는 유지) | `dc down` |
 | **전체 끄고 데이터까지 삭제** (DB·Kafka 초기화) | `dc down -v` |
+| **시연 시작 상태로 초기화** (주문·재고·알림·대화 삭제, [시연 대본](docs/demo-runbook.md)) | `./scripts/reset-demo.sh` |
 | 컨테이너 안에서 셸 열기 | `dc exec order-service bash` |
 
 > ⚠️ `down` 할 때도 `--profile app`을 붙여야 앱 컨테이너까지 같이 내려갑니다. (`dc` 별칭을 쓰면 자동)
@@ -226,6 +227,7 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 fr
 | `port is already allocated` | 같은 포트를 IDE나 다른 프로그램이 사용 중 | 해당 프로세스 종료, 또는 `lsof -i :8080` 으로 확인 |
 | 코드를 고쳤는데 반영이 안 됨 | 이미지 재빌드 안 함 | `dc up -d --build <서비스>` |
 | `password authentication failed` | `.env` 비밀번호와 init SQL 비밀번호가 다름 | 두 값을 맞추고 `dc down -v` |
+| 서비스를 껐다 켠 뒤 계속 503 "서비스에 연결할 수 없습니다" | 컨테이너 IP 가 바뀌었는데 gateway 가 예전 IP 를 기억함 | `dc restart gateway` |
 | SSE가 30초마다 끊김 | Gateway 응답 타임아웃 | 라우트 `response-timeout: -1` 확인, 하트비트 확인 |
 
 ---
@@ -240,6 +242,7 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 fr
 │   ├── .env.example       # 환경 변수 예시 → infra/.env 로 복사
 │   ├── postgres/init/     # 스키마·계정 생성 SQL (최초 1회)
 │   └── kafka/             # 토픽 생성 스크립트
+├── scripts/               # reset-demo.sh: 시연 시작 상태로 초기화
 ├── Dockerfile             # 백엔드 공통 Dockerfile (MODULE 인자)
 ├── common/                # 공통 라이브러리: 이벤트, Outbox, Inbox, 멱등성, 에러, traceId
 ├── gateway/               # :8080 라우팅, 로그인·JWT
