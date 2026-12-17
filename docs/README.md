@@ -75,7 +75,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
-| v0.13.0 | 2026-12-17 | 문서 구조 정리 2단계(`docs/guide-services`). `guide/services/` 에 사람 1 담당 서비스 안내서 4개(주문·알림·readModel·프론트)와 목차. 서비스마다 코드 지도, 클래스 단위 흐름, 주고받는 API·이벤트, 규칙, 테스트 지도. 그림 5장 추가(`order-state`·`order-sequence`·`notification-sequence`·`readmodel-flow`·`frontend-structure`, 원본 `diagrams/src/`). big-picture 7·8장에 링크. |
+| v0.13.0 | 2026-12-17 | 문서 구조 정리 2단계(`docs/guide-services`). `guide/services/` 에 서비스 안내서 8개(주문·알림·readModel·프론트·재고·에이전트·Gateway·시뮬레이터)와 목차. 서비스마다 코드 지도, 클래스 단위 흐름, 주고받는 API·이벤트, 규칙, 테스트 지도. 재고·에이전트·Gateway·시뮬레이터는 코드를 읽고 정리함(담당자 확인 필요). 그림 9장 추가(`order-state`·`order-sequence`·`notification-sequence`·`readmodel-flow`·`frontend-structure`·`stock-sequence`·`agent-chat-sequence`·`agent-action-sequence`·`gateway-flow`, 원본 `diagrams/src/`). big-picture 7·8장에 링크. |
 | v0.12.0 | 2026-12-17 | 문서 구조 정리 1단계(`docs/guide-adr`). 묶음을 이해(`guide/`)·결정(`adr/`)·명세(00~14)·운영으로 나눔, 명세 번호·위치는 그대로. `guide/big-picture.md`(전체 구조·서비스 관계·대표 장면 시퀀스와 코드 시작점·신뢰성 장치·코드 지도), `adr/` 결정 26개(00 D1~D22 와 이후 결정을 맥락·대안·대가로). 그림 2장을 diagram-design 으로 새로 그림(`diagrams/opstalk-*.png·svg`, 원본 `diagrams/src/`), 옛 `architecture.png·svg` 삭제(시뮬레이터가 gateway 를 거치는 것으로 잘못 그려져 있었음). 00·01·05·루트 README 에 링크. |
 | v0.11.8 | 2026-12-17 | 12: 구현이 끝났는데 체크가 남아 있던 항목 정리(03 계약, 08 프론트 뼈대, 25 확인 카드 연결). 코드와 대조해 확인. |
 | v0.11.7 | 2026-12-16 | gateway 가 서비스 IP 를 기억하는 시간을 5초로 제한(`fix/gateway-dns-cache`). 11 1장: gateway → 서비스 주소 조회. demo-runbook·루트 README: 503 안내를 고친 동작에 맞춤. |
