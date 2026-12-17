@@ -8,6 +8,7 @@ services:
   notification-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
   agent-url: ${AGENT_SERVICE_URL:http://localhost:8084}
   simulator-url: ${SIMULATOR_SERVICE_URL:http://localhost:8086}
+  dns-cache-ttl: 5s     # 서비스 IP 를 기억하는 최대 시간. 컨테이너가 다시 켜져 IP 가 바뀌면 이 시간 안에 새로 찾음
 
 spring:
   application:
