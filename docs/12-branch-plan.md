@@ -228,15 +228,15 @@ flowchart LR
 
 #### `chore/03-contracts` · 같이 · 첫날 오후 (페어로 작성, 사람 1이 PR)
 로직 없이 **두 사람이 공유하는 형식만** 담습니다.
-- [ ] `common/event`: `EventEnvelope`, `Topics`, `EventTypes`, `AggregateTypes`, `EventHeaders`, 이벤트별 payload record 11개, `Snapshot`
-- [ ] `common/event/type`: 페이로드 enum (`CustomerGrade`, `OrderChannel`, `OrderStatus`, `StockShortReason`, `CancelReason`) — 서비스 domain 도 이 enum 사용
-- [ ] `common/event`: `EnvelopeReader`(ConsumerRecord·JSON ↔ 봉투), `EventJson`(ISO 시간, 모르는 필드 무시), 자동 설정 — 양쪽 리스너·outbox 가 같이 씀
-- [ ] `common/web`: `ErrorCode` enum (06 문서 1.3 전부), `ErrorResponse` record
-- [ ] 계약 테스트: `EventContractTest`(04 예시 JSON ↔ record), `ErrorCodeContractTest`(06 1.3 표 ↔ enum), `ActionCardContractTest`(06 6장 ↔ ActionCard)
-- [ ] `frontend/src/api/types.ts` (06 문서와 1:1) — 재고·채팅 API 타입도 들어가므로 08 에서 이리로 옮김
-- [ ] `common` testFixtures: `EventFixtures` (04 문서 예시 JSON과 같은 이벤트 생성) — `common/build.gradle`에 `java-test-fixtures` 플러그인 추가, 사용하는 서비스는 `testImplementation testFixtures(project(':common'))`
-- [ ] `agent-service`: `ChatStreamSink` 인터페이스, `ToolContextKeys`, `ActionCard`·`ActionItem` record ([08](08-agent-ai.md) 11장)
-- [ ] **`agent-service/src/test`**: `FakeChatStreamSink` — `ChatStreamSink`가 agent-service에 있고 Spring AI 타입(`ToolContext`)을 쓰므로 common에는 둘 수 없음 (common은 agent-service를 참조하지 않음). 쓰는 곳도 agent-service 테스트뿐이라 testFixtures 불필요
+- [x] `common/event`: `EventEnvelope`, `Topics`, `EventTypes`, `AggregateTypes`, `EventHeaders`, 이벤트별 payload record 11개, `Snapshot`
+- [x] `common/event/type`: 페이로드 enum (`CustomerGrade`, `OrderChannel`, `OrderStatus`, `StockShortReason`, `CancelReason`) — 서비스 domain 도 이 enum 사용
+- [x] `common/event`: `EnvelopeReader`(ConsumerRecord·JSON ↔ 봉투), `EventJson`(ISO 시간, 모르는 필드 무시), 자동 설정 — 양쪽 리스너·outbox 가 같이 씀
+- [x] `common/web`: `ErrorCode` enum (06 문서 1.3 전부), `ErrorResponse` record
+- [x] 계약 테스트: `EventContractTest`(04 예시 JSON ↔ record), `ErrorCodeContractTest`(06 1.3 표 ↔ enum), `ActionCardContractTest`(06 6장 ↔ ActionCard)
+- [x] `frontend/src/api/types.ts` (06 문서와 1:1) — 재고·채팅 API 타입도 들어가므로 08 에서 이리로 옮김
+- [x] `common` testFixtures: `EventFixtures` (04 문서 예시 JSON과 같은 이벤트 생성) — `common/build.gradle`에 `java-test-fixtures` 플러그인 추가, 사용하는 서비스는 `testImplementation testFixtures(project(':common'))`
+- [x] `agent-service`: `ChatStreamSink` 인터페이스, `ToolContextKeys`, `ActionCard`·`ActionItem` record ([08](08-agent-ai.md) 11장)
+- [x] **`agent-service/src/test`**: `FakeChatStreamSink` — `ChatStreamSink`가 agent-service에 있고 Spring AI 타입(`ToolContext`)을 쓰므로 common에는 둘 수 없음 (common은 agent-service를 참조하지 않음). 쓰는 곳도 agent-service 테스트뿐이라 testFixtures 불필요
 
 **DoD**: 컴파일 성공, 둘 다 승인
 
@@ -289,10 +289,10 @@ flowchart LR
 
 **DoD**: curl 등록 → 202 + Kafka UI에 OrderCreated (07b)
 
-#### `fe/08-fe-init` · 사람 1 · ◐ 뼈대 (남은 일: 레이아웃, 라우트)
+#### `fe/08-fe-init` · 사람 1
 - [x] Vite + Vue 3 + TS + Pinia + Router, 프록시(`/api` → 8080)
-- [ ] 3단 레이아웃(대화 목록 / 본문 / 알림), 라우트 골격(`/login`, `/`, `/dashboard`, `/policies`, `/simulator`, `/dev/action-card`) — 3단은 `ChatView`(25 대화 목록·채팅 + 18 알림 패널)에 있고, 라우트는 25·29·30 에서 `/dashboard`·`/policies`·`/simulator` 추가됨. 남은 것: 공통 레이아웃 컴포넌트, `/dev/action-card`
-- [ ] ◐ `api/http.ts`(axios 인스턴스만 있음, 에러 변환 남음), 빈 화면 컴포넌트 (`api/types.ts`는 03 에서 작성)
+- [x] 3단 레이아웃(대화 목록 / 본문 / 알림), 라우트 골격(`/login`, `/`, `/dashboard`, `/policies`, `/simulator`, `/dev/action-card`) — 3단은 `ChatView`(25 대화 목록·채팅 + 18 알림 패널), 공통 레이아웃 컴포넌트 대신 화면마다 공통 헤더 `AppHeader`, `/dev/action-card` 는 23 (개발 서버에서만)
+- [x] `api/http.ts`(axios 인스턴스, 에러를 `ApiError` 로 변환, 401 이면 로그인 화면), 화면 컴포넌트 (`api/types.ts`는 03 에서 작성)
 
 **DoD**: 모든 라우트 이동, 레이아웃 표시
 
@@ -408,7 +408,7 @@ flowchart LR
 
 #### `fe/25-fe-chat` · 사람 2
 - [x] 대화 목록, `sse/chatStream`(fetch-event-source), 스트리밍 말풍선, 도구 진행 표시, 기록 복원 ([10](10-frontend.md) 5.1)
-- [ ] `action` 이벤트 → 사람 1의 `ActionCard` 컴포넌트 렌더 (지금은 JSON 표시로 대체, 23 머지 후 교체)
+- [x] `action` 이벤트 → 사람 1의 `ActionCard` 컴포넌트 렌더 — `MessageBubble` 에 연결
 
 **5주차 마지막 날 반나절 같이**: 실제 대화에서 제안 → 카드 → 확인까지 연결 확인
 
