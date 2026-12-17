@@ -129,6 +129,8 @@ OpsTalk/
 └── scripts/reset-demo.sh  시연 시작 상태로 초기화
 ```
 
+서비스별로 더 자세한 안내서(코드 지도, 클래스 단위 흐름 그림, 규칙, 테스트)는 [services/](services/README.md)에 있습니다.
+
 서비스 코드를 읽을 때는 **`api` 의 Controller 나 `application` 의 Listener 에서 시작**해 `application` 서비스(트랜잭션 경계) → `domain`(상태 전이 규칙) 순서로 따라가면 됩니다.
 
 | 서비스 | 먼저 볼 클래스 |
@@ -147,6 +149,7 @@ OpsTalk/
 
 | 목적 | 읽는 순서 |
 |---|---|
+| 서비스 하나를 깊게 | [서비스 안내서](services/README.md) → 해당 서비스 |
 | 왜 이렇게 만들었나 | [결정 기록(ADR)](../adr/README.md) |
 | Saga 와 이벤트를 고치려면 | [04](../04-event-contract.md) → [05](../05-saga-flows.md) → [07](../07-concurrency-idempotency.md) |
 | AI 기능을 고치려면 | [08](../08-agent-ai.md) → [06](../06-api-spec.md) 6장 |
