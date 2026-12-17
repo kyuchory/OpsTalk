@@ -17,6 +17,8 @@
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명, 패키지 그림: [패키지 안내서 · order](../packages/order.md)
+
 경로 기준: `order-service/src/main/java/com/opstalk/order/`
 
 | 패키지 | 파일 | 읽는 순서와 요점 |
@@ -137,4 +139,4 @@
 
 - 흐름: [05 1·2·4·5·7장](../../05-saga-flows.md) · 경계 케이스(취소와 예약 결과가 엇갈림): [05 6장](../../05-saga-flows.md)
 - 동시성·멱등: [07 3·6·7·8장](../../07-concurrency-idempotency.md)
-- 다른 서비스: [readModel](readmodel.md) · [알림](notification.md) · [프론트](frontend.md) · [전체 안내서](../big-picture.md)
+- 다른 서비스: [readModel](readmodel.md) · [알림](notification.md) · [프론트](frontend.md) · [전체 안내서](../README.md)

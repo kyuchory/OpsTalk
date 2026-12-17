@@ -3,6 +3,8 @@
 > 처음 보는 사람이 10분 안에 전체 흐름을 잡도록 쓴 안내서입니다. 자세한 규칙은 각 절의 **더 보기** 링크(명세 문서)에 있고, 여기에는 요약만 둡니다.
 >
 > 기준: 2026-12-17 develop · 그림 원본은 [diagrams/src](../diagrams/src/)
+>
+> 더 깊이: 서비스별 흐름과 규칙은 [services/](services/README.md), 패키지·파일별 설명은 [packages/](packages/README.md)
 
 ## 1. 무엇을 하는 시스템인가
 
@@ -130,6 +132,7 @@ OpsTalk/
 ```
 
 서비스별로 더 자세한 안내서(코드 지도, 클래스 단위 흐름 그림, 규칙, 테스트)는 [services/](services/README.md)에 있습니다.
+모든 파일이 어느 패키지에서 무슨 역할을 하는지는 [packages/](packages/README.md)에서 찾아봅니다 (모듈 의존 그림, 계층 규칙 그림 포함).
 
 서비스 코드를 읽을 때는 **`api` 의 Controller 나 `application` 의 Listener 에서 시작**해 `application` 서비스(트랜잭션 경계) → `domain`(상태 전이 규칙) 순서로 따라가면 됩니다.
 
@@ -150,6 +153,7 @@ OpsTalk/
 | 목적 | 읽는 순서 |
 |---|---|
 | 서비스 하나를 깊게 | [서비스 안내서](services/README.md) → 해당 서비스 |
+| 이 파일은 뭘 하나 | [패키지 안내서](packages/README.md) → 해당 모듈 |
 | 왜 이렇게 만들었나 | [결정 기록(ADR)](../adr/README.md) |
 | Saga 와 이벤트를 고치려면 | [04](../04-event-contract.md) → [05](../05-saga-flows.md) → [07](../07-concurrency-idempotency.md) |
 | AI 기능을 고치려면 | [08](../08-agent-ai.md) → [06](../06-api-spec.md) 6장 |

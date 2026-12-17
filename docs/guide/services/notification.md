@@ -15,6 +15,8 @@
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명, 패키지 그림: [패키지 안내서 · notification](../packages/notification.md)
+
 경로 기준: `notification-service/src/main/java/com/opstalk/notification/`
 
 | 패키지 | 파일 | 요점 |
@@ -106,4 +108,4 @@
 
 ## 더 보기
 
-[05 8장 알림 서비스 중단](../../05-saga-flows.md) · [10 6장 알림 스트림](../../10-frontend.md) · [주문](order.md) · [readModel](readmodel.md) · [프론트](frontend.md) · [전체 안내서](../big-picture.md)
+[05 8장 알림 서비스 중단](../../05-saga-flows.md) · [10 6장 알림 스트림](../../10-frontend.md) · [주문](order.md) · [readModel](readmodel.md) · [프론트](frontend.md) · [전체 안내서](../README.md)

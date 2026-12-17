@@ -18,6 +18,8 @@
 
 ## 2. 구조
 
+> 모든 패키지와 파일의 설명, 패키지 그림: [패키지 안내서 · frontend](../packages/frontend.md)
+
 ![화면, 상태, 통신 모듈](../../diagrams/frontend-structure.png)
 
 경로 기준: `frontend/src/`
@@ -104,4 +106,4 @@ npm run dev                                             # :5173, /api 는 Gatewa
 
 ## 더 보기
 
-[10 프론트엔드 명세](../../10-frontend.md) · [06 API 명세](../../06-api-spec.md) · [알림 서비스](notification.md) · [readModel](readmodel.md) · [주문](order.md) · [전체 안내서](../big-picture.md)
+[10 프론트엔드 명세](../../10-frontend.md) · [06 API 명세](../../06-api-spec.md) · [알림 서비스](notification.md) · [readModel](readmodel.md) · [주문](order.md) · [전체 안내서](../README.md)

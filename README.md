@@ -5,7 +5,7 @@
 사내 운영 담당자가 **자연어로 재고·주문을 조회**하고, AI가 제안한 작업을 **확인 버튼 한 번으로 실행**하는 시스템입니다.
 주문·재고·알림 서비스는 **Kafka 이벤트 기반 Saga**로 동작합니다.
 
-- 설계 문서: [docs/](docs/README.md) — 처음이면 **[한눈에 보기](docs/guide/big-picture.md)** → [결정 기록](docs/adr/README.md) → 명세(00~14)
+- 설계 문서: [docs/](docs/README.md) — 처음이면 **[한눈에 보기](docs/guide/README.md)** → [결정 기록](docs/adr/README.md) → 명세(00~14)
 - 작업 순서: [docs/12-branch-plan.md](docs/12-branch-plan.md)
 
 ---

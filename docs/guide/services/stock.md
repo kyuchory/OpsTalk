@@ -140,4 +140,4 @@ RETURNING on_hand, reserved, version
 
 ## 더 보기
 
-[03 2장 예약 상태](../../03-domain-state.md) · [05 Saga 흐름](../../05-saga-flows.md) · [07 4장 조건부 UPDATE](../../07-concurrency-idempotency.md) · [주문](order.md) · [readModel](readmodel.md) · [전체 안내서](../big-picture.md)
+[03 2장 예약 상태](../../03-domain-state.md) · [05 Saga 흐름](../../05-saga-flows.md) · [07 4장 조건부 UPDATE](../../07-concurrency-idempotency.md) · [주문](order.md) · [readModel](readmodel.md) · [전체 안내서](../README.md)

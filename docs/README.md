@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.13.0** · 기준일: 2026-12-17
+> 문서 버전: **v0.14.0** · 기준일: 2026-12-17
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -22,8 +22,9 @@ docs/
 
 | 문서 | 내용 | 주로 보는 때 |
 |---|---|---|
-| [guide/big-picture.md](guide/big-picture.md) | 전체 구조 그림, 서비스 관계, 대표 장면 시퀀스와 단계별 코드 시작점, 신뢰성 장치, 코드 지도 | **처음** (10분) |
+| [guide/](guide/README.md) | **한눈에 보기**: 전체 구조 그림, 서비스 관계, 대표 장면 시퀀스와 단계별 코드 시작점, 신뢰성 장치, 코드 지도 | **처음** (10분) |
 | [guide/services/](guide/services/README.md) | 서비스별 코드 안내서: 하는 일, 코드 지도, 클래스 단위 흐름 그림, 상태도, 주고받는 API·이벤트, 지켜야 할 규칙, 테스트 지도 | 그 서비스 코드를 처음 열 때 |
+| [guide/packages/](guide/packages/README.md) | 패키지 안내서: 모듈 의존·계층 규칙 그림, 모듈마다 패키지 그림과 **모든 파일의 한 줄 설명** (`scripts/check-package-docs.py` 로 빠진 파일 검사) | 파일을 열었는데 무슨 역할인지 모를 때 |
 
 ### 결정 (adr)
 
@@ -75,6 +76,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.14.0 | 2026-12-17 | 문서 구조 정리 3단계(`docs/guide-packages`). `guide/big-picture.md` → `guide/README.md` 로 옮기고 링크 15곳 수정(폴더마다 README 가 입구). `guide/packages/` 추가: 입구 문서(모듈 의존·계층 규칙·다른 모양 모듈), 주문·알림·readModel·프론트의 패키지별 파일 설명. 의존 화살표는 실제 `import` 를 세어 그림. 그림 5장(`module-deps`·`layer-rule`·`order-packages`·`notification-packages`·`frontend-packages`). `scripts/check-package-docs.py`(빠진 파일·깨진 링크·묶음 개수 검사, CI 미포함). common·재고·에이전트·Gateway·시뮬레이터는 다음 PR. |
 | v0.13.0 | 2026-12-17 | 문서 구조 정리 2단계(`docs/guide-services`). `guide/services/` 에 서비스 안내서 8개(주문·알림·readModel·프론트·재고·에이전트·Gateway·시뮬레이터)와 목차. 서비스마다 코드 지도, 클래스 단위 흐름, 주고받는 API·이벤트, 규칙, 테스트 지도. 재고·에이전트·Gateway·시뮬레이터는 코드를 읽고 정리함(담당자 확인 필요). 그림 9장 추가(`order-state`·`order-sequence`·`notification-sequence`·`readmodel-flow`·`frontend-structure`·`stock-sequence`·`agent-chat-sequence`·`agent-action-sequence`·`gateway-flow`, 원본 `diagrams/src/`). big-picture 7·8장에 링크. |
 | v0.12.0 | 2026-12-17 | 문서 구조 정리 1단계(`docs/guide-adr`). 묶음을 이해(`guide/`)·결정(`adr/`)·명세(00~14)·운영으로 나눔, 명세 번호·위치는 그대로. `guide/big-picture.md`(전체 구조·서비스 관계·대표 장면 시퀀스와 코드 시작점·신뢰성 장치·코드 지도), `adr/` 결정 26개(00 D1~D22 와 이후 결정을 맥락·대안·대가로). 그림 2장을 diagram-design 으로 새로 그림(`diagrams/opstalk-*.png·svg`, 원본 `diagrams/src/`), 옛 `architecture.png·svg` 삭제(시뮬레이터가 gateway 를 거치는 것으로 잘못 그려져 있었음). 00·01·05·루트 README 에 링크. |
 | v0.11.8 | 2026-12-17 | 12: 구현이 끝났는데 체크가 남아 있던 항목 정리(03 계약, 08 프론트 뼈대, 25 확인 카드 연결). 코드와 대조해 확인. |

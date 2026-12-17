@@ -181,4 +181,4 @@ OpenAI 키·주소는 `OPENAI_API_KEY`, `OPENAI_BASE_URL` 환경 변수 ([11](..
 
 ## 더 보기
 
-[08 에이전트 AI 명세](../../08-agent-ai.md) · [06 6장 API](../../06-api-spec.md) · [03 3장 확인 작업 상태](../../03-domain-state.md) · [ADR-0011](../../adr/0011-openai-for-chat-and-embedding.md) · [ADR-0012](../../adr/0012-pgvector-rag.md) · [프론트](frontend.md) · [readModel](readmodel.md) · [전체 안내서](../big-picture.md)
+[08 에이전트 AI 명세](../../08-agent-ai.md) · [06 6장 API](../../06-api-spec.md) · [03 3장 확인 작업 상태](../../03-domain-state.md) · [ADR-0011](../../adr/0011-openai-for-chat-and-embedding.md) · [ADR-0012](../../adr/0012-pgvector-rag.md) · [프론트](frontend.md) · [readModel](readmodel.md) · [전체 안내서](../README.md)

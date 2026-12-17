@@ -97,4 +97,4 @@ HttpClientCustomizer dnsCacheTtl(@Value("${services.dns-cache-ttl}") Duration tt
 
 ## 더 보기
 
-[06 1·2장](../../06-api-spec.md) · [11 로컬 인프라](../../11-infra-local.md) · [프론트](frontend.md) · [전체 안내서](../big-picture.md)
+[06 1·2장](../../06-api-spec.md) · [11 로컬 인프라](../../11-infra-local.md) · [프론트](frontend.md) · [전체 안내서](../README.md)

@@ -16,6 +16,8 @@
 
 ## 2. 흐름
 
+> 모든 패키지와 파일의 설명, 패키지 그림: [패키지 안내서 · readmodel](../packages/readmodel.md)
+
 ![이벤트에서 조회 테이블까지](../../diagrams/readmodel-flow.png)
 
 경로 기준: `readmodel-projector/src/main/java/com/opstalk/projector/`
@@ -112,4 +114,4 @@ WHERE stock_snapshot.stock_version < EXCLUDED.stock_version   -- 더 새 버전�
 
 ## 더 보기
 
-[09 readModel](../../09-readmodel.md) · [04 6장 구독 매트릭스](../../04-event-contract.md) · [주문](order.md) · [알림](notification.md) · [프론트](frontend.md) · [전체 안내서](../big-picture.md)
+[09 readModel](../../09-readmodel.md) · [04 6장 구독 매트릭스](../../04-event-contract.md) · [주문](order.md) · [알림](notification.md) · [프론트](frontend.md) · [전체 안내서](../README.md)
