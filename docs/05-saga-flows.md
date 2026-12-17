@@ -56,6 +56,8 @@ sequenceDiagram
 
 ## 3. 입고 → 재처리 제안 → 재처리
 
+> 처음 보는 사람용 그림(단계별 코드 시작점 포함): [한눈에 보기 4장](guide/big-picture.md#4-대표-장면을-따라가-보기)
+
 ```mermaid
 sequenceDiagram
   autonumber

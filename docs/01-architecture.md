@@ -2,7 +2,9 @@
 
 > v0.2.0
 
-![전체 흐름도](diagrams/architecture.png)
+![OpsTalk 전체 구조](diagrams/opstalk-architecture.png)
+
+> 처음이라면 [한눈에 보기](guide/big-picture.md)부터. 그림 원본은 [diagrams/src](diagrams/src/)
 
 ## 1. 원칙
 
