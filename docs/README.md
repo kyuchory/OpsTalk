@@ -26,6 +26,7 @@
 | 12 | [12-branch-plan.md](12-branch-plan.md) | 2인 분담, 사람별·주차별 브랜치, 완료 기준, CODEOWNERS | 매 작업 시작 |
 | 13 | [13-testing.md](13-testing.md) | 테스트 전략, 통합 시나리오, 상대 없이 개발하기(가짜 이벤트·스텁) | PR 전 |
 | 14 | [14-code-convention.md](14-code-convention.md) | 패키지 구조, 이름 규칙, 계층별 작성 규칙, 예외·로깅·테스트, 프론트 규칙, 자동 포맷, **커밋·PR 메시지 규칙** | 코드 쓰기 전 한 번, PR 전 |
+| - | [demo-runbook.md](demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 | 시연 전 |
 | - | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
 | - | [diagrams/](diagrams/) | 아키텍처 흐름도 (PNG, SVG 원본) | 발표·문서 |
 
@@ -44,7 +45,8 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
-| v0.11.7 | 2026-12-16 | gateway 가 서비스 IP 를 기억하는 시간을 5초로 제한(`fix/gateway-dns-cache`). 11 1장: gateway → 서비스 주소 조회. |
+| v0.11.7 | 2026-12-16 | gateway 가 서비스 IP 를 기억하는 시간을 5초로 제한(`fix/gateway-dns-cache`). 11 1장: gateway → 서비스 주소 조회. demo-runbook·루트 README: 503 안내를 고친 동작에 맞춤. |
+| v0.11.6 | 2026-12-16 | 시연 준비(`chore/32-demo-runbook`). `demo-runbook.md` 추가(준비·대본·장애 시연·실패 시 대처), `scripts/reset-demo.sh` 로 시연 시작 상태(A-100 가용 0, 보류 2건) 만들기. 12: 32 완료. |
 | v0.11.5 | 2026-12-16 | OpenAI 접속 주소 설정(`chore/31-openai-base-url`). 08·11: `OPENAI_BASE_URL`(선택, SSAFY GMS 키를 쓸 때. 기본은 OpenAI). 13 6장: 에이전트 수동 점검 10개 통과 기록. 12: 31 완료. |
 | v0.11.4 | 2026-12-16 | 체크포인트 2 E2E(`test/31-e2e`). 13 3.1: S11~S15 와 서비스 장애 복구를 `e2e-test` 에 추가, 클래스별 시나리오·재현 방법, `E2E_COMPOSE_PROJECT`. S1~S15·장애 2건 통과, 계약 불일치 없음. 12: 31 중 자동 항목 완료, 에이전트 수동 점검 남음. |
 | v0.11.3 | 2026-12-16 | Docker 재점검(`chore/28-dockerize`). 11 1~3장·6장: Kafka 데이터를 `kafkadata` 볼륨에 보관(`down` 해도 이벤트·오프셋 유지), 힙 제한, Nginx 가 gateway 이름을 다시 찾음(gateway 재생성 후 502 방지), gateway 가 readmodel-projector 도 기다림, 프론트 healthcheck, 운영자 비밀번호 해시·쿠키 설정을 `.env` 로 전달. 12: 28 완료. |
