@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>재고 예약 (성공과 가용 부족)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f8f9fa; --color-ink: #212529; --color-muted: #495057; --color-accent: #e8590c;
+      --font-sans: 'Geist', 'Noto Sans KR', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · stock-service</p>
+    <h1>재고 예약 (성공과 가용 부족)</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 648" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="stock-sequence-title stock-sequence-desc">
+        <title id="stock-sequence-title">재고 예약 (성공과 가용 부족)</title>
+        <desc id="stock-sequence-desc">ReservationService 가 주문 생성 이벤트를 받아 수신 기록 뒤 예약 행을 잠그고, 예약 행이 없으면 가용이 충분할 때만 바뀌는 조건부 UPDATE 로 재고를 잡아 RESERVED 행과 예약 성공 이벤트를 남기며, 가용이 부족하면 0행이 돌아와 예약 실패 이벤트만 남기는 흐름.</desc>
+        <defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#495057"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8590c"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3b5bdb"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#495057" stroke-width="1.2"/></marker>
+</defs>
+        <rect width="100%" height="100%" fill="#f8f9fa"/>
+        <line x1="160" y1="104" x2="160" y2="584" stroke="rgba(33,37,41,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="400" y1="104" x2="400" y2="584" stroke="rgba(33,37,41,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="640" y1="104" x2="640" y2="584" stroke="rgba(33,37,41,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="880" y1="104" x2="880" y2="584" stroke="rgba(33,37,41,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="1120" y1="104" x2="1120" y2="584" stroke="rgba(33,37,41,0.20)" stroke-width="1" stroke-dasharray="3,3"/>
+        <rect x="396" y="132" width="8" height="424" fill="#ffffff" stroke="#495057" stroke-width="0.8"/>
+        <line x1="166" y1="144" x2="394" y2="144" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <line x1="406" y1="184" x2="634" y2="184" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="634" y1="224" x2="406" y2="224" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <line x1="406" y1="264" x2="874" y2="264" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="874" y1="304" x2="406" y2="304" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <line x1="406" y1="344" x2="634" y2="344" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="406" y1="384" x2="1114" y2="384" stroke="#e8590c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <line x1="40" y1="404.0" x2="1240" y2="404.0" stroke="rgba(33,37,41,0.15)" stroke-width="0.8" stroke-dasharray="2,4"/>
+        <line x1="406" y1="464" x2="874" y2="464" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <line x1="874" y1="504" x2="406" y2="504" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <line x1="406" y1="544" x2="1114" y2="544" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="228" y="120" width="104" height="16" rx="2" fill="#f8f9fa"/><text x="280" y="132" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">주문 생성 이벤트</text>
+        <text x="222" y="132" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">01</text>
+        <rect x="480" y="160" width="80" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="172" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">예약 행 잠금</text>
+        <text x="474" y="172" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">02</text>
+        <rect x="482" y="200" width="76" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="212" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">없음 (처음)</text>
+        <text x="476" y="212" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">03</text>
+        <rect x="474" y="240" width="92" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="252" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">조건부 UPDATE</text>
+        <text x="468" y="252" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">04</text>
+        <rect x="720" y="280" width="80" height="16" rx="2" fill="#f8f9fa"/><text x="760" y="292" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">변경 후 수치</text>
+        <text x="714" y="292" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">05</text>
+        <rect x="472" y="320" width="96" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="332" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">RESERVED 저장</text>
+        <text x="466" y="332" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">06</text>
+        <rect x="466" y="360" width="108" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="372" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">예약 성공 + 수치</text>
+        <text x="460" y="372" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">07</text>
+        <rect x="40" y="398.0" width="72" height="12" rx="2" fill="#f8f9fa"/><text x="76" y="407.0" fill="#868e96" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">INSUFFICIENT</text>
+        <rect x="474" y="440" width="92" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="452" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">조건부 UPDATE</text>
+        <text x="468" y="452" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">08</text>
+        <rect x="710" y="480" width="100" height="16" rx="2" fill="#f8f9fa"/><text x="760" y="492" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">0행 (가용 부족)</text>
+        <text x="704" y="492" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">09</text>
+        <rect x="466" y="520" width="108" height="16" rx="2" fill="#f8f9fa"/><text x="520" y="532" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">예약 실패 + 가용</text>
+        <text x="460" y="532" fill="#868e96" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">10</text>
+        <rect x="64" y="40" width="192" height="56" rx="6" fill="#f8f9fa"/><rect x="64" y="40" width="192" height="56" rx="6" fill="rgba(33,37,41,0.03)" stroke="rgba(33,37,41,0.30)" stroke-width="1"/><rect x="72" y="46" width="24" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.12" stroke-width="0.8"/><text x="84" y="55" fill="#212529" fill-opacity="0.24" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUS</text><text x="160" y="74" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Kafka</text><text x="160" y="88" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">order-events</text>
+        <rect x="304" y="40" width="192" height="56" rx="6" fill="#f8f9fa"/><rect x="304" y="40" width="192" height="56" rx="6" fill="rgba(232,89,12,0.08)" stroke="#e8590c" stroke-width="1.2"/><rect x="312" y="46" width="24" height="12" rx="2" fill="none" stroke="#e8590c" stroke-opacity="0.4" stroke-width="0.8"/><text x="324" y="55" fill="#e8590c" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text><text x="400" y="74" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">ReservationService</text><text x="400" y="88" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">@Transactional</text>
+        <rect x="544" y="40" width="192" height="56" rx="6" fill="#f8f9fa"/><rect x="544" y="40" width="192" height="56" rx="6" fill="rgba(33,37,41,0.05)" stroke="#495057" stroke-width="1"/><rect x="552" y="46" width="32" height="12" rx="2" fill="none" stroke="#495057" stroke-opacity="0.4" stroke-width="0.8"/><text x="568" y="55" fill="#495057" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text><text x="640" y="74" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">stock_reservation</text><text x="640" y="88" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">orderId PK · FOR UPDATE</text>
+        <rect x="784" y="40" width="192" height="56" rx="6" fill="#f8f9fa"/><rect x="784" y="40" width="192" height="56" rx="6" fill="rgba(33,37,41,0.05)" stroke="#495057" stroke-width="1"/><rect x="792" y="46" width="32" height="12" rx="2" fill="none" stroke="#495057" stroke-opacity="0.4" stroke-width="0.8"/><text x="808" y="55" fill="#495057" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">TABLE</text><text x="880" y="74" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">stock</text><text x="880" y="88" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sku PK · version</text>
+        <rect x="1024" y="40" width="192" height="56" rx="6" fill="#f8f9fa"/><rect x="1024" y="40" width="192" height="56" rx="6" fill="rgba(33,37,41,0.03)" stroke="rgba(33,37,41,0.30)" stroke-width="1"/><rect x="1032" y="46" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.12" stroke-width="0.8"/><text x="1050" y="55" fill="#212529" fill-opacity="0.24" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">OUTBOX</text><text x="1120" y="74" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">outbox</text><text x="1120" y="88" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ stock-events</text>
+        <line x1="40" y1="600" x2="1240" y2="600" stroke="rgba(33,37,41,0.10)" stroke-width="0.8"/><text x="40" y="620" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text><line x1="128" y1="617" x2="156" y2="617" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/><text x="164" y="620" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">CALL</text><line x1="224" y1="617" x2="252" y2="617" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/><text x="260" y="620" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">RETURN · PUSH</text><line x1="368" y1="617" x2="396" y2="617" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/><text x="404" y="620" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">EVENT</text><line x1="472" y1="617" x2="500" y2="617" stroke="#e8590c" stroke-width="1.4" marker-end="url(#arrow-accent)"/><text x="508" y="620" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">RESULT</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
