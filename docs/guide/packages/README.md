@@ -53,13 +53,15 @@
 | [notification.md](notification.md) | `notification-service` | 17 | 사람 1 |
 | [readmodel.md](readmodel.md) | `readmodel-projector` | 6 | 사람 1 |
 | [frontend.md](frontend.md) | `frontend/src` | 44 | 사람 1·2 |
-| common.md | `common` | 55 | 공동 · 다음 PR |
-| stock.md | `stock-service` | 32 | 사람 2 · 다음 PR |
-| agent.md | `agent-service` | 91 | 사람 1·2 · 다음 PR |
-| gateway.md | `gateway` | 12 | 사람 2 · 다음 PR |
-| simulator.md | `simulator` | 13 | 사람 2 · 다음 PR |
+| [common.md](common.md) | `common` | 55 | 공동 |
+| [stock.md](stock.md) | `stock-service` | 32 | 사람 2 |
+| [agent.md](agent.md) | `agent-service` | 91 | 사람 1·2 |
+| [gateway.md](gateway.md) | `gateway` | 12 | 사람 2 |
+| [simulator.md](simulator.md) | `simulator` | 13 | 사람 2 |
 
 파일 수는 `src/main` 기준입니다 (테스트 제외, 프론트는 `.ts`·`.vue`).
+
+common·재고·에이전트·Gateway·시뮬레이터 문서는 코드를 읽고 정리한 것이라 담당자 확인이 필요합니다.
 
 ### 각 문서의 모양
 

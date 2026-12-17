@@ -64,8 +64,9 @@ def check(module):
     missing = []
     for rel, name in sorted(files.items()):
         folder = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
-        covered = (name in ticks or rel in ticks or folder in folders
-                   or any("/" in t and rel.endswith("/" + t) for t in ticks))
+        stem = rel.rsplit(".", 1)[0] if rel.endswith(".java") else rel
+        covered = (name in ticks or rel in ticks or stem in ticks or folder in folders
+                   or any("/" in t and (rel.endswith("/" + t) or stem.endswith("/" + t)) for t in ticks))
         if not covered:
             missing.append(rel)
 

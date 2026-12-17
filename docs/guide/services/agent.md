@@ -18,6 +18,8 @@
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명, 패키지 그림: [패키지 안내서 · agent](../packages/agent.md)
+
 경로 기준: `agent-service/src/main/java/com/opstalk/agent/`
 
 | 패키지 | 핵심 파일 | 요점 |

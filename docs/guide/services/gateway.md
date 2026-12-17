@@ -16,6 +16,8 @@
 
 ## 2. 요청 처리
 
+> 모든 패키지와 파일의 설명: [패키지 안내서 · gateway](../packages/gateway.md)
+
 ![Gateway 요청 처리](../../diagrams/gateway-flow.png)
 
 경로 기준: `gateway/src/main/java/com/opstalk/gateway/`
