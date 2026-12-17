@@ -227,7 +227,7 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 fr
 | `port is already allocated` | 같은 포트를 IDE나 다른 프로그램이 사용 중 | 해당 프로세스 종료, 또는 `lsof -i :8080` 으로 확인 |
 | 코드를 고쳤는데 반영이 안 됨 | 이미지 재빌드 안 함 | `dc up -d --build <서비스>` |
 | `password authentication failed` | `.env` 비밀번호와 init SQL 비밀번호가 다름 | 두 값을 맞추고 `dc down -v` |
-| 서비스를 껐다 켠 뒤 계속 503 "서비스에 연결할 수 없습니다" | 컨테이너 IP 가 바뀌었는데 gateway 가 예전 IP 를 기억함 | `dc restart gateway` |
+| 서비스를 다시 켜 healthy 인데도 10초 넘게 503 "서비스에 연결할 수 없습니다" | gateway 가 예전 IP 를 기억함(보통 5초 안에 새로 찾음, [11](docs/11-infra-local.md) 1장) | `dc restart gateway` |
 | SSE가 30초마다 끊김 | Gateway 응답 타임아웃 | 라우트 `response-timeout: -1` 확인, 하트비트 확인 |
 
 ---

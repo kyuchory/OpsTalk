@@ -21,6 +21,7 @@
 | 기동 순서 | 앱 서비스마다 actuator healthcheck. postgres·kafka healthy → kafka-init 완료 → 서비스 → 전부 healthy(readmodel-projector 포함: 현황 화면이 읽는 테이블을 만듦) → gateway → frontend(Nginx healthcheck) |
 | 데이터 보관 | postgres `pgdata`, kafka `kafkadata` 볼륨. `down` 은 유지, `down -v` 는 둘 다 삭제. 한쪽만 지우면 DB 와 이벤트·오프셋이 어긋나므로 항상 같이 지움 |
 | Nginx → gateway | `resolver 127.0.0.11` 로 10초마다 이름을 다시 찾음. gateway 만 다시 만들어 IP 가 바뀌어도 502 가 나지 않음 |
+| gateway → 서비스 | 서비스 IP 를 최대 5초만 기억함(`services.dns-cache-ttl`). Docker DNS 의 TTL 은 600초라, 그대로 두면 여러 서비스를 껐다 켜 IP 가 바뀌었을 때 최대 10분 동안 503 |
 | 메모리 | 서비스마다 `JAVA_TOOL_OPTIONS=-Xmx320m`, kafka 힙 512m, kafka-ui 256m. 전체 약 3.2GB(2026-12-15 측정), Docker Desktop 6GB 이상 권장 |
 | 외부 포트 | gateway 8080, frontend 3000, postgres 5432, kafka 9092, kafka-ui 8090. 서비스 개별 포트는 Docker에서 열지 않음 |
 
