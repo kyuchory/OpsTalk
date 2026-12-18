@@ -60,6 +60,8 @@
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명과 패키지 그림은 [패키지 안내서 · stock](../packages/stock.md)에 있다.
+
 처음 읽을 파일 9개이다. ①②③ 순서로 읽으면 예약 흐름 → 수량 SQL → 예약 행 상태가 이어진다.
 
 경로 기준: `stock-service/src/main/java/com/opstalk/stock/`

@@ -37,6 +37,8 @@
 
 ## 1. 코드 지도
 
+> 모든 패키지와 파일의 설명은 [패키지 안내서 · simulator](../packages/simulator.md)에 있다.
+
 처음 읽을 파일 5개이다.
 
 경로 기준: `simulator/src/main/java/com/opstalk/simulator/`

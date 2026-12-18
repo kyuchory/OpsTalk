@@ -188,4 +188,4 @@ DTO 는 두 폴더에 있다.
 
 ## 더 보기
 
-[주문 서비스 안내서](../services/order.md) · [패키지 안내서](README.md) · [common 패키지](README.md#3-다른-모양을-쓰는-모듈) · [03 1장 주문 상태](../../03-domain-state.md) · [07 3장 주문 잠금](../../07-concurrency-idempotency.md)
+[주문 서비스 안내서](../services/order.md) · [패키지 안내서](README.md) · [common 패키지](common.md) · [03 1장 주문 상태](../../03-domain-state.md) · [07 3장 주문 잠금](../../07-concurrency-idempotency.md)

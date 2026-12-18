@@ -53,6 +53,8 @@
 
 ## 2. 요청 처리
 
+> 모든 패키지와 파일의 설명은 [패키지 안내서 · gateway](../packages/gateway.md)에 있다.
+
 요청은 순서가 있는 단계 3개를 거치고, 그 밖에 따로 도는 파일이 3개 있다.
 
 ![Gateway 요청 처리](../../diagrams/gateway-flow.png)

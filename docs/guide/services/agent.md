@@ -55,6 +55,8 @@ readModel 은 늦을 수 있고, 제안 뒤에 상태가 바뀔 수 있기 때�
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명과 패키지 그림은 [패키지 안내서 · agent](../packages/agent.md)에 있다.
+
 처음 읽을 곳은 패키지 9개, 핵심 파일 ①–⑤ 이다. 순서대로 읽으면 채팅 → 도구 → 제안 → 확인 → 후속 제안이 이어진다.
 
 경로 기준: `agent-service/src/main/java/com/opstalk/agent/`
