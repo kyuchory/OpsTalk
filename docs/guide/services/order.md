@@ -54,6 +54,8 @@ API 와 이벤트가 같은 주문을 동시에 건드리기 때문이다. 3초 
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명과 패키지 그림은 [패키지 안내서 · order](../packages/order.md)에 있다.
+
 처음 읽을 파일 9개이다. ①②③ 순서로 읽으면 상태 규칙 → 운영자 작업 → 이벤트 수신이 이어진다.
 
 경로 기준: `order-service/src/main/java/com/opstalk/order/`
@@ -214,4 +216,4 @@ API 6줄과 이벤트 두 방향이다.
 
 - 흐름: [05 1·2·4·5·7장](../../05-saga-flows.md) · 경계 케이스(취소와 예약 결과가 엇갈림): [05 6장](../../05-saga-flows.md)
 - 동시성·멱등: [07 3·6·7·8장](../../07-concurrency-idempotency.md)
-- 다른 서비스: [readModel](readmodel.md) · [알림](notification.md) · [프론트](frontend.md) · [전체 안내서](../big-picture.md)
+- 다른 서비스: [readModel](readmodel.md) · [알림](notification.md) · [프론트](frontend.md) · [전체 안내서](../README.md)

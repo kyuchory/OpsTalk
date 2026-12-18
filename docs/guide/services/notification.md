@@ -52,6 +52,8 @@ SSE 연결 목록이 메모리에 있다. 여러 대면 연결과 알림이 서�
 
 ## 2. 코드 지도
 
+> 모든 패키지와 파일의 설명과 패키지 그림은 [패키지 안내서 · notification](../packages/notification.md)에 있다.
+
 처음 읽을 파일 7개이다. ①②③ 순서로 읽으면 저장 → 문구 → 전송이 이어진다.
 
 경로 기준: `notification-service/src/main/java/com/opstalk/notification/`
@@ -171,4 +173,4 @@ SSE 연결 목록이 메모리에 있다. 여러 대면 연결과 알림이 서�
 
 ## 더 보기
 
-[05 8장 알림 서비스 중단](../../05-saga-flows.md) · [10 6장 알림 스트림](../../10-frontend.md) · [주문](order.md) · [readModel](readmodel.md) · [프론트](frontend.md) · [전체 안내서](../big-picture.md)
+[05 8장 알림 서비스 중단](../../05-saga-flows.md) · [10 6장 알림 스트림](../../10-frontend.md) · [주문](order.md) · [readModel](readmodel.md) · [프론트](frontend.md) · [전체 안내서](../README.md)

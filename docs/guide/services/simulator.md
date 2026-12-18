@@ -91,4 +91,4 @@
 
 ## 더 보기
 
-[06 7장 시뮬레이터 API](../../06-api-spec.md) · [주문](order.md) · [Gateway](gateway.md) · [전체 안내서](../big-picture.md)
+[06 7장 시뮬레이터 API](../../06-api-spec.md) · [주문](order.md) · [Gateway](gateway.md) · [전체 안내서](../README.md)

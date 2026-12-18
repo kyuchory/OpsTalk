@@ -57,6 +57,8 @@
 
 ## 2. 구조
 
+> 모든 패키지와 파일의 설명과 패키지 그림은 [패키지 안내서 · frontend](../packages/frontend.md)에 있다.
+
 층 4개(화면, 상태, 통신, 타입)에 파일 8개를 먼저 본다.
 
 ![화면, 상태, 통신 모듈](../../diagrams/frontend-structure.png)
@@ -156,4 +158,4 @@ npm run dev                                             # :5173, /api 는 Gatewa
 
 ## 더 보기
 
-[10 프론트엔드 명세](../../10-frontend.md) · [06 API 명세](../../06-api-spec.md) · [알림 서비스](notification.md) · [readModel](readmodel.md) · [주문](order.md) · [전체 안내서](../big-picture.md)
+[10 프론트엔드 명세](../../10-frontend.md) · [06 API 명세](../../06-api-spec.md) · [알림 서비스](notification.md) · [readModel](readmodel.md) · [주문](order.md) · [전체 안내서](../README.md)

@@ -264,4 +264,4 @@ API 7줄과 이 서비스가 부르는 곳 5곳이다.
 
 ## 더 보기
 
-[08 에이전트 AI 명세](../../08-agent-ai.md) · [06 6장 API](../../06-api-spec.md) · [03 3장 확인 작업 상태](../../03-domain-state.md) · [ADR-0011](../../adr/0011-openai-for-chat-and-embedding.md) · [ADR-0012](../../adr/0012-pgvector-rag.md) · [프론트](frontend.md) · [readModel](readmodel.md) · [전체 안내서](../big-picture.md)
+[08 에이전트 AI 명세](../../08-agent-ai.md) · [06 6장 API](../../06-api-spec.md) · [03 3장 확인 작업 상태](../../03-domain-state.md) · [ADR-0011](../../adr/0011-openai-for-chat-and-embedding.md) · [ADR-0012](../../adr/0012-pgvector-rag.md) · [프론트](frontend.md) · [readModel](readmodel.md) · [전체 안내서](../README.md)
