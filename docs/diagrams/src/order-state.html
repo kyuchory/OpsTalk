@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>주문 상태와 전이</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f8f9fa; --color-ink: #212529; --color-muted: #495057; --color-accent: #e8590c;
+      --font-sans: 'Geist', 'Noto Sans KR', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1040px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">State machine · order-service</p>
+    <h1>주문 상태와 전이</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1040 488" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="order-state-title order-state-desc">
+        <title id="order-state-title">주문 상태와 전이</title>
+        <desc id="order-state-desc">주문은 대기로 시작해 재고 예약 결과 이벤트로 확정이나 보류가 되고, 보류는 재처리 API로 대기로 돌아가며, 확정은 출고되고, 출고 전에는 취소할 수 있고, 대기가 10분을 넘으면 시간 초과가 된다.</desc>
+        <defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#495057"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8590c"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3b5bdb"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#495057" stroke-width="1.2"/></marker>
+</defs>
+        <rect width="100%" height="100%" fill="#f8f9fa"/>
+        <path d="M54,200 H128" fill="none" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M288,200 H464" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M624,200 H800" fill="none" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M168,228 V348" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M248,348 V228" fill="none" stroke="#e8590c" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <path d="M208,172 V96" fill="none" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M288,216 H392 Q400,216 400,224 V356 Q400,364 408,364 H464" fill="none" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M288,388 H464" fill="none" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M544,228 V348" fill="none" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <rect x="77" y="176" width="28" height="16" rx="2" fill="#f8f9fa"/><text x="91" y="188" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">등록</text>
+        <rect x="346" y="176" width="60" height="16" rx="2" fill="#f8f9fa"/><text x="376" y="188" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">예약 성공</text>
+        <rect x="682" y="176" width="60" height="16" rx="2" fill="#f8f9fa"/><text x="712" y="188" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">출고 API</text>
+        <rect x="100" y="280" width="60" height="16" rx="2" fill="#f8f9fa"/><text x="130" y="292" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">예약 실패</text>
+        <rect x="256" y="280" width="72" height="16" rx="2" fill="#f8f9fa"/><text x="292" y="292" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">재처리 API</text>
+        <rect x="216" y="126" width="64" height="16" rx="2" fill="#f8f9fa"/><text x="248" y="138" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">10분 초과</text>
+        <rect x="408" y="284" width="60" height="16" rx="2" fill="#f8f9fa"/><text x="438" y="296" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">취소 API</text>
+        <rect x="306" y="364" width="60" height="16" rx="2" fill="#f8f9fa"/><text x="336" y="376" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">취소 API</text>
+        <rect x="552" y="280" width="60" height="16" rx="2" fill="#f8f9fa"/><text x="582" y="292" fill="#495057" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="12" font-weight="500" text-anchor="middle">취소 API</text>
+        <circle cx="48" cy="200" r="6" fill="#212529"/>
+        <rect x="128" y="172" width="160" height="56" rx="8" fill="#f8f9fa"/><rect x="128" y="172" width="160" height="56" rx="8" fill="#ffffff" stroke="#212529" stroke-width="1"/><text x="208" y="198" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">대기</text><text x="208" y="214" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">PENDING</text>
+        <rect x="464" y="172" width="160" height="56" rx="8" fill="#f8f9fa"/><rect x="464" y="172" width="160" height="56" rx="8" fill="#ffffff" stroke="#212529" stroke-width="1"/><text x="544" y="198" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">확정</text><text x="544" y="214" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CONFIRMED</text>
+        <rect x="800" y="172" width="160" height="56" rx="8" fill="#f8f9fa"/><rect x="800" y="172" width="160" height="56" rx="8" fill="rgba(33,37,41,0.05)" stroke="#495057" stroke-width="1"/><text x="880" y="198" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">출고</text><text x="880" y="214" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">SHIPPED</text>
+        <rect x="128" y="348" width="160" height="56" rx="8" fill="#f8f9fa"/><rect x="128" y="348" width="160" height="56" rx="8" fill="rgba(232,89,12,0.08)" stroke="#e8590c" stroke-width="1.2"/><text x="208" y="374" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">보류</text><text x="208" y="390" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">STOCK_SHORT</text>
+        <rect x="464" y="348" width="160" height="56" rx="8" fill="#f8f9fa"/><rect x="464" y="348" width="160" height="56" rx="8" fill="rgba(33,37,41,0.05)" stroke="#495057" stroke-width="1"/><text x="544" y="374" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">취소</text><text x="544" y="390" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">CANCELLED</text>
+        <rect x="128" y="40" width="160" height="56" rx="8" fill="#f8f9fa"/><rect x="128" y="40" width="160" height="56" rx="8" fill="rgba(33,37,41,0.05)" stroke="#495057" stroke-width="1"/><text x="208" y="66" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">시간 초과</text><text x="208" y="82" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.04em">TIMEOUT</text>
+        <text x="800" y="384" fill="#868e96" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">회색 상자 = 끝 상태 (더 바뀌지 않음)</text>
+        <line x1="40" y1="440" x2="1000" y2="440" stroke="rgba(33,37,41,0.10)" stroke-width="0.8"/><text x="40" y="460" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text><line x1="128" y1="457" x2="156" y2="457" stroke="#3b5bdb" stroke-width="1.2" marker-end="url(#arrow-link)"/><text x="164" y="460" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">API CALL</text><line x1="244" y1="457" x2="272" y2="457" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/><text x="280" y="460" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">KAFKA EVENT</text><line x1="376" y1="457" x2="404" y2="457" stroke="#495057" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/><text x="412" y="460" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">SCHEDULER</text><line x1="500" y1="457" x2="528" y2="457" stroke="#e8590c" stroke-width="1.4" marker-end="url(#arrow-accent)"/><text x="536" y="460" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">RETRY</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
