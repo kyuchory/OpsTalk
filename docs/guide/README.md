@@ -72,13 +72,13 @@
 
 | 구성 요소 | 하는 일 | 데이터 | 담당 |
 |---|---|---|---|
-| 운영 화면 `frontend` :3000 | 채팅, 확인 카드, 알림, 현황, 정책 문서, 시뮬레이터 | - | 둘 다 |
+| 운영 화면 `frontend` :3000 | 채팅, 확인 카드, 알림, 현황, 정책 문서, 시뮬레이터 | - | 사람 1 |
 | API Gateway `gateway` :8080 | 로그인(JWT 쿠키), `/api/**` 를 서비스로 라우팅, traceId | - | 사람 2 |
 | 주문 서비스 `order-service` :8081 | 주문 등록·확정·보류·재처리·출고·취소, 10분 타임아웃 | `order_svc` | 사람 1 |
 | 재고 서비스 `stock-service` :8082 | 품목, 재고, 예약·해제·출고 차감·입고 | `stock_svc` | 사람 2 |
 | 알림 서비스 `notification-service` :8083 | 이벤트 → 알림 문구 저장 → SSE | `notification_svc` | 사람 1 |
 | 에이전트 `agent-service` :8084 | 대화, 조회 도구, 확인 카드, 실행, 정책 검색(RAG) | `agent_svc` (+ `readmodel` 읽기) | 둘 다 |
-| readModel 프로젝터 `readmodel-projector` :8085 | 이벤트 → 조회용 테이블(주문 현황, 재고 스냅샷) | `readmodel` | 사람 2 |
+| readModel 프로젝터 `readmodel-projector` :8085 | 이벤트 → 조회용 테이블(주문 현황, 재고 스냅샷) | `readmodel` | 사람 1 |
 | 시뮬레이터 `simulator` :8086 | 외부 채널 주문을 대량 생성(시연용) | - | 사람 2 |
 | Kafka | `order-events`, `stock-events` 두 토픽 | 이벤트 | - |
 | PostgreSQL 16 + pgvector | 서버 1대, **서비스마다 스키마·계정 분리** | - | - |
