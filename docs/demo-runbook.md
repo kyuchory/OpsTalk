@@ -2,7 +2,7 @@
 
 > 대상: 로컬 compose · 본편 약 5분 + 장애 시연 약 2분 · 2026-12-16 리허설 기준
 >
-> `dc` 는 `docker compose -f infra/docker-compose.yml --profile app` 의 별칭입니다 (루트 README 3.2).
+> `dc` 는 `docker compose -f infra/docker-compose.yml --profile app` 의 별칭입니다 ([로컬 실행](local-setup.md) 3.2).
 
 ## 1. 준비
 
