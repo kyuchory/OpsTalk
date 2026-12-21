@@ -287,5 +287,33 @@ docker compose -f infra/docker-compose.yml --profile monitoring stop prometheus 
 
 Gateway 의 notification·agent 경로는 SSE 가 섞여 있어 p95 패널에서 뺀다. 요청 수와 5xx 에는 들어간다.
 
+### 9.1 직접 만든 지표 (33b)
+
+기본 지표로는 Saga 처럼 202 로 바로 끝나는 흐름의 시간이 보이지 않는다. 그래서 세 가지를 직접 낸다.
+
+| 지표 (Prometheus 이름) | 종류 | 서비스 | 무엇 | 태그 |
+|---|---|---|---|---|
+| `opstalk_order_saga_seconds` | Timer (히스토그램) | 주문 | `pendingSince`(등록·재처리)부터 확정·보류까지. 커밋된 뒤에만 기록 | `result` = `confirmed` / `stock_short` |
+| `opstalk_outbox_unpublished` | Gauge | 주문·재고 | 아직 발행 안 된 outbox 행 수. 수집할 때 조회 | - |
+| `opstalk_outbox_oldest_age_seconds` | Gauge | 주문·재고 | 가장 오래된 미발행 행이 기다린 시간. 없으면 0 | - |
+| `opstalk_action_execution_seconds` | Timer (히스토그램) | 에이전트 | 확인 카드 실행: 서비스 호출부터 결과 저장까지 | `type` = 작업 종류, `status` = 결과 상태 |
+
+코드는 `OrderSagaMetrics`, common `OutboxMetrics`(Micrometer 가 있을 때만 켜짐), `ActionService.executeAndRecord` 이다.
+
+이미 자동으로 나오는 지표 두 가지도 대시보드에 쓴다.
+
+| 지표 | 누가 냄 | 무엇 |
+|---|---|---|
+| `kafka_consumer_fetch_manager_records_lag`, `…_records_consumed_rate` | Spring Kafka (Micrometer 연동) | 컨슈머가 밀린 메시지 수, 소비 속도 (서비스·토픽·파티션별) |
+| `gen_ai_client_operation_seconds`, `gen_ai_client_token_usage_total` | Spring AI | LLM 호출 시간, 토큰 수 |
+
+대시보드 「OpsTalk Kafka·Saga」 패널은 10개이다.
+
+| 묶음 | 패널 |
+|---|---|
+| 주문 Saga | Saga 시간 p95·p50(결과별), Saga 처리 수 |
+| Outbox · Kafka | 미발행 outbox, 가장 오래 기다린 미발행 outbox, 컨슈머 지연, 소비 속도 |
+| 확인 카드 · AI | 확인 카드 실행 시간 p95, 실행 수(결과별), LLM 호출 평균 시간, LLM 토큰 |
+
 > IDE 로 띄운 서비스는 수집하지 않는다. Prometheus 는 compose 서비스 이름으로만 수집한다.
 

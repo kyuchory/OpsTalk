@@ -2,7 +2,7 @@
 
 > 코드 파일을 열었을 때 "이 파일은 무엇이고, 어느 패키지에서 무슨 역할을 하는가"를 찾아보는 사전이다. 처음부터 끝까지 읽는 글이 아니다. 흐름과 규칙은 [서비스 안내서](../services/README.md)가 맡고, 패키지 규칙의 원본은 [14 코드 컨벤션](../../14-code-convention.md) 1장이다.
 >
-> 기준: 2026-12-17 develop · 모듈 9개, 파일 307개 · 의존 화살표는 실제 `import` 를 세어 그렸다 · 그림 원본은 [diagrams/src](../../diagrams/src/)
+> 기준: 2026-12-17 develop · 모듈 9개, 파일 309개 · 의존 화살표는 실제 `import` 를 세어 그렸다 · 그림 원본은 [diagrams/src](../../diagrams/src/)
 
 ## 0. 한눈에 보기
 
@@ -97,11 +97,11 @@ Gradle 모듈은 `common` 과 실행 모듈 7개이다.
 
 | 문서 | 대상 | 파일 수 | 담당 |
 |---|---|---|---|
-| [order.md](order.md) | `order-service` | 37 | 사람 1 |
+| [order.md](order.md) | `order-service` | 38 | 사람 1 |
 | [notification.md](notification.md) | `notification-service` | 17 | 사람 1 |
 | [readmodel.md](readmodel.md) | `readmodel-projector` | 6 | 사람 1 |
 | [frontend.md](frontend.md) | `frontend/src` | 44 | 사람 1·2 |
-| [common.md](common.md) | `common` | 55 | 공동 |
+| [common.md](common.md) | `common` | 56 | 공동 |
 | [stock.md](stock.md) | `stock-service` | 32 | 사람 2 |
 | [agent.md](agent.md) | `agent-service` | 91 | 사람 1·2 |
 | [gateway.md](gateway.md) | `gateway` | 12 | 사람 2 |

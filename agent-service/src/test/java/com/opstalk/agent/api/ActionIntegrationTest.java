@@ -18,6 +18,8 @@ import com.opstalk.agent.action.PendingAction.Line;
 import com.opstalk.agent.action.PendingActionRepository;
 import com.opstalk.agent.conversation.Message;
 import com.opstalk.agent.conversation.MessageRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -83,6 +85,7 @@ class ActionIntegrationTest {
     @Autowired ActionService actionService;
     @Autowired MessageRepository messages;
     @Autowired PlatformTransactionManager transactionManager;
+    @Autowired MeterRegistry meterRegistry;
 
     final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
@@ -325,6 +328,35 @@ class ActionIntegrationTest {
 
         retryOk(1001);
         assertThat(json(retryFailed(id, OPERATOR, "k2")).get("status").asText()).isEqualTo("DONE");
+    }
+
+    @Test
+    void 실행_시간을_작업_종류와_결과_상태별로_기록한다() throws Exception {
+        // given: 성공 카드 하나, 서비스 장애로 실패하는 카드 하나
+        UUID done = retryAction(1001);
+        retryOk(1001);
+        UUID failed = retryAction(1002);
+        orderService.willReturn("POST", "/orders/1002/retry", 503, "unavailable");
+        long doneBefore = executionCount("DONE");
+        long failedBefore = executionCount("FAILED");
+
+        // when
+        confirm(done, OPERATOR, "metric-1", null);
+        confirm(failed, OPERATOR, "metric-2", null);
+
+        // then
+        assertThat(executionCount("DONE")).isEqualTo(doneBefore + 1);
+        assertThat(executionCount("FAILED")).isEqualTo(failedBefore + 1);
+    }
+
+    private long executionCount(String status) {
+        Timer timer =
+                meterRegistry
+                        .find("opstalk.action.execution")
+                        .tag("type", "RETRY")
+                        .tag("status", status)
+                        .timer();
+        return timer == null ? 0 : timer.count();
     }
 
     // ---- 완료 기준: 동시 확인 2회 → 1회 실행 ----

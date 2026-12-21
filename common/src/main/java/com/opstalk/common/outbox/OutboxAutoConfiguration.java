@@ -15,6 +15,7 @@ import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
 import org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -77,6 +78,19 @@ public class OutboxAutoConfiguration {
     public OutboxCleanupScheduler outboxCleanupScheduler(
             JdbcTemplate jdbcTemplate, ObjectProvider<Clock> clock, OutboxProperties properties) {
         return new OutboxCleanupScheduler(jdbcTemplate, clock(clock), properties);
+    }
+
+    /** Micrometer 가 있는 서비스(Actuator)에만: 미발행 outbox 지표. Spring Boot 가 MeterBinder 빈을 레지스트리에 연결함 */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "io.micrometer.core.instrument.binder.MeterBinder")
+    static class MetricsConfiguration {
+
+        @Bean
+        @ConditionalOnBean(JdbcTemplate.class)
+        @ConditionalOnMissingBean
+        public OutboxMetrics outboxMetrics(JdbcTemplate jdbcTemplate, ObjectProvider<Clock> clock) {
+            return new OutboxMetrics(jdbcTemplate, clock(clock));
+        }
     }
 
     // 서비스가 Clock 빈을 두면 그것을 씀 (테스트에서 시각 고정, docs/14 3.2)

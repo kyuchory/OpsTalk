@@ -1,8 +1,8 @@
 # common 패키지
 
-> 모든 서비스가 함께 쓰는 계약(이벤트 모양, 에러 형식)과 신뢰성 장치(outbox, inbox, 멱등 키)의 패키지 7개, 파일 55개를 정리한 문서이다. 이 모듈을 바꾸면 모든 서비스에 영향이 있어 **계약 PR** 로 다룬다 ([14 1.1](../../14-code-convention.md)).
+> 모든 서비스가 함께 쓰는 계약(이벤트 모양, 에러 형식)과 신뢰성 장치(outbox, inbox, 멱등 키)의 패키지 7개, 파일 56개를 정리한 문서이다. 이 모듈을 바꾸면 모든 서비스에 영향이 있어 **계약 PR** 로 다룬다 ([14 1.1](../../14-code-convention.md)).
 >
-> 경로 기준: `common/src/main/java/com/opstalk/common/` · 파일 55개 · 담당 공동
+> 경로 기준: `common/src/main/java/com/opstalk/common/` · 파일 56개 · 담당 공동
 
 ## 0. 한눈에 보기
 
@@ -107,7 +107,7 @@
 
 ## 2. `outbox/` — 이벤트 발행
 
-파일 5개이다. 업무 변경과 이벤트 기록을 한 트랜잭션에 묶고, 커밋된 기록만 따로 발행한다 ([ADR-0004](../../adr/0004-transactional-outbox.md), [07 8장](../../07-concurrency-idempotency.md)).
+파일 6개이다. 업무 변경과 이벤트 기록을 한 트랜잭션에 묶고, 커밋된 기록만 따로 발행한다 ([ADR-0004](../../adr/0004-transactional-outbox.md), [07 8장](../../07-concurrency-idempotency.md)).
 
 ```
 업무 TX: 업무 변경 + OutboxAppender.append ─▶ 커밋 ─▶ OutboxRelay (0.5초마다) ─▶ Kafka ─▶ published_at 기록
@@ -119,7 +119,8 @@
 | [`OutboxRelay`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java) | class | 미발행 행을 id 순서로 잠가(`FOR UPDATE SKIP LOCKED`) 한 행씩 동기 전송하고 `published_at` 을 기록한다 |
 | [`OutboxCleanupScheduler`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxCleanupScheduler.java) | class | 매일 04시에 발행 후 보관 기간(기본 7일)이 지난 행을 지운다. 미발행 행은 지우지 않는다 |
 | [`OutboxProperties`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxProperties.java) | Properties | `opstalk.outbox.*` 설정 값 (아래 표) |
-| [`OutboxAutoConfiguration`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxAutoConfiguration.java) | AutoConfig | `opstalk.outbox.enabled: true` 인 서비스에 위 세 가지를 붙인다 |
+| [`OutboxAutoConfiguration`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxAutoConfiguration.java) | AutoConfig | `opstalk.outbox.enabled: true` 인 서비스에 위 세 가지를 붙인다. Micrometer 가 있으면 `OutboxMetrics` 도 붙인다 |
+| [`OutboxMetrics`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxMetrics.java) | MeterBinder | 미발행 행 수 `opstalk.outbox.unpublished`, 가장 오래 기다린 시간 `opstalk.outbox.oldest.age`. Prometheus 가 수집할 때 조회한다 ([11 9.1](../../11-infra-local.md)) |
 
 **전송에 실패하면 사유를 남기고 그 자리에서 멈춘다.** 실패한 행을 건너뛰고 다음 행을 보내면 같은 주문의 이벤트 순서가 뒤집힌다.
 

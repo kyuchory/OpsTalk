@@ -1,6 +1,8 @@
 package com.opstalk.agent.action;
 
 import com.opstalk.agent.config.ActionProperties;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
@@ -41,6 +43,7 @@ public class ActionService {
     private final ActionProperties properties;
     private final Clock clock;
     private final TransactionTemplate tx;
+    private final MeterRegistry meterRegistry;
 
     public ActionService(
             PendingActionRepository actions,
@@ -48,7 +51,8 @@ public class ActionService {
             FollowUpProposer followUps,
             ActionProperties properties,
             Clock clock,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            MeterRegistry meterRegistry) {
         this.actions = actions;
         this.executor = executor;
         this.followUps = followUps;
@@ -56,6 +60,7 @@ public class ActionService {
         this.clock = clock;
         this.tx = new TransactionTemplate(transactionManager);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.meterRegistry = meterRegistry;
     }
 
     /** 카드 최신 상태. 본인 것만 (403) */
@@ -211,8 +216,9 @@ public class ActionService {
         return recovered;
     }
 
-    /** 2·3단계 */
+    /** 2·3단계. 걸린 시간은 {@code opstalk.action.execution} (태그: 작업 종류, 결과 상태, docs/11 9장) */
     private ActionResult executeAndRecord(ExecutionPlan plan) {
+        Timer.Sample sample = Timer.start(meterRegistry);
         List<ItemResult> results = executor.execute(plan);
         ActionResult result =
                 tx.execute(
@@ -221,6 +227,7 @@ public class ActionService {
                             a.finish(results);
                             return a.toResult();
                         });
+        sample.stop(executionTimer(plan.actionType(), result.status()));
         log.info("확인 작업 완료 actionId={} status={}", plan.actionId(), result.status());
         return result;
     }
@@ -237,6 +244,15 @@ public class ActionService {
         } catch (ObjectOptimisticLockingFailureException e) {
             throw new ActionAlreadyHandledException(actionId);
         }
+    }
+
+    private Timer executionTimer(ActionType type, ActionStatus status) {
+        return Timer.builder("opstalk.action.execution")
+                .description("확인 카드 실행: 서비스 호출부터 결과 저장까지")
+                .tag("type", type.name())
+                .tag("status", String.valueOf(status))
+                .publishPercentileHistogram()
+                .register(meterRegistry);
     }
 
     private PendingAction find(UUID actionId) {

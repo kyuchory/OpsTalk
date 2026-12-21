@@ -1,8 +1,8 @@
 # order-service 패키지
 
-> 주문 서비스의 패키지 5개와 파일 37개가 각각 무슨 일을 하는지 정리한 문서이다. 파일을 열었을 때 찾아보는 사전 역할을 하며, 흐름과 규칙은 [주문 서비스 안내서](../services/order.md)가 맡는다.
+> 주문 서비스의 패키지 5개와 파일 38개가 각각 무슨 일을 하는지 정리한 문서이다. 파일을 열었을 때 찾아보는 사전 역할을 하며, 흐름과 규칙은 [주문 서비스 안내서](../services/order.md)가 맡는다.
 >
-> 경로 기준: `order-service/src/main/java/com/opstalk/order/` · 파일 37개 · 담당 사람 1
+> 경로 기준: `order-service/src/main/java/com/opstalk/order/` · 파일 38개 · 담당 사람 1
 
 ## 0. 한눈에 보기
 
@@ -81,7 +81,7 @@ DTO 는 두 폴더에 있다.
 
 ## 2. `application/` — 트랜잭션 경계
 
-파일 10개이다. 상태를 바꾸는 파일 4개와 조회·입출력 파일 6개로 나뉜다.
+파일 11개이다. 상태를 바꾸는 파일 4개와 조회·입출력·지표 파일 7개로 나뉜다.
 
 **상태를 바꾸는 작업은 모두 한 트랜잭션 안에서 같은 순서를 따른다.**
 
@@ -112,6 +112,7 @@ DTO 는 두 폴더에 있다.
 | [`CustomerQueryService`](../../../order-service/src/main/java/com/opstalk/order/application/CustomerQueryService.java) | Service | 거래처 조회 `getCustomer`, `searchCustomers` |
 | [`CreateOrderCommand`](../../../order-service/src/main/java/com/opstalk/order/application/CreateOrderCommand.java) | record | 주문 등록 입력 |
 | `application/view/` (3) | record | 서비스가 돌려주는 조회 결과 `OrderView`, `OrderCancelView`, `CustomerView` |
+| [`OrderSagaMetrics`](../../../order-service/src/main/java/com/opstalk/order/application/OrderSagaMetrics.java) | Component | Saga 시간 지표 `opstalk.order.saga`. `OrderSagaService` 가 확정·보류할 때 `pendingSince` 부터 걸린 시간을 커밋된 뒤 기록한다 ([11 9.1](../../11-infra-local.md)) |
 
 **주문 등록은 품목이 있는지 검사하지 않는다.** 품명은 호출자가 재고 API 로 확인한 스냅샷이다. 품목 확인은 이 서비스가 아니라 재고 서비스의 예약 단계에서 일어난다. <!-- 확인 필요: 추론으로 추가 -->
 
