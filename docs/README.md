@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v1.2.0** · 기준일: 2026-12-21
+> 문서 버전: **v1.3.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -81,6 +81,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v1.3.0 | 2026-12-21 | 15 부하 테스트 시나리오 추가(`test/33c-load-k6` 의 시나리오 부분). 질문 Q1~Q5, 병목 가설 H1~H6, 시나리오 L0~L6(설정 실험 E1~E5), 목표치(제안), 측정 SQL, k6 골격, 결과 기록표. 명세 목록에 15. |
 | v1.2.0 | 2026-12-21 | 지표 수집 2단계(`feat/33b-saga-metrics`). 직접 만든 지표 4개: 주문 Saga 시간(`opstalk.order.saga`), 미발행 outbox 수·가장 오래 기다린 시간(common `OutboxMetrics`), 확인 카드 실행 시간(`opstalk.action.execution`). 「OpsTalk Kafka·Saga」 대시보드(Kafka 컨슈머 지연, LLM 시간·토큰 포함). 11 9.1, 12 33b. |
 | v1.1.0 | 2026-12-21 | 지표 수집 1단계(`chore/33a-metrics-infra`). 서비스 7개 `/actuator/prometheus`(application 태그, HTTP 히스토그램), compose `monitoring` profile 에 Prometheus·Grafana, 「OpsTalk 서비스 개요」 대시보드. 11 9장, ADR-0027, 12 33a~33c 추가와 `release/1.0.0` 체크, local-setup·루트 README 기술 스택. |
 | v1.0.0 | 2026-12-21 | 1.0.0 릴리스(`release/1.0.0`). 코드 버전을 Gradle `1.0.0`, 프론트 `1.0.0` 으로 맞춤. 문서 내용 변경 없음. |
