@@ -211,5 +211,5 @@ OpsTalk/
 | Saga 와 이벤트를 고치려면 | [04](../04-event-contract.md) → [05](../05-saga-flows.md) → [07](../07-concurrency-idempotency.md) |
 | AI 기능을 고치려면 | [08](../08-agent-ai.md) → [06](../06-api-spec.md) 6장 |
 | 화면을 고치려면 | [10](../10-frontend.md) → [06](../06-api-spec.md) |
-| 실행·시연하려면 | [루트 README](../../README.md) → [11](../11-infra-local.md) → [시연 대본](../demo-runbook.md) |
+| 실행·시연하려면 | [로컬 실행](../local-setup.md) → [11](../11-infra-local.md) → [시연 대본](../demo-runbook.md) |
 | 테스트하려면 | [13](../13-testing.md) |

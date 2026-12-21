@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v0.15.0** · 기준일: 2026-12-17
+> 문서 버전: **v0.16.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -11,11 +11,13 @@
 
 ```
 docs/
-├── guide/        이해: 처음 보는 사람용 안내서 (그림 + 요약 + 코드 시작점)
-├── adr/          결정: 왜 이렇게 만들었나 (맥락 · 대안 · 대가)
-├── 00~14-*.md    명세: 구현의 기준 (번호는 코드 주석이 참조하므로 바꾸지 않음)
-├── demo-runbook  운영: 시연 준비와 대처
-└── ddl/ diagrams/  자료
+├── guide/            이해: 처음 보는 사람용 안내서 (그림 + 요약 + 코드 시작점)
+├── adr/              결정: 왜 이렇게 만들었나 (맥락 · 대안 · 대가)
+├── 00~14-*.md        명세: 구현의 기준 (번호는 코드 주석이 참조하므로 바꾸지 않음)
+├── local-setup       운영: 로컬 실행·개발 방법
+├── demo-runbook      운영: 시연 준비와 대처
+├── troubleshooting/  운영: 원인을 찾아 고친 문제 사례
+└── ddl/ diagrams/    자료
 ```
 
 ### 이해 (guide)
@@ -56,6 +58,8 @@ docs/
 
 | 문서 | 내용 | 주로 보는 때 |
 |---|---|---|
+| [local-setup.md](local-setup.md) | 실행 방법, 포트, 확인 명령, 실행 중 문제 해결, 저장소 구조, 협업 규칙 (루트 README 에서 옮김) | 처음 띄울 때 |
+| [troubleshooting/](troubleshooting/README.md) | 원인을 찾아 고친 문제 9건: 증상 → 원인 → 해결 → 수정 전후 확인 | 비슷한 문제를 만났을 때 |
 | [demo-runbook.md](demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 | 시연 전 |
 | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
 | [diagrams/](diagrams/) | 그림 PNG·SVG. 원본은 `diagrams/src/*.html` (diagram-design 으로 그림, 브라우저로 열어 확인) | 발표·문서 |
@@ -76,6 +80,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.16.0 | 2026-12-21 | 루트 README 를 소개·기술 스택·아키텍처·핵심 흐름·설계 결정·검증·트러블슈팅·문서 순서로 다시 씀. 실행 방법(옛 1~9장)은 `local-setup.md` 로 옮김(장 번호 유지). `troubleshooting/` 추가: 원인을 찾아 고친 문제 9건(#11·#15·#24·#32·#33·#34·#39·#43)과 목록. demo-runbook·guide 의 루트 README 링크를 local-setup 으로. |
 | v0.15.0 | 2026-12-17 | 문서 구조 정리 3단계 ②(`docs/guide-packages-2`). `guide/packages/` 에 common·재고·에이전트·Gateway·시뮬레이터 문서 추가(코드를 읽고 정리함, 담당자 확인 필요). 그림 2장(`stock-packages`·`agent-packages`). 검사 스크립트가 `kafka/Xxx` 처럼 폴더를 붙여 쓴 이름도 인정. 이로써 9개 모듈 307개 파일이 모두 문서에 있음. |
 | v0.14.0 | 2026-12-17 | 문서 구조 정리 3단계(`docs/guide-packages`). `guide/big-picture.md` → `guide/README.md` 로 옮기고 링크 15곳 수정(폴더마다 README 가 입구). `guide/packages/` 추가: 입구 문서(모듈 의존·계층 규칙·다른 모양 모듈), 주문·알림·readModel·프론트의 패키지별 파일 설명. 의존 화살표는 실제 `import` 를 세어 그림. 그림 5장(`module-deps`·`layer-rule`·`order-packages`·`notification-packages`·`frontend-packages`). `scripts/check-package-docs.py`(빠진 파일·깨진 링크·묶음 개수 검사, CI 미포함). common·재고·에이전트·Gateway·시뮬레이터는 다음 PR. |
 | v0.13.0 | 2026-12-17 | 문서 구조 정리 2단계(`docs/guide-services`). `guide/services/` 에 서비스 안내서 8개(주문·알림·readModel·프론트·재고·에이전트·Gateway·시뮬레이터)와 목차. 서비스마다 코드 지도, 클래스 단위 흐름, 주고받는 API·이벤트, 규칙, 테스트 지도. 재고·에이전트·Gateway·시뮬레이터는 코드를 읽고 정리함(담당자 확인 필요). 그림 9장 추가(`order-state`·`order-sequence`·`notification-sequence`·`readmodel-flow`·`frontend-structure`·`stock-sequence`·`agent-chat-sequence`·`agent-action-sequence`·`gateway-flow`, 원본 `diagrams/src/`). big-picture 7·8장에 링크. |

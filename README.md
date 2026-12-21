@@ -2,286 +2,134 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영**
 
-사내 운영 담당자가 **자연어로 재고·주문을 조회**하고, AI가 제안한 작업을 **확인 버튼 한 번으로 실행**하는 시스템입니다.
-주문·재고·알림 서비스는 **Kafka 이벤트 기반 Saga**로 동작합니다.
+사내 운영 담당자가 자연어로 재고·주문을 조회하고, AI 가 제안한 작업을 **확인 버튼 한 번으로 실행**하는 시스템이다.
+주문·재고·알림 서비스는 **Kafka 이벤트 기반 Saga** 로 이어지고, AI 는 데이터를 직접 바꾸지 않는다.
 
-- 설계 문서: [docs/](docs/README.md) — 처음이면 **[한눈에 보기](docs/guide/README.md)** → [결정 기록](docs/adr/README.md) → 명세(00~14)
-- 작업 순서: [docs/12-branch-plan.md](docs/12-branch-plan.md)
+## 기술 스택
 
----
+| 구분 | 기술 |
+|---|---|
+| 언어·프레임워크 | Java 21, Spring Boot 3.5, Spring Cloud Gateway 2025.0 (WebFlux) |
+| AI | Spring AI 1.0.3, OpenAI (채팅·임베딩), Tool Calling |
+| 메시징 | Apache Kafka 3.8 (KRaft), Transactional Outbox · Inbox |
+| 데이터 | PostgreSQL 16 + pgvector, Flyway, 서비스별 스키마 5개 |
+| 실시간 | SSE (알림, 채팅 스트리밍) |
+| 프론트 | Vue 3.5, TypeScript, Vite 7, Pinia |
+| 테스트 | JUnit 5, Testcontainers, 전체 compose 대상 E2E (`e2e-test` 모듈) |
+| 실행·CI | Docker Compose (컨테이너 11개), GitHub Actions (빌드·테스트·포맷, PR 형식 검사) |
 
-## 목차
+## 전체 아키텍처
 
-1. [준비물](#1-준비물)
-2. [빠른 시작 (전체 한 번에 실행)](#2-빠른-시작-전체-한-번에-실행)
-3. [Docker로 실행하기](#3-docker로-실행하기)
-4. [평소 개발 방식 (인프라는 Docker, 서비스는 IDE)](#4-평소-개발-방식-인프라는-docker-서비스는-ide)
-5. [주소·포트 한눈에 보기](#5-주소포트-한눈에-보기)
-6. [자주 쓰는 확인 명령](#6-자주-쓰는-확인-명령)
-7. [문제 해결](#7-문제-해결)
-8. [저장소 구조](#8-저장소-구조)
-9. [협업 규칙](#9-협업-규칙)
+![OpsTalk 전체 구조](docs/diagrams/opstalk-architecture.png)
 
----
+자세한 설명은 [한눈에 보기](docs/guide/README.md) 2장에 있다.
 
-## 1. 준비물
+서비스 구성: 화면(`frontend`), API Gateway, 주문, 재고, 알림, 에이전트, readModel 프로젝터, 시뮬레이터
 
-| 도구 | 버전 | 용도 |
+## 핵심 흐름: 말로 시키고, 확인하면 실행된다
+
+### 대표 장면
+
+재고가 없어 멈춘 주문을, 입고 뒤 AI 가 제안한 카드로 다시 처리하는 장면이다. ([설명](docs/guide/README.md#4-대표-장면을-따라가-보기))
+
+![입고 → 재처리 → 확정 알림](docs/diagrams/opstalk-demo-sequence.png)
+
+| # | 담당자 | 시스템 |
 |---|---|---|
-| Docker Desktop | 최신 (Compose v2 포함) | **필수.** DB·Kafka·전체 서비스 실행 |
-| JDK | 21 | IDE에서 백엔드 서비스를 직접 실행할 때 |
-| Node.js | 22 LTS | 프론트를 `npm run dev`로 개발할 때 |
+| 1 | "A-100 재고 몇 개야?" | 가용 0개, 재고가 없어 멈춘(보류) 주문 2건 |
+| 2 | "50개 들어왔어" | 입고 확인 카드 → [예] → 실재고 +50 |
+| 3 | | 정책(우선 거래처부터)대로 고른 **보류 주문 재처리 카드** + 근거 |
+| 4 | [예] | 재고 예약 → 주문 확정 → 화면에 확정 알림 |
+| 5 | (알림 서비스를 끔) | 주문은 그대로 처리되고, 다시 켜면 밀린 알림이 도착 |
 
-> Docker Desktop의 메모리는 **6GB 이상**으로 설정하세요. (Settings → Resources)
-> 전체 실행 시 컨테이너 11개가 약 3.2GB를 씁니다.
+### 흐름별 요약
 
-Gradle은 설치하지 않아도 됩니다. 저장소에 들어 있는 `./gradlew`를 씁니다.
+| 흐름 | 한 줄 요약 | 설명 |
+|---|---|---|
+| 주문 Saga | 주문이 `OrderCreated` 를 내면 재고가 예약 결과를 이벤트로 돌려주고, 주문이 확정·보류를 정한다 | [주문 서비스](docs/guide/services/order.md) |
+| 재고 예약 | 조건부 `UPDATE … RETURNING` 한 문장으로 가용을 검사하고 예약한다 | [재고 서비스](docs/guide/services/stock.md) |
+| 채팅·조회 | 에이전트가 조회 도구 8종과 정책 검색(RAG)으로 답하고 SSE 로 흘려보낸다 | [에이전트](docs/guide/services/agent.md) |
+| 확인 후 실행 | 제안은 확인 카드로 저장되고, [예]를 누르면 카드를 잠그고 서비스 API 를 부른다 | [에이전트](docs/guide/services/agent.md) |
+| 결과 알림 | 알림 서비스가 이벤트를 알림으로 저장하고 열린 SSE 연결로 보낸다 | [알림 서비스](docs/guide/services/notification.md) |
+| 현황 조회 | 프로젝터가 이벤트로 조회용 테이블을 갱신하고, 화면과 에이전트가 읽는다 | [readModel](docs/guide/services/readmodel.md) |
 
----
+### 주문 상태
 
-## 2. 빠른 시작 (전체 한 번에 실행)
+`PENDING` 에서 재고 예약 결과로 확정(`CONFIRMED`)이나 보류(`STOCK_SHORT`)가 정해진다. 출고 전에는 취소할 수 있고, 10분 넘게 `PENDING` 이면 타임아웃된다. ([설명](docs/03-domain-state.md))
+
+![주문 상태](docs/diagrams/order-state.png)
+
+### 핵심 설계 결정
+
+| 문제 | 해결 | 근거 |
+|---|---|---|
+| AI 가 잘못 판단해 데이터를 바꿈 | AI 는 제안만 하고, 사람이 확인한 뒤 서비스 API 로 실행한다. 서비스는 원본으로 다시 검사한다 | [ADR 0010](docs/adr/0010-ai-proposes-human-confirms.md) |
+| 재처리할 주문을 LLM 이 잘못 고름 | 대상 주문은 코드가 정책 순서로 고르고, LLM 은 안내 문장만 쓴다 | [ADR 0023](docs/adr/0023-follow-up-selected-by-code.md) |
+| DB 저장과 이벤트 발행 중 하나만 성공 | Transactional Outbox | [ADR 0004](docs/adr/0004-transactional-outbox.md) |
+| 같은 이벤트가 두 번 오거나 늦게 옴 | Inbox(`processed_events`) + 상태 검사 | [ADR 0005](docs/adr/0005-inbox-dedup.md) |
+| 버튼 연타, 타임아웃 후 재시도 | 모든 쓰기 API 에 `Idempotency-Key` | [ADR 0014](docs/adr/0014-idempotency-key-everywhere.md) |
+| 같은 주문·재고·카드를 동시에 변경 | 주문은 비관적 락, 재고는 조건부 UPDATE, 확인 카드는 낙관적 락 | [ADR 0015](docs/adr/0015-concurrency-by-target.md) |
+| 한 서비스가 멈추면 전체가 멈춤 | 상태 변경은 Kafka 이벤트, 최신 원본이 필요할 때만 REST | [ADR 0002](docs/adr/0002-events-for-state-rest-for-reads.md) |
+| 재고 서비스가 오래 멈춤 | 주문 10분 타임아웃 → 취소 이벤트로 예약 해제 | [ADR 0003](docs/adr/0003-choreography-saga.md) |
+
+결정 26개 전체는 [결정 기록](docs/adr/README.md)에 있다.
+
+### 검증
+
+단위·통합 테스트(Testcontainers) 외에, 전체 서비스를 compose 로 띄우고 Gateway API 로 시나리오 15개와 장애 2건을 확인했다. 시나리오 표와 방법은 [13 테스트](docs/13-testing.md) 3장에 있다.
+
+- **E2E 17개:** S1~S15 와 장애 복구 2건이 로컬 compose 에서 모두 통과했다 (약 2분 20초, [#40](https://github.com/kyuchory/OpsTalk/pull/40)). CI 는 이 모듈을 실행하지 않는다.
+- **재고 동시성:** 가용 10에 8개 주문 2건이 동시에 오면 1건 확정, 1건 보류, 예약 합계 8 (S4). S1~S10 은 4번 연속 실행해 모두 통과했다 ([#29](https://github.com/kyuchory/OpsTalk/pull/29)).
+- **중복 실행:** 같은 `Idempotency-Key` 로 출고 2회 → 1회만 차감, 두 응답 동일 (S10). 확인 카드 동시 2회 → 1회 실행, 다른 하나 409 (S14).
+- **장애 복구:** 재고 서비스가 멈춰도 주문은 접수되고 복구하면 확정된다. 알림 서비스가 멈춰도 주문은 확정되고, 복구하면 밀린 알림이 한 번씩 온다.
+- **AI 대화:** 시연 대화 점검표 10개를 실제 모델(`gpt-4.1-mini`)로 항목당 1회 실행해 모두 기대대로였다 (2026-12-16, [13](docs/13-testing.md) 6장).
+
+## 트러블슈팅
+
+원인을 찾아 고친 문제 9건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
+
+| 증상 | 원인 → 해결 | 문서 |
+|---|---|---|
+| 주문 잠금 대기 한도 3초가 걸리지 않음 | Hibernate 6.6 이 양수 잠금 힌트를 무시 → `SET LOCAL lock_timeout` | [01](docs/troubleshooting/01-order-lock-timeout.md) |
+| Linux CI 에서만 응답 시각이 DB 값과 다름 | `TIMESTAMPTZ` 는 마이크로초 → `Clock` 을 마이크로초로 자름 | [02](docs/troubleshooting/02-timestamp-precision.md) |
+| 도구 앞에서 한 말이 도구 알림보다 늦게 나감 | `ChatClient` 의 스레드 전환 → `ChatModel.stream` 직접 호출 | [03](docs/troubleshooting/03-chat-token-order.md) |
+| 정상적인 SSE 시간 초과가 503 ERROR 로 찍힘 | 공통 예외 처리기가 장애로 판단 → 전용 처리기 | [04](docs/troubleshooting/04-sse-timeout-error-log.md) |
+| 알림 서비스 종료가 30초 걸림 | graceful shutdown 이 SSE 를 기다림 → 종료 시작 때 SSE 를 닫음 | [05](docs/troubleshooting/05-sse-shutdown-delay.md) |
+| IP 로 접속하면 전송·저장이 반응 없음 | `crypto.randomUUID` 는 보안 컨텍스트 전용 → `getRandomValues` 로 대체 | [06](docs/troubleshooting/06-random-uuid-insecure-context.md) |
+| `down` 후 `up` 하면 Kafka 데이터가 사라짐 | 데이터가 컨테이너 안 `/tmp` → 볼륨에 보관 | [07](docs/troubleshooting/07-kafka-data-lost.md) |
+| gateway 를 다시 만들면 화면 API 가 502 | Nginx 가 처음 IP 를 계속 씀 → 10초마다 다시 찾음 | [08](docs/troubleshooting/08-nginx-stale-gateway-ip.md) |
+| 서비스를 다시 켜도 90초 넘게 503 | Docker DNS TTL 600초 → gateway DNS 캐시 5초 | [09](docs/troubleshooting/09-gateway-dns-cache.md) |
+
+## 빠른 시작
+
+Docker Desktop(메모리 6GB 이상)만 있으면 된다.
 
 ```bash
-git clone <저장소 주소> opstalk && cd opstalk
-
-# 1) 환경 변수 파일 만들기 (처음 한 번)
-cp infra/.env.example infra/.env
-#    → AI 기능을 쓸 때만 infra/.env 에 OPENAI_API_KEY 입력 (채팅·임베딩 공용) (비워도 서버는 뜹니다)
-
-# 2) 전체 빌드 + 실행
+cp infra/.env.example infra/.env        # AI 기능을 쓸 때만 OPENAI_API_KEY 입력
 docker compose -f infra/docker-compose.yml --profile app up -d --build
-
-# 3) 상태 확인: 모든 서비스가 (healthy) 가 될 때까지 1~2분
-docker compose -f infra/docker-compose.yml --profile app ps
 ```
 
-브라우저에서 **http://localhost:3000** 을 열면 로그인 화면이 나옵니다. 로컬·시연용 계정은 `operator1`, `operator2` 이고 비밀번호는 [docs/11](docs/11-infra-local.md) 6장에 있습니다.
+1~2분 뒤 **http://localhost:3000** 에서 로그인한다. 계정, IDE 개발 방식, 포트, 문제 해결은 [로컬 실행](docs/local-setup.md)에 있다.
 
----
+## 문서
 
-## 3. Docker로 실행하기
-
-### 3.1 구조: compose 파일 하나, 프로필 두 개
-
-`infra/docker-compose.yml` 하나로 관리합니다. `--profile app`을 붙이는지에 따라 뜨는 컨테이너가 달라집니다.
-
-```
-                          ┌─────────────────── --profile app 일 때만 ───────────────────┐
- 브라우저 ─► frontend:3000 ─► gateway:8080 ─┬─► order-service:8081  ─┐                   │
-            (Nginx)          (/api/**)      ├─► stock-service:8082  ─┤                   │
-                                            ├─► notification:8083   ─┼─► postgres:5432   │
-                                            ├─► agent-service:8084  ─┤   kafka:9092      │
-                                            └─► simulator:8086       │   (항상 실행)      │
-                                 readmodel-projector:8085 ───────────┘                   │
-                          └─────────────────────────────────────────────────────────────┘
-```
-
-| 묶음 | 컨테이너 | 언제 뜨나 |
-|---|---|---|
-| **인프라** | `postgres`, `kafka`, `kafka-init`(토픽 생성 후 종료), `kafka-ui` | 항상 |
-| **애플리케이션** | `gateway`, `order-service`, `stock-service`, `notification-service`, `agent-service`, `readmodel-projector`, `simulator`, `frontend` | `--profile app` 을 붙였을 때 |
-
-**기동 순서는 compose가 알아서 지킵니다.**
-`postgres`·`kafka` 정상 → `kafka-init` 토픽 생성 완료 → 각 서비스 기동 → 모든 서비스(readmodel-projector 포함) healthy → `gateway` → `frontend`
-
-### 3.2 명령어 모음
-
-> 모든 명령은 **저장소 루트**에서 실행합니다. 길어서 별칭을 만들어 두면 편합니다.
-> ```bash
-> alias dc='docker compose -f infra/docker-compose.yml --profile app'
-> ```
-> 아래 표의 `dc` 는 이 별칭입니다.
-
-| 하고 싶은 것 | 명령 |
+| 문서 | 내용 |
 |---|---|
-| **전체 실행** (코드 변경 반영해 다시 빌드) | `dc up -d --build` |
-| 인프라만 실행 (IDE 개발용) | `docker compose -f infra/docker-compose.yml up -d` |
-| 상태 보기 | `dc ps` |
-| 로그 보기 (전체 / 특정 서비스) | `dc logs -f` / `dc logs -f order-service` |
-| **서비스 하나만 다시 빌드·재시작** | `dc up -d --build order-service` |
-| 서비스 하나 끄기 / 켜기 (장애 시연) | `dc stop notification-service` / `dc start notification-service` |
-| 전체 끄기 (DB·Kafka 데이터는 유지) | `dc down` |
-| **전체 끄고 데이터까지 삭제** (DB·Kafka 초기화) | `dc down -v` |
-| **시연 시작 상태로 초기화** (주문·재고·알림·대화 삭제, [시연 대본](docs/demo-runbook.md)) | `./scripts/reset-demo.sh` |
-| 컨테이너 안에서 셸 열기 | `dc exec order-service bash` |
+| [한눈에 보기](docs/guide/README.md) | 전체 구조, 서비스 관계, 대표 장면과 코드 시작점 (처음 10분) |
+| [서비스 안내서](docs/guide/services/README.md) | 서비스별 코드 지도, 클래스 단위 흐름, 규칙, 테스트 지도 |
+| [패키지 안내서](docs/guide/packages/README.md) | 모듈 의존, 패키지 그림, 모든 파일의 한 줄 설명 |
+| [결정 기록(ADR)](docs/adr/README.md) | 왜 그렇게 정했는가 (26개) |
+| [명세 00~14](docs/README.md#명세-0014) | 도메인 상태, 이벤트 계약, API, 동시성, AI, 프론트, 테스트, 컨벤션 |
+| [트러블슈팅](docs/troubleshooting/README.md) | 원인을 찾아 고친 문제 9건 |
+| [로컬 실행](docs/local-setup.md) | 실행 방법, 포트, 확인 명령, 문제 해결, 협업 규칙 |
+| [시연 대본](docs/demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 |
+| [문서 안내](docs/README.md) | 전체 문서 구조와 변경 이력 |
 
-> ⚠️ `down` 할 때도 `--profile app`을 붙여야 앱 컨테이너까지 같이 내려갑니다. (`dc` 별칭을 쓰면 자동)
+## 만든 사람
 
-### 3.3 이미지는 어떻게 만들어지나
+각자 맡은 기능을 백엔드부터 화면까지 만들었다. ([브랜치 계획](docs/12-branch-plan.md))
 
-- **백엔드**: 루트의 [Dockerfile](Dockerfile) 하나를 7개 서비스가 같이 씁니다. compose가 `MODULE` 빌드 인자로 어떤 모듈을 빌드할지 넘깁니다.
-  - 1단계(JDK 21): `./gradlew :<모듈>:bootJar` → 2단계(JRE 21): `app.jar`만 복사해 실행
-  - Gradle 캐시를 BuildKit 캐시로 재사용하므로 두 번째 빌드부터 빠릅니다.
-  - 직접 빌드: `docker build --build-arg MODULE=order-service -t opstalk/order-service .`
-- **프론트엔드**: [frontend/Dockerfile](frontend/Dockerfile) — Node로 `npm run build` → Nginx가 정적 파일 서빙 + `/api/**`를 gateway로 프록시 (SSE 버퍼링 끔)
-
-### 3.4 환경 변수 (`infra/.env`)
-
-`infra/.env.example`을 복사해서 씁니다. **`infra/.env`는 git에 올라가지 않습니다. API 키는 절대 커밋하지 마세요.**
-파일이 없어도 compose 파일의 기본값으로 실행됩니다.
-
-| 변수 | 설명 |
+| | 담당 |
 |---|---|
-| `POSTGRES_PASSWORD` | postgres 슈퍼유저 비밀번호 |
-| `ORDER_DB_PASSWORD` 외 4개 | 서비스별 DB 계정 비밀번호. **`infra/postgres/init/00-init.sql`과 값이 같아야 합니다** |
-| `OPENAI_API_KEY` | 에이전트 채팅 + 정책 문서 임베딩(RAG), 키 하나로 둘 다. 비어 있어도 서버는 뜨지만 채팅은 실패합니다 |
-| `OPENAI_CHAT_MODEL` | 채팅 모델 (기본 `gpt-4.1-mini`) |
-| `OPENAI_BASE_URL` | (선택) OpenAI 호환 주소. SSAFY GMS 키를 쓰면 `https://gms.ssafy.io/gmsapi/api.openai.com` |
-| `JWT_SECRET` | Gateway 로그인 토큰 서명 키 (32바이트 이상) |
-| `AUTH_COOKIE_SECURE` | (선택) https 배포면 `true`. 기본 `false` |
-| `OPERATOR1_PASSWORD_HASH`, `OPERATOR2_PASSWORD_HASH` | (선택) 운영자 비밀번호 BCrypt 해시. `$` 가 있어 작은따옴표로 감쌈 |
-
-### 3.5 DB는 어떻게 초기화되나
-
-- `postgres` 컨테이너가 **처음 생성될 때 한 번만** `infra/postgres/init/00-init.sql`을 실행합니다.
-  - 서비스별 스키마(`order_svc`, `stock_svc`, `notification_svc`, `agent_svc`, `readmodel`)와 계정을 만들고 서로의 스키마를 못 보게 막습니다.
-- **테이블은 각 서비스가 기동할 때 Flyway가 만듭니다.** (`<서비스>/src/main/resources/db/migration/V*.sql`)
-- init SQL을 바꿨다면 볼륨을 지워야 다시 실행됩니다: `dc down -v && dc up -d --build`
-
----
-
-## 4. 평소 개발 방식 (인프라는 Docker, 서비스는 IDE)
-
-자기가 맡은 서비스는 IDE에서 실행해 디버깅하고, DB·Kafka는 Docker로 띄웁니다.
-
-```bash
-# 1) 인프라만 실행
-docker compose -f infra/docker-compose.yml up -d
-
-# 2) 서비스 실행 (IDE에서 *Application 클래스 실행 또는)
-./gradlew :order-service:bootRun
-
-# 3) 프론트 (처음 한 번 npm install)
-cd frontend && npm install && npm run dev      # http://localhost:5173 (/api 는 8080 으로 프록시)
-```
-
-- 각 서비스의 `application.yml` 기본값이 `localhost:5432`, `localhost:9092`를 가리키므로 **IDE 실행 시 추가 설정이 필요 없습니다.**
-- 일부 서비스만 Docker로 띄우고 싶으면: `dc up -d order-service stock-service`
-- 같은 서비스를 IDE와 Docker로 **동시에 띄우지 마세요.** Kafka 컨슈머 그룹이 같아서 메시지를 나눠 가집니다.
-- 개인 설정은 `application-local.yml`에 두고 `SPRING_PROFILES_ACTIVE=local`로 실행합니다. (git 제외)
-
-### 빌드·테스트
-
-```bash
-./gradlew build                       # 전체 빌드 + 테스트 + 포맷 검사
-./gradlew spotlessApply               # Java 포맷 자동 정리 (포맷 검사 실패 시)
-./gradlew :order-service:test         # 모듈 하나만 테스트
-./gradlew :order-service:bootJar      # 실행 jar → order-service/build/libs/app.jar
-```
-
----
-
-## 5. 주소·포트 한눈에 보기
-
-| 이름 | 주소 | 비고 |
-|---|---|---|
-| **운영 화면 (Docker)** | http://localhost:3000 | Nginx |
-| 운영 화면 (개발 서버) | http://localhost:5173 | `npm run dev` |
-| **API Gateway** | http://localhost:8080/api/** | 외부 요청의 유일한 입구 |
-| Gateway 상태 | http://localhost:8080/api/health | |
-| Kafka UI | http://localhost:8090 | 토픽·메시지 확인 |
-| PostgreSQL | `localhost:5432` / DB `opstalk` | 계정은 3.4 참고 |
-| Kafka | `localhost:9092` (IDE) / `kafka:29092` (컨테이너끼리) | |
-| 서비스 직접 호출 | 8081 order · 8082 stock · 8083 notification · 8084 agent · 8085 projector · 8086 simulator | **IDE 실행 시에만** 열림. Docker에서는 gateway만 외부 노출 |
-
-Gateway 라우팅 (`/api` 접두어를 떼고 전달):
-
-| 요청 경로 | 서비스 |
-|---|---|
-| `/api/orders/**`, `/api/customers/**` | order-service |
-| `/api/stocks/**`, `/api/products/**` | stock-service |
-| `/api/notifications/**` | notification-service |
-| `/api/agent/**` | agent-service |
-| `/api/simulator/**` | simulator |
-
----
-
-## 6. 자주 쓰는 확인 명령
-
-```bash
-# 토픽 메시지 보기 (http://localhost:8090 에서도 가능)
-docker exec -it opstalk-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic order-events --from-beginning --property print.key=true
-
-# 컨슈머 지연 확인 (알림 서비스가 밀려 있는지)
-docker exec -it opstalk-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --describe --group notification-service
-
-# DB 접속 (서비스 계정으로)
-docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk
-
-# 스키마 권한 분리 확인 → "permission denied for schema stock_svc" 가 나오면 정상
-docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk -c "select 1 from stock_svc.flyway_schema_history;"
-```
-
----
-
-## 7. 문제 해결
-
-| 증상 | 원인 | 조치 |
-|---|---|---|
-| `schema "order_svc" does not exist` | DB 볼륨이 이미 있어서 init SQL이 실행 안 됨 | `dc down -v` 후 다시 `up` |
-| 서비스가 계속 `(health: starting)` → 재시작 반복 | 기동 실패 | `dc logs <서비스>`로 원인 확인 |
-| 컨테이너가 `Exited (137)` | 메모리 부족 | Docker Desktop 메모리를 6GB 이상으로 |
-| IDE 실행 서비스가 Kafka에 연결 못 함 | 내부 주소(`kafka:29092`)를 씀 | 로컬은 `localhost:9092` |
-| `port is already allocated` | 같은 포트를 IDE나 다른 프로그램이 사용 중 | 해당 프로세스 종료, 또는 `lsof -i :8080` 으로 확인 |
-| 코드를 고쳤는데 반영이 안 됨 | 이미지 재빌드 안 함 | `dc up -d --build <서비스>` |
-| `password authentication failed` | `.env` 비밀번호와 init SQL 비밀번호가 다름 | 두 값을 맞추고 `dc down -v` |
-| 서비스를 다시 켜 healthy 인데도 10초 넘게 503 "서비스에 연결할 수 없습니다" | gateway 가 예전 IP 를 기억함(보통 5초 안에 새로 찾음, [11](docs/11-infra-local.md) 1장) | `dc restart gateway` |
-| SSE가 30초마다 끊김 | Gateway 응답 타임아웃 | 라우트 `response-timeout: -1` 확인, 하트비트 확인 |
-
----
-
-## 8. 저장소 구조
-
-```
-.
-├── docs/                  # 설계 문서 (먼저 읽기)
-├── infra/
-│   ├── docker-compose.yml # 인프라 + 전체 서비스
-│   ├── .env.example       # 환경 변수 예시 → infra/.env 로 복사
-│   ├── postgres/init/     # 스키마·계정 생성 SQL (최초 1회)
-│   └── kafka/             # 토픽 생성 스크립트
-├── scripts/               # reset-demo.sh: 시연 시작 상태로 초기화
-├── Dockerfile             # 백엔드 공통 Dockerfile (MODULE 인자)
-├── common/                # 공통 라이브러리: 이벤트, Outbox, Inbox, 멱등성, 에러, traceId
-├── gateway/               # :8080 라우팅, 로그인·JWT
-├── order-service/         # :8081 거래처·주문
-├── stock-service/         # :8082 품목·재고
-├── notification-service/  # :8083 알림 저장·SSE
-├── agent-service/         # :8084 Spring AI 에이전트, RAG
-├── readmodel-projector/   # :8085 조회용 테이블 갱신
-├── simulator/             # :8086 시연용 주문 생성
-├── frontend/              # Vue 3 + Vite + TypeScript
-├── build.gradle           # 공통 빌드 설정·버전 (Java 21, Spring Boot 3.5, Spring Cloud 2025.0, Spring AI 1.0)
-└── settings.gradle        # 모듈 목록
-```
-
-서비스 내부 패키지 규칙(`api` / `application` / `domain` / `infra` / `config`)은 [docs/01-architecture.md](docs/01-architecture.md) 4장을 따릅니다.
-
----
-
-## 9. 협업 규칙
-
-자세한 내용은 [docs/12-branch-plan.md](docs/12-branch-plan.md). 각자 맡은 기능을 **백엔드부터 화면까지** 끝까지 만듭니다.
-
-| | 사람 1 (주문 축) · 이민준 [@leeminjxun](https://github.com/leeminjxun) | 사람 2 (재고 축) · 신규철 [@kyuchory](https://github.com/kyuchory) |
-|---|---|---|
-| 서비스 | order-service, notification-service | stock-service, readmodel-projector |
-| 공통 | Outbox, Inbox, Kafka 설정 | 에러 형식, traceId, 멱등성 |
-| AI | 확인 후 실행 (제안 도구, 확인 작업) | 채팅 스트리밍, 조회 도구, RAG |
-| 기타 | infra, Docker | Gateway·인증, 시뮬레이터 |
-
-- `main`: 시연·제출 버전 · `develop`: 통합 브랜치 (**직접 푸시 금지**, PR + 상대방 리뷰 1명)
-- 작업 브랜치: 최신 `develop`에서 `{type}/{NN}-{scope}`로 분기 → `develop`으로 PR → **Squash merge**
-  - 예: `feat/07-order-api`, `feat/09-stock-api`, `fe/25-fe-chat` (NN은 12번 문서 순번)
-  - 브랜치는 **3일 넘게 들고 있지 않습니다.** 크면 `feat/22a-...`, `feat/22b-...`로 쪼갭니다.
-- 매일 시작 전: `git fetch && git rebase origin/develop`
-- 상대 PR은 **당일 리뷰** · 공통 모듈 변경은 기능 브랜치에 섞지 않고 작은 PR로 따로
-- **PR 제목 = develop에 남는 커밋 메시지** (Squash merge): `type(scope): 요약` — 예: `feat(order): 주문 출고 API 추가`, 계약을 깨면 `feat(order)!: ...`
-- PR 본문은 템플릿의 `(필수)` 칸을 모두 채웁니다. 제목·본문 형식은 GitHub Action이 검사합니다. ([docs/14](docs/14-code-convention.md) 12장)
-- **코드 컨벤션: [docs/14-code-convention.md](docs/14-code-convention.md)** — 포맷은 빌드가 검사합니다 (Java: `./gradlew spotlessApply`, 프론트: `npm run format`)
-  - IntelliJ: `google-java-format` 플러그인 설치 → 스타일 **AOSP**로 켜면 저장 결과가 빌드 검사와 같아집니다.
-- 이벤트 계약(docs/04)·API 명세(docs/06)는 **문서 PR 먼저 → 상대 승인 → 코드 변경**
-- 리뷰어 자동 지정: [.github/CODEOWNERS](.github/CODEOWNERS) — 담당 구역 파일을 고치면 해당 담당자가 리뷰어로 자동 지정됩니다
-- 상대 작업이 아직 없을 때는 가짜 이벤트(`EventFixtures`)·WireMock·`FakeChatStreamSink`로 개발합니다. ([docs/13-testing.md](docs/13-testing.md) 7장)
+| 이민준 [@leeminjxun](https://github.com/leeminjxun) | 주문 축: 주문·알림 서비스, readModel 프로젝터, Outbox·Inbox·Kafka, 확인 후 실행(제안 도구·확인 카드), 인프라 |
+| 신규철 [@kyuchory](https://github.com/kyuchory) | 재고 축: 재고 서비스, 에러 형식·traceId·멱등성, 채팅·조회 도구·RAG, Gateway·인증, 시뮬레이터 |
