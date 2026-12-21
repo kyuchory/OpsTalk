@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v1.4.0** · 기준일: 2026-12-21
+> 문서 버전: **v1.5.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -83,6 +83,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v1.5.0 | 2026-12-21 | outbox 릴레이 개선(`feat/outbox-relay-drain`): 가득 찬 배치는 쉬지 않고 이어 보냄(`OutboxRelay.drain()`, 한 주기 최대 `max-drain` 5초). performance.md 5장(개선 후 L2: 초당 60 → 150건, 다음 병목은 리스너 1스레드), L2 중단 기준에 Saga p95 10초. 07 8.1·8.2, 패키지 안내서 common, 15 7장, 루트 README 검증. |
 | v1.4.0 | 2026-12-21 | k6 부하 측정(`test/33c-load-k6`). `load-test/` 시나리오 4개(L1 기준선, L2 단계 증가와 중단 기준, L3 같은 품목 동시, L4 혼합), `performance.md` 추가(측정 결과, [15](15-load-test.md) 는 시나리오 명세): 주문 등록 초당 60건까지 Saga 가 따라감, 병목은 주문 서비스 outbox 릴레이. Prometheus remote write 수신, 「OpsTalk 부하 테스트」 대시보드. 11 9장 설정·9.2, 12 33c, 루트 README 검증. |
 | v1.3.0 | 2026-12-21 | 15 부하 테스트 시나리오 추가(`test/33c-load-k6` 의 시나리오 부분). 질문 Q1~Q5, 병목 가설 H1~H6, 시나리오 L0~L6(설정 실험 E1~E5), 목표치(제안), 측정 SQL, k6 골격, 결과 기록표. 명세 목록에 15. |
 | v1.2.0 | 2026-12-21 | 지표 수집 2단계(`feat/33b-saga-metrics`). 직접 만든 지표 4개: 주문 Saga 시간(`opstalk.order.saga`), 미발행 outbox 수·가장 오래 기다린 시간(common `OutboxMetrics`), 확인 카드 실행 시간(`opstalk.action.execution`). 「OpsTalk Kafka·Saga」 대시보드(Kafka 컨슈머 지연, LLM 시간·토큰 포함). 11 9.1, 12 33b. |

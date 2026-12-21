@@ -1,5 +1,5 @@
 // L2 단계 증가: 초당 10 → 20 → … 건 주문 등록, 단계마다 10초 올리고 2분 유지 (docs/performance.md 2장)
-// 중단 기준(감시 시나리오가 10초마다 Prometheus 로 확인): 미발행 outbox 대기 10초, 주문 경로 p95 1초, 5xx 1%
+// 중단 기준(감시 시나리오가 10초마다 Prometheus 로 확인): 미발행 outbox 대기 10초, 주문 경로 p95 1초, 5xx 1%, Saga p95 10초
 import exec from 'k6/execution';
 import { sleep } from 'k6';
 import { login, createOrder, getStock, receive, promValue } from '../lib/api.js';
@@ -50,6 +50,12 @@ const RULES = [
     '주문 등록 p95 1초 초과',
     'histogram_quantile(0.95, sum by (le) (rate(spring_cloud_gateway_requests_seconds_bucket{routeId="order",httpMethod="POST"}[1m])))',
     1,
+  ],
+  [
+    // 릴레이 개선 뒤 outbox 는 비어 있는데 소비가 밀려 Saga 만 길어지는 경우 (docs/performance.md 5.3)
+    'Saga p95 10초 초과',
+    'histogram_quantile(0.95, sum by (le) (rate(opstalk_order_saga_seconds_bucket[1m])))',
+    10,
   ],
   [
     '주문 등록 5xx 1% 초과',
