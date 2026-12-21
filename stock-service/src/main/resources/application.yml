@@ -40,7 +40,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus   # prometheus: Prometheus 가 15초마다 수집 (docs/11 9장)
+  metrics:
+    tags:
+      application: ${spring.application.name}   # 모든 지표에 서비스 이름
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true          # p50·p95·p99 를 Prometheus 에서 계산
 
 logging:
   pattern:

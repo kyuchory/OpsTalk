@@ -34,6 +34,7 @@ OpsTalk 을 만들면서 내린 주요 결정과 그 이유입니다. 각 기록
 | [0024](0024-keep-kafka-data.md) | Kafka 데이터는 볼륨에 보관 | 운영 | 채택 | 2026-12-16 |
 | [0025](0025-gateway-dns-cache-5s.md) | Gateway 는 서비스 주소를 최대 5초만 기억 | 운영 | 채택 | 2026-12-16 |
 | [0026](0026-demo-reset-keeps-policies.md) | 시연 초기화는 정책 문서와 임베딩을 남김 | 운영 | 채택 | 2026-12-16 |
+| [0027](0027-metrics-prometheus-grafana.md) | 성능 지표는 Micrometer → Prometheus → Grafana | 운영 | 채택 | 2026-12-21 |
 
 ## 새 결정 기록 쓰기
 
