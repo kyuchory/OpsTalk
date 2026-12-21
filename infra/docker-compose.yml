@@ -218,6 +218,7 @@ services:
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=7d       # 7일 넘은 지표는 지움
+      - --web.enable-remote-write-receiver     # k6 부하 테스트 결과를 받음 (load-test/run.sh)
     ports: ["9090:9090"]                       # http://localhost:9090 (쿼리 확인용)
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
