@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v1.1.0** · 기준일: 2026-12-21
+> 문서 버전: **v1.2.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -80,6 +80,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v1.2.0 | 2026-12-21 | 지표 수집 2단계(`feat/33b-saga-metrics`). 직접 만든 지표 4개: 주문 Saga 시간(`opstalk.order.saga`), 미발행 outbox 수·가장 오래 기다린 시간(common `OutboxMetrics`), 확인 카드 실행 시간(`opstalk.action.execution`). 「OpsTalk Kafka·Saga」 대시보드(Kafka 컨슈머 지연, LLM 시간·토큰 포함). 11 9.1, 12 33b. |
 | v1.1.0 | 2026-12-21 | 지표 수집 1단계(`chore/33a-metrics-infra`). 서비스 7개 `/actuator/prometheus`(application 태그, HTTP 히스토그램), compose `monitoring` profile 에 Prometheus·Grafana, 「OpsTalk 서비스 개요」 대시보드. 11 9장, ADR-0027, 12 33a~33c 추가와 `release/1.0.0` 체크, local-setup·루트 README 기술 스택. |
 | v1.0.0 | 2026-12-21 | 1.0.0 릴리스(`release/1.0.0`). 코드 버전을 Gradle `1.0.0`, 프론트 `1.0.0` 으로 맞춤. 문서 내용 변경 없음. |
 | v0.16.0 | 2026-12-21 | 루트 README 를 소개·기술 스택·아키텍처·핵심 흐름·설계 결정·검증·트러블슈팅·문서 순서로 다시 씀. 실행 방법(옛 1~9장)은 `local-setup.md` 로 옮김(장 번호 유지). `troubleshooting/` 추가: 원인을 찾아 고친 문제 9건(#11·#15·#24·#32·#33·#34·#39·#43)과 목록. demo-runbook·guide 의 루트 README 링크를 local-setup 으로. |

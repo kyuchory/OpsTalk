@@ -34,6 +34,9 @@ dependencies {
     compileOnly 'org.springframework:spring-jdbc'
     compileOnly 'org.springframework:spring-tx'
     compileOnly 'org.springframework.kafka:spring-kafka'
+    // 미발행 outbox 지표(33b): 서비스는 Actuator 로 이미 가짐 → 컴파일에만 사용
+    compileOnly 'io.micrometer:micrometer-core'
+    testImplementation 'io.micrometer:micrometer-core'
     // 실제 PostgreSQL·Kafka 로 검사 (Testcontainers, Docker 필요)
     testImplementation 'org.springframework:spring-jdbc'
     testImplementation 'org.springframework.kafka:spring-kafka'
