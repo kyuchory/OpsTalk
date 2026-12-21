@@ -501,6 +501,7 @@ opstalk:
     # batch-size: 100      # 한 번에 가져오는 미발행 행 수
     # send-timeout: 5s     # Kafka 전송 확인 대기. 넘으면 실패로 기록하고 다음 주기에 다시
     # retention: 7d        # 발행 끝난 행 보관 기간
+    # max-drain: 5s       # 배치가 가득 차면 쉬지 않고 이어 보내는 시간의 상한 (한 주기)
     # cleanup-cron: "0 0 4 * * *"
 ```
 
@@ -564,6 +565,7 @@ public void cleanup() {
 | 전송 성공 후 `published_at` 갱신 전에 서버 다운 | 재시작 후 같은 행을 다시 전송 → **중복 발행** → 수신 측 Inbox가 걸러냄 |
 | Kafka 다운 | 전송 실패, 행이 그대로 남음 → Kafka 복구 후 순서대로 발행 |
 | 실패 시 `break`하는 이유 | 앞 행을 건너뛰고 뒤 행을 보내면 같은 주문의 이벤트 순서가 뒤집힐 수 있음 |
+| 밀려 있음 (가져온 행이 `batch-size` 만큼 참) | 0.5초 쉬지 않고 바로 다음 배치를 보냄 (`drain()`). 덜 찬 배치가 나오거나 `max-drain`(5초)이 지나면 멈춤. 스케줄러 스레드 1개를 주문 타임아웃 검사 등과 나눠 쓰므로 상한을 둠 ([performance.md](performance.md) 5장) |
 
 ## 9. Kafka 설정 (common/kafka)
 

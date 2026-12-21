@@ -45,6 +45,7 @@ L4 의 출고·취소는 VU 가 3초 이상 전에 등록한 자기 주문에 �
 | 미발행 outbox 대기 | `max(opstalk_outbox_oldest_age_seconds)` | 10초 |
 | 주문 등록 p95 | gateway `order` 경로 POST, 최근 1분 | 1초 |
 | 주문 등록 5xx | 같은 경로, 최근 1분 | 1% |
+| Saga p95 | `opstalk_order_saga_seconds`, 최근 1분 | 10초 (소비가 밀려 outbox 는 비어도 Saga 가 길어지는 경우) |
 
 "버티는 처리량"은 처음 넘은 단계의 바로 앞 단계이다. k6 자신의 p95 는 테스트 시작부터 누적이라 단계 판단에 쓰지 않는다.
 

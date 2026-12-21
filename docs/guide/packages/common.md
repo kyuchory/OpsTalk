@@ -116,7 +116,7 @@
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
 | [`OutboxAppender`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxAppender.java) | class | `append(...)`: 보낼 이벤트를 현재 트랜잭션에서 `outbox` 테이블에 기록한다. 롤백되면 기록도 사라진다 |
-| [`OutboxRelay`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java) | class | 미발행 행을 id 순서로 잠가(`FOR UPDATE SKIP LOCKED`) 한 행씩 동기 전송하고 `published_at` 을 기록한다 |
+| [`OutboxRelay`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java) | class | 미발행 행을 id 순서로 잠가(`FOR UPDATE SKIP LOCKED`) 한 행씩 동기 전송하고 `published_at` 을 기록한다. 배치가 가득 차면 쉬지 않고 다음 배치를 보낸다(한 주기 최대 `max-drain`) |
 | [`OutboxCleanupScheduler`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxCleanupScheduler.java) | class | 매일 04시에 발행 후 보관 기간(기본 7일)이 지난 행을 지운다. 미발행 행은 지우지 않는다 |
 | [`OutboxProperties`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxProperties.java) | Properties | `opstalk.outbox.*` 설정 값 (아래 표) |
 | [`OutboxAutoConfiguration`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxAutoConfiguration.java) | AutoConfig | `opstalk.outbox.enabled: true` 인 서비스에 위 세 가지를 붙인다. Micrometer 가 있으면 `OutboxMetrics` 도 붙인다 |
@@ -130,6 +130,7 @@
 | `batch-size` | 100 | |
 | `send-timeout` | 5초 | |
 | `retention` | 7일 | |
+| `max-drain` | 5초 | 배치가 가득 차서 이어 보내는 한 주기의 상한. 스케줄러 스레드를 다른 `@Scheduled` 작업과 나눠 쓰기 때문 |
 | `poll-interval`, `cleanup-cron` | — | `OutboxProperties` 가 아니라 `@Scheduled` 가 직접 읽는다 |
 
 ## 3. `inbox/` — 수신 중복 막기

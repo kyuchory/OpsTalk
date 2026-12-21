@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v1.4.0** · 기준일: 2026-12-21
+> 문서 버전: **v1.5.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -61,7 +61,7 @@ docs/
 | 문서 | 내용 | 주로 보는 때 |
 |---|---|---|
 | [local-setup.md](local-setup.md) | 실행 방법, 포트, 확인 명령, 실행 중 문제 해결, 저장소 구조, 협업 규칙 (루트 README 에서 옮김) | 처음 띄울 때 |
-| [troubleshooting/](troubleshooting/README.md) | 원인을 찾아 고친 문제 9건: 증상 → 원인 → 해결 → 수정 전후 확인 | 비슷한 문제를 만났을 때 |
+| [troubleshooting/](troubleshooting/README.md) | 원인을 찾아 고친 문제 10건: 증상 → 원인 → 해결 → 수정 전후 확인 | 비슷한 문제를 만났을 때 |
 | [performance.md](performance.md) | k6 부하 측정: 환경, 시나리오, 단계별 요청·업무 TPS, 병목(주문 outbox 릴레이)과 개선 후보 | 성능을 말할 때, 릴레이를 고칠 때 |
 | [demo-runbook.md](demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 | 시연 전 |
 | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
@@ -83,12 +83,13 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v1.5.0 | 2026-12-21 | outbox 릴레이 개선(`feat/outbox-relay-drain`): 가득 찬 배치는 쉬지 않고 이어 보냄(`OutboxRelay.drain()`, 한 주기 최대 `max-drain` 5초). performance.md 5장(개선 후 L2: 초당 60 → 150건, 다음 병목은 리스너 1스레드), L2 중단 기준에 Saga p95 10초. 07 8.1·8.2, 패키지 안내서 common, 15 7장, 루트 README 검증, 트러블슈팅 10. |
 | v1.4.0 | 2026-12-21 | k6 부하 측정(`test/33c-load-k6`). `load-test/` 시나리오 4개(L1 기준선, L2 단계 증가와 중단 기준, L3 같은 품목 동시, L4 혼합), `performance.md` 추가(측정 결과, [15](15-load-test.md) 는 시나리오 명세): 주문 등록 초당 60건까지 Saga 가 따라감, 병목은 주문 서비스 outbox 릴레이. Prometheus remote write 수신, 「OpsTalk 부하 테스트」 대시보드. 11 9장 설정·9.2, 12 33c, 루트 README 검증. |
 | v1.3.0 | 2026-12-21 | 15 부하 테스트 시나리오 추가(`test/33c-load-k6` 의 시나리오 부분). 질문 Q1~Q5, 병목 가설 H1~H6, 시나리오 L0~L6(설정 실험 E1~E5), 목표치(제안), 측정 SQL, k6 골격, 결과 기록표. 명세 목록에 15. |
 | v1.2.0 | 2026-12-21 | 지표 수집 2단계(`feat/33b-saga-metrics`). 직접 만든 지표 4개: 주문 Saga 시간(`opstalk.order.saga`), 미발행 outbox 수·가장 오래 기다린 시간(common `OutboxMetrics`), 확인 카드 실행 시간(`opstalk.action.execution`). 「OpsTalk Kafka·Saga」 대시보드(Kafka 컨슈머 지연, LLM 시간·토큰 포함). 11 9.1, 12 33b. |
 | v1.1.0 | 2026-12-21 | 지표 수집 1단계(`chore/33a-metrics-infra`). 서비스 7개 `/actuator/prometheus`(application 태그, HTTP 히스토그램), compose `monitoring` profile 에 Prometheus·Grafana, 「OpsTalk 서비스 개요」 대시보드. 11 9장, ADR-0027, 12 33a~33c 추가와 `release/1.0.0` 체크, local-setup·루트 README 기술 스택. |
 | v1.0.0 | 2026-12-21 | 1.0.0 릴리스(`release/1.0.0`). 코드 버전을 Gradle `1.0.0`, 프론트 `1.0.0` 으로 맞춤. 문서 내용 변경 없음. |
-| v0.16.0 | 2026-12-21 | 루트 README 를 소개·기술 스택·아키텍처·핵심 흐름·설계 결정·검증·트러블슈팅·문서 순서로 다시 씀. 실행 방법(옛 1~9장)은 `local-setup.md` 로 옮김(장 번호 유지). `troubleshooting/` 추가: 원인을 찾아 고친 문제 9건(#11·#15·#24·#32·#33·#34·#39·#43)과 목록. demo-runbook·guide 의 루트 README 링크를 local-setup 으로. |
+| v0.16.0 | 2026-12-21 | 루트 README 를 소개·기술 스택·아키텍처·핵심 흐름·설계 결정·검증·트러블슈팅·문서 순서로 다시 씀. 실행 방법(옛 1~9장)은 `local-setup.md` 로 옮김(장 번호 유지). `troubleshooting/` 추가: 원인을 찾아 고친 문제 10건(#11·#15·#24·#32·#33·#34·#39·#43)과 목록. demo-runbook·guide 의 루트 README 링크를 local-setup 으로. |
 | v0.15.0 | 2026-12-17 | 문서 구조 정리 3단계 ②(`docs/guide-packages-2`). `guide/packages/` 에 common·재고·에이전트·Gateway·시뮬레이터 문서 추가(코드를 읽고 정리함, 담당자 확인 필요). 그림 2장(`stock-packages`·`agent-packages`). 검사 스크립트가 `kafka/Xxx` 처럼 폴더를 붙여 쓴 이름도 인정. 이로써 9개 모듈 307개 파일이 모두 문서에 있음. |
 | v0.14.0 | 2026-12-17 | 문서 구조 정리 3단계(`docs/guide-packages`). `guide/big-picture.md` → `guide/README.md` 로 옮기고 링크 15곳 수정(폴더마다 README 가 입구). `guide/packages/` 추가: 입구 문서(모듈 의존·계층 규칙·다른 모양 모듈), 주문·알림·readModel·프론트의 패키지별 파일 설명. 의존 화살표는 실제 `import` 를 세어 그림. 그림 5장(`module-deps`·`layer-rule`·`order-packages`·`notification-packages`·`frontend-packages`). `scripts/check-package-docs.py`(빠진 파일·깨진 링크·묶음 개수 검사, CI 미포함). common·재고·에이전트·Gateway·시뮬레이터는 다음 PR. |
 | v0.13.0 | 2026-12-17 | 문서 구조 정리 2단계(`docs/guide-services`). `guide/services/` 에 서비스 안내서 8개(주문·알림·readModel·프론트·재고·에이전트·Gateway·시뮬레이터)와 목차. 서비스마다 코드 지도, 클래스 단위 흐름, 주고받는 API·이벤트, 규칙, 테스트 지도. 재고·에이전트·Gateway·시뮬레이터는 코드를 읽고 정리함(담당자 확인 필요). 그림 9장 추가(`order-state`·`order-sequence`·`notification-sequence`·`readmodel-flow`·`frontend-structure`·`stock-sequence`·`agent-chat-sequence`·`agent-action-sequence`·`gateway-flow`, 원본 `diagrams/src/`). big-picture 7·8장에 링크. |
