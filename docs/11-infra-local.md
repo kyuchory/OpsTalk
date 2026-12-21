@@ -268,6 +268,7 @@ docker compose -f infra/docker-compose.yml --profile monitoring stop prometheus 
 | 데이터 소스·대시보드 | `infra/grafana/provisioning/`, `infra/grafana/dashboards/*.json` | 화면에서 고친 대시보드는 저장되지 않음. JSON 을 고친다 |
 | 서비스 쪽 | 각 `application.yml` `management` | `prometheus` 노출, `application` 태그, `http.server.requests` 히스토그램 |
 | 메모리 | compose `mem_limit` | 각 256MB |
+| 부하 테스트 결과 수신 | compose `prometheus.command` | `--web.enable-remote-write-receiver`. k6 가 결과를 보냄 ([load-test/](../load-test/README.md)) |
 
 대시보드 「OpsTalk 서비스 개요」 패널은 11개이다.
 
@@ -314,6 +315,16 @@ Gateway 의 notification·agent 경로는 SSE 가 섞여 있어 p95 패널에서
 | 주문 Saga | Saga 시간 p95·p50(결과별), Saga 처리 수 |
 | Outbox · Kafka | 미발행 outbox, 가장 오래 기다린 미발행 outbox, 컨슈머 지연, 소비 속도 |
 | 확인 카드 · AI | 확인 카드 실행 시간 p95, 실행 수(결과별), LLM 호출 평균 시간, LLM 토큰 |
+
+### 9.2 부하 테스트 대시보드 (33c)
+
+대시보드 「OpsTalk 부하 테스트」 패널은 8개이다. k6 부하 측정([performance.md](performance.md)) 중에 본다.
+
+| 묶음 | 패널 |
+|---|---|
+| 들어온 만큼 처리하나 | 주문 등록 vs Saga 처리 (초당), 미발행 outbox · 가장 오래 기다린 시간 |
+| 응답 시간 | 주문 등록 p95 (gateway), Saga 시간 p95, k6 가 본 응답 시간 p95 |
+| 부하 생성 · 자원 | k6 보낸 요청 · VU, 보내지 못한 요청, 주문 서비스 DB 커넥션 · CPU |
 
 > IDE 로 띄운 서비스는 수집하지 않는다. Prometheus 는 compose 서비스 이름으로만 수집한다.
 

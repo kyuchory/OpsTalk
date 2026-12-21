@@ -455,7 +455,7 @@ flowchart LR
 - [x] Saga 시간, 미발행 outbox, 확인 카드 실행 시간, Kafka 컨슈머 지연 + Kafka·Saga 대시보드
 
 #### `test/33c-load-k6` · 사람 1
-- [ ] k6 부하 시나리오(주문 등록 단계별, 같은 품목 동시, 출고·취소 혼합)와 측정 결과 문서
+- [x] k6 부하 시나리오(주문 등록 단계별, 같은 품목 동시, 출고·취소 혼합)와 측정 결과 문서 ([performance.md](performance.md), [load-test/](../load-test/README.md))
 
 ## 6. 매일·매주 같이 할 것
 
