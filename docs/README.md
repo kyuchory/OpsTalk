@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v1.3.0** · 기준일: 2026-12-21
+> 문서 버전: **v1.4.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -17,6 +17,7 @@ docs/
 ├── local-setup       운영: 로컬 실행·개발 방법
 ├── demo-runbook      운영: 시연 준비와 대처
 ├── troubleshooting/  운영: 원인을 찾아 고친 문제 사례
+├── performance       운영: k6 부하 측정 결과
 └── ddl/ diagrams/    자료
 ```
 
@@ -61,6 +62,7 @@ docs/
 |---|---|---|
 | [local-setup.md](local-setup.md) | 실행 방법, 포트, 확인 명령, 실행 중 문제 해결, 저장소 구조, 협업 규칙 (루트 README 에서 옮김) | 처음 띄울 때 |
 | [troubleshooting/](troubleshooting/README.md) | 원인을 찾아 고친 문제 9건: 증상 → 원인 → 해결 → 수정 전후 확인 | 비슷한 문제를 만났을 때 |
+| [performance.md](performance.md) | k6 부하 측정: 환경, 시나리오, 단계별 요청·업무 TPS, 병목(주문 outbox 릴레이)과 개선 후보 | 성능을 말할 때, 릴레이를 고칠 때 |
 | [demo-runbook.md](demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 | 시연 전 |
 | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
 | [diagrams/](diagrams/) | 그림 PNG·SVG. 원본은 `diagrams/src/*.html` (diagram-design 으로 그림, 브라우저로 열어 확인) | 발표·문서 |
@@ -81,6 +83,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v1.4.0 | 2026-12-21 | k6 부하 측정(`test/33c-load-k6`). `load-test/` 시나리오 4개(L1 기준선, L2 단계 증가와 중단 기준, L3 같은 품목 동시, L4 혼합), `performance.md` 추가(측정 결과, [15](15-load-test.md) 는 시나리오 명세): 주문 등록 초당 60건까지 Saga 가 따라감, 병목은 주문 서비스 outbox 릴레이. Prometheus remote write 수신, 「OpsTalk 부하 테스트」 대시보드. 11 9장 설정·9.2, 12 33c, 루트 README 검증. |
 | v1.3.0 | 2026-12-21 | 15 부하 테스트 시나리오 추가(`test/33c-load-k6` 의 시나리오 부분). 질문 Q1~Q5, 병목 가설 H1~H6, 시나리오 L0~L6(설정 실험 E1~E5), 목표치(제안), 측정 SQL, k6 골격, 결과 기록표. 명세 목록에 15. |
 | v1.2.0 | 2026-12-21 | 지표 수집 2단계(`feat/33b-saga-metrics`). 직접 만든 지표 4개: 주문 Saga 시간(`opstalk.order.saga`), 미발행 outbox 수·가장 오래 기다린 시간(common `OutboxMetrics`), 확인 카드 실행 시간(`opstalk.action.execution`). 「OpsTalk Kafka·Saga」 대시보드(Kafka 컨슈머 지연, LLM 시간·토큰 포함). 11 9.1, 12 33b. |
 | v1.1.0 | 2026-12-21 | 지표 수집 1단계(`chore/33a-metrics-infra`). 서비스 7개 `/actuator/prometheus`(application 태그, HTTP 히스토그램), compose `monitoring` profile 에 Prometheus·Grafana, 「OpsTalk 서비스 개요」 대시보드. 11 9장, ADR-0027, 12 33a~33c 추가와 `release/1.0.0` 체크, local-setup·루트 README 기술 스택. |
