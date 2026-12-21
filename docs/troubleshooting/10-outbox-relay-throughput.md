@@ -1,6 +1,6 @@
 # 10. 주문이 초당 60건을 넘으면 확정이 몇 초씩 늦어진다
 
-> 분야: 성능 · 서비스: 주문 (common outbox, 재고에도 적용) · 해결: `feat/outbox-relay-drain` (2026-12-21) · 측정: [performance.md](../performance.md) 4·5장 · 코드: [`OutboxRelay`](../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java)
+> 분야: 성능 · 서비스: 주문 (common outbox, 재고에도 적용) · 해결: [#55](https://github.com/kyuchory/OpsTalk/pull/55) (2026-12-21) · 측정: [performance.md](../performance.md) 4·5장 · 코드: [`OutboxRelay`](../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java)
 
 ## 0. 한눈에 보기
 
