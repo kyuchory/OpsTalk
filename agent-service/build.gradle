@@ -6,12 +6,16 @@ dependencies {
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
 
-    // Spring AI: 채팅 = Claude, 임베딩 = OpenAI, 벡터 DB = pgvector (docs/08-agent-ai.md)
-    implementation 'org.springframework.ai:spring-ai-starter-model-anthropic'
+    // Spring AI: 채팅·임베딩 = OpenAI (키 하나), 벡터 DB = pgvector (docs/08-agent-ai.md)
     implementation 'org.springframework.ai:spring-ai-starter-model-openai'
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'
 
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:postgresql'
+}
+
+// ActionCardContractTest 는 docs/06 을 읽으므로 문서 변경 시 다시 실행
+tasks.named('test') {
+    inputs.file(rootProject.file('docs/06-api-spec.md')).withPropertyName('contractDocs').withPathSensitivity(PathSensitivity.RELATIVE)
 }

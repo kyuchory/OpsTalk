@@ -1,10 +1,53 @@
-// 공통 라이브러리 (실행 X): 이벤트 봉투, Outbox, Inbox, 멱등성, 공통 에러/traceId
-// 실제 구현은 feat/03~05 브랜치에서 채웁니다. (docs/12-branch-plan.md)
+// 공통 라이브러리 (실행 X): 이벤트 계약, 공통 에러 형식, Outbox·Inbox·멱등성(04~06 브랜치)
 plugins {
     id 'java-library'
+    id 'java-test-fixtures'   // EventFixtures: 서비스 테스트에서 testFixtures(project(':common')) 로 사용
 }
 
 dependencies {
-    // 서비스들이 공통으로 쓰게 될 의존성은 여기서 api 로 노출합니다.
+    // 이벤트 봉투·페이로드 JSON 변환 (서비스에 그대로 노출)
+    api 'com.fasterxml.jackson.core:jackson-databind'
+    api 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    // 자동 설정, Kafka 레코드 타입: 서비스가 이미 가진 의존성을 컴파일에만 사용
     compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
+    compileOnly 'org.apache.kafka:kafka-clients'
+    testImplementation 'org.apache.kafka:kafka-clients'
+
+    // 공통 웹 처리(05): 서블릿 서비스는 spring-boot-starter-web 을 이미 가짐 → 컴파일에만 사용
+    compileOnly 'org.springframework.boot:spring-boot'
+    compileOnly 'org.springframework:spring-webmvc'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'
+    compileOnly 'org.slf4j:slf4j-api'
+    // 멱등성(06): JPA 서비스는 spring-jdbc·spring-tx 를 이미 가짐
+    compileOnly 'org.springframework:spring-jdbc'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testRuntimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Outbox·Inbox·Kafka 공통 설정(04): 주문·재고·알림·프로젝터가 이미 가진 의존성 → 컴파일에만 사용
+    compileOnly 'org.springframework:spring-jdbc'
+    compileOnly 'org.springframework:spring-tx'
+    compileOnly 'org.springframework.kafka:spring-kafka'
+    // 실제 PostgreSQL·Kafka 로 검사 (Testcontainers, Docker 필요)
+    testImplementation 'org.springframework:spring-jdbc'
+    testImplementation 'org.springframework.kafka:spring-kafka'
+    testImplementation 'org.postgresql:postgresql'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.awaitility:awaitility'
+}
+
+// 계약 테스트(EventContractTest, ErrorCodeContractTest)는 docs 를 읽으므로,
+// 문서만 바뀌어도 테스트가 다시 돌도록 입력으로 등록합니다.
+tasks.named('test') {
+    inputs.files(rootProject.files('docs/04-event-contract.md', 'docs/06-api-spec.md', 'docs/ddl/common-tables.sql'))
+            .withPropertyName('contractDocs')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
 }

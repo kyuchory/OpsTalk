@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>모듈 의존</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f8f9fa; --color-ink: #212529; --color-muted: #495057; --color-accent: #e8590c;
+      --font-sans: 'Geist', 'Noto Sans KR', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1232px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Dependency · gradle modules</p>
+    <h1>모듈 의존</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1232 492" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="module-deps-title module-deps-desc">
+        <title id="module-deps-title">모듈 의존</title>
+        <desc id="module-deps-desc">주문·재고·알림·readModel·에이전트·Gateway·시뮬레이터 일곱 모듈이 모두 common 모듈 하나에만 의존하고, common 은 event, outbox, inbox, idempotency, web, kafka, trace 패키지로 나뉜다.</desc>
+        <defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polygon points="0 0, 8 3, 0 6" fill="#495057"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8590c"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3b5bdb"/></marker>
+<marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#495057" stroke-width="1.2"/></marker>
+</defs>
+        <rect width="100%" height="100%" fill="#f8f9fa"/>
+        <path d="M112,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M280,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M448,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M616,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M784,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M952,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M1120,152 V264" fill="none" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="120" y="202" width="76" height="12" rx="2" fill="#f8f9fa"/><text x="158" y="211" fill="#495057" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" text-anchor="middle">implementation</text>
+        <rect x="40" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="40" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="48" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="66" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="112" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">주문</text><text x="112" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">order-service</text>
+        <rect x="208" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="208" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="216" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="234" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="280" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">재고</text><text x="280" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">stock-service</text>
+        <rect x="376" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="376" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="384" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="402" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="448" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">알림</text><text x="448" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">notification-service</text>
+        <rect x="544" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="544" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="552" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="570" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="616" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">readModel</text><text x="616" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">readmodel-projector</text>
+        <rect x="712" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="712" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="720" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="738" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="784" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">에이전트</text><text x="784" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agent-service</text>
+        <rect x="880" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="880" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="888" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="906" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="952" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Gateway</text><text x="952" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">gateway</text>
+        <rect x="1048" y="80" width="144" height="72" rx="6" fill="#f8f9fa"/><rect x="1048" y="80" width="144" height="72" rx="6" fill="#ffffff" stroke="#212529" stroke-width="1"/><rect x="1056" y="86" width="36" height="12" rx="2" fill="none" stroke="#212529" stroke-opacity="0.4" stroke-width="0.8"/><text x="1074" y="95" fill="#212529" fill-opacity="0.8" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">MODULE</text><text x="1120" y="122" fill="#212529" font-size="12" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">시뮬레이터</text><text x="1120" y="138" fill="#495057" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">simulator</text>
+        <rect x="40" y="264" width="1152" height="120" rx="6" fill="#f8f9fa"/><rect x="40" y="264" width="1152" height="120" rx="6" fill="rgba(232,89,12,0.08)" stroke="#e8590c" stroke-width="1.2"/><text x="56" y="290" fill="#212529" font-size="13" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">common</text><text x="128" y="290" fill="#495057" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">공유 계약과 신뢰성 장치. 서비스끼리는 코드 의존이 없고 모두 이 모듈만 씀</text>
+        <rect x="56" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="130" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">event/</text><text x="130" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">봉투·페이로드·enum</text>
+        <rect x="216" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="290" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">outbox/</text><text x="290" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">발행 기록·릴레이</text>
+        <rect x="376" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="450" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">inbox/</text><text x="450" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">중복 수신 차단</text>
+        <rect x="536" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="610" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">idempotency/</text><text x="610" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">API 멱등 키</text>
+        <rect x="696" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="770" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">web/</text><text x="770" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">에러 형식·운영자</text>
+        <rect x="856" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="930" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">kafka/</text><text x="930" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">리스너 설정</text>
+        <rect x="1016" y="308" width="148" height="56" rx="4" fill="#ffffff" stroke="rgba(33,37,41,0.20)" stroke-width="0.8"/><text x="1090" y="330" fill="#212529" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">trace/</text><text x="1090" y="349" fill="#495057" font-size="10" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">traceId</text>
+        <text x="40" y="420" fill="#868e96" font-size="11" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">서비스끼리는 HTTP·Kafka 로만 연결됨 (전체 안내서 3장). 프론트엔드는 Gradle 모듈이 아니며 Gateway 로만 연결.</text>
+        <line x1="40" y1="444" x2="1192" y2="444" stroke="rgba(33,37,41,0.10)" stroke-width="0.8"/><text x="40" y="464" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text><line x1="128" y1="461" x2="156" y2="461" stroke="#495057" stroke-width="1.2" marker-end="url(#arrow)"/><text x="164" y="464" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">GRADLE DEPENDENCY</text><rect x="298" y="455" width="16" height="12" rx="2" fill="rgba(232,89,12,0.08)" stroke="#e8590c" stroke-width="1.2"/><text x="328" y="464" fill="#495057" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">SHARED MODULE</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

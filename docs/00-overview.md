@@ -34,6 +34,8 @@
 
 ## 4. 확정 결정 사항
 
+> 결정마다 맥락·검토한 대안·대가는 [결정 기록(ADR)](adr/README.md)에 있습니다. 이 표는 요약입니다.
+
 | # | 항목 | 결정 | 이유 |
 |---|---|---|---|
 | D1 | 서비스 간 통신 | 상태 변경은 Kafka 이벤트, 현재 값 조회는 REST | 장애 격리, 구독자 확장 시 발행자 무변경 |
@@ -43,8 +45,8 @@
 | D5 | 이벤트 수신 | `processed_events`로 eventId 중복 제거 + 상태 검사 | 최소 1회 전달(at-least-once) 대응 |
 | D6 | 조회 | 단건 최신 값은 서비스 API, 목록·집계는 readModel | 원본 부하 분리, 서비스 경계를 넘는 JOIN |
 | D7 | AI 역할 | 조회 + 작업 제안. 실행은 운영자 확인 후 서비스 API로만 | LLM 오판이 곧바로 데이터 변경으로 이어지지 않게 |
-| D8 | LLM / 에이전트 | Claude, Spring AI | 팀 결정 |
-| D9 | 임베딩 | OpenAI `text-embedding-3-small` (1536차원) | Claude는 임베딩 미제공 |
+| D8 | LLM / 에이전트 | OpenAI `gpt-4.1-mini`(기본), Spring AI | 팀 결정 (Claude → OpenAI 변경: 키 하나로 채팅·임베딩) |
+| D9 | 임베딩 | OpenAI `text-embedding-3-small` (1536차원) | 채팅과 같은 OpenAI 키 사용 |
 | D10 | 벡터 DB | PostgreSQL + pgvector (Spring AI PgVectorStore) | DB 서버 하나로 통일 |
 | D11 | LLM의 SQL 생성 | 하지 않음. 미리 작성한 조회 도구만 사용 | 위험한 쿼리 방지 |
 | D12 | 주문 단위 | 1주문 = 1품목 | 부분 예약·부분 출고 문제 제거 |

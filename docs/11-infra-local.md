@@ -18,8 +18,11 @@
 |---|---|
 | 백엔드 7개 | **루트 `Dockerfile` 하나를 공유**. compose가 `build.args.MODULE`로 모듈 지정 → 1단계 JDK 21에서 `./gradlew :<모듈>:bootJar`, 2단계 JRE 21에서 `app.jar` 실행. Gradle 캐시는 BuildKit 캐시 마운트로 재사용 |
 | 프론트 | `frontend/Dockerfile`: Node 22로 빌드 → Nginx 서빙(:3000), `/api/**`는 gateway로 프록시(SSE 위해 버퍼링 끔) |
-| 기동 순서 | 앱 서비스마다 actuator healthcheck. postgres·kafka healthy → kafka-init 완료 → 서비스 → 전부 healthy → gateway → frontend |
-| 메모리 | 서비스마다 `JAVA_TOOL_OPTIONS=-Xmx320m`. 전체 약 3GB, Docker Desktop 6GB 이상 권장 |
+| 기동 순서 | 앱 서비스마다 actuator healthcheck. postgres·kafka healthy → kafka-init 완료 → 서비스 → 전부 healthy(readmodel-projector 포함: 현황 화면이 읽는 테이블을 만듦) → gateway → frontend(Nginx healthcheck) |
+| 데이터 보관 | postgres `pgdata`, kafka `kafkadata` 볼륨. `down` 은 유지, `down -v` 는 둘 다 삭제. 한쪽만 지우면 DB 와 이벤트·오프셋이 어긋나므로 항상 같이 지움 |
+| Nginx → gateway | `resolver 127.0.0.11` 로 10초마다 이름을 다시 찾음. gateway 만 다시 만들어 IP 가 바뀌어도 502 가 나지 않음 |
+| gateway → 서비스 | 서비스 IP 를 최대 5초만 기억함(`services.dns-cache-ttl`). Docker DNS 의 TTL 은 600초라, 그대로 두면 여러 서비스를 껐다 켜 IP 가 바뀌었을 때 최대 10분 동안 503 |
+| 메모리 | 서비스마다 `JAVA_TOOL_OPTIONS=-Xmx320m`, kafka 힙 512m, kafka-ui 256m. 전체 약 3.2GB(2026-12-15 측정), Docker Desktop 6GB 이상 권장 |
 | 외부 포트 | gateway 8080, frontend 3000, postgres 5432, kafka 9092, kafka-ui 8090. 서비스 개별 포트는 Docker에서 열지 않음 |
 
 ## 2. 환경 변수 (`infra/.env`, git 제외 / `.env.example`만 커밋)
@@ -34,12 +37,13 @@ AGENT_DB_PASSWORD=agent_pw
 PROJECTOR_DB_PASSWORD=projector_pw
 
 # AI
-ANTHROPIC_API_KEY=
-ANTHROPIC_MODEL=
-OPENAI_API_KEY=
+OPENAI_API_KEY=          # 채팅·임베딩 공용
+OPENAI_CHAT_MODEL=gpt-4.1-mini
+# OPENAI_BASE_URL=https://gms.ssafy.io/gmsapi/api.openai.com   # 선택: SSAFY GMS 키를 쓸 때
 
 # 인증
 JWT_SECRET=change-me-to-32-bytes-or-longer-secret
+# 선택: AUTH_COOKIE_SECURE, OPERATOR1_PASSWORD_HASH, OPERATOR2_PASSWORD_HASH (있을 때만 gateway 에 전달)
 ```
 
 API 키는 절대 커밋하지 않습니다. `.gitignore`에 `infra/.env`, `**/application-local.yml`을 넣습니다.
@@ -80,6 +84,10 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"  # 토픽은 스크립트로만 생성 (오타 토픽 방지)
       KAFKA_LOG_RETENTION_HOURS: 168            # 7일
+      KAFKA_LOG_DIRS: /var/lib/kafka/data       # 기본값은 컨테이너 안 /tmp 라 down 하면 사라짐
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
       interval: 10s
@@ -115,7 +123,7 @@ services:
       kafka-init: { condition: service_completed_successfully }
 
   # stock-service, notification-service, readmodel-projector 도 같은 형태
-  # agent-service 는 ANTHROPIC_API_KEY, ANTHROPIC_MODEL, OPENAI_API_KEY, 주문·재고 URL 추가
+  # agent-service 는 OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_CHAT_MODEL, 주문·재고 URL 추가
   # simulator 는 DB·Kafka 없이 주문·재고 URL만
 
   gateway:
@@ -129,7 +137,7 @@ services:
       ORDER_SERVICE_URL: http://order-service:8081   # 나머지 서비스 URL도 같은 방식
     depends_on:                                 # 모든 서비스가 healthy 된 뒤 기동
       order-service: { condition: service_healthy }
-      # ... stock, notification, agent, simulator
+      # ... stock, notification, agent, simulator, readmodel-projector
 
   frontend:
     profiles: ["app"]
@@ -140,6 +148,7 @@ services:
 
 volumes:
   pgdata:
+  kafkadata:
 ```
 
 ## 4. Kafka 토픽 생성 (`infra/kafka/create-topics.sh`)
@@ -187,18 +196,23 @@ logging:
 # gateway/src/main/resources/application.yml
 auth:
   jwt:
-    secret: ${JWT_SECRET}
-    ttl: PT8H
+    secret: ${JWT_SECRET:...}                 # 32바이트 이상 (짧으면 Gateway 가 뜨지 않음)
+    ttl: PT8H                                 # 토큰·쿠키 유효 기간
+  cookie-secure: ${AUTH_COOKIE_SECURE:false}  # https 배포면 true
   operators:                                  # 범위상 설정 파일 기반 (회원 관리 없음)
     - id: 1
       username: operator1
       name: 김운영
-      password-hash: "{bcrypt}$2a$10$..."     # BCrypt 해시만 저장
+      password-hash: ${OPERATOR1_PASSWORD_HASH:{bcrypt}$2a$10$...}   # BCrypt 해시만 저장
     - id: 2
       username: operator2
       name: 이물류
-      password-hash: "{bcrypt}$2a$10$..."
+      password-hash: ${OPERATOR2_PASSWORD_HASH:{bcrypt}$2a$10$...}
 ```
+
+- 로컬·시연 기본 비밀번호는 두 계정 모두 `opstalk1234` 입니다. 시연 외 환경에서는 환경변수(`infra/.env`)로 해시를 바꿉니다. 해시에 `$` 가 있으므로 작은따옴표로 감쌉니다.
+- 해시 만들기: `htpasswd -bnBC 10 "" 새비밀번호 | tr -d ':\n' | sed 's/^\$2y/$2a/'` → 앞에 `{bcrypt}` 를 붙여 넣습니다.
+- 로그인 확인: `curl -c cj.txt -H 'Content-Type: application/json' -d '{"username":"operator1","password":"opstalk1234"}' localhost:8080/api/auth/login` → 이후 `curl -b cj.txt localhost:8080/api/stocks/A-100`
 
 ## 7. 자주 쓰는 확인 명령
 

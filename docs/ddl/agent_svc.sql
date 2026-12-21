@@ -38,9 +38,10 @@ CREATE TABLE pending_action (
                                       'FAILED', 'REJECTED', 'EXPIRED')),
     version         INT         NOT NULL DEFAULT 0,   -- JPA @Version (낙관적 락: 더블클릭·동시 확인 방지)
     expires_at      TIMESTAMPTZ NOT NULL,             -- 제안 후 5분
-    confirmed_by    BIGINT,
-    confirmed_at    TIMESTAMPTZ,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+    confirmed_by    BIGINT,                           -- 확인·거절한 운영자
+    confirmed_at    TIMESTAMPTZ,                      -- 확인·거절 시각. 실패 재시도 때 갱신 (EXECUTING 잔류 판단 기준)
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    basis           JSONB       NOT NULL DEFAULT '[]' -- 정책 근거 [{"source":"재고 부족 처리 기준","section":"3. 재처리 우선순위"}] (V2, 22a)
 );
 CREATE INDEX idx_action_status_expires ON pending_action (status, expires_at);
 

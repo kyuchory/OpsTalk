@@ -26,6 +26,11 @@ spring:
       group-id: notification-service
       auto-offset-reset: earliest
 
+notification:
+  stream-timeout: PT30M            # SSE 연결 유지. 지나면 끊고 브라우저가 재연결 (docs/06 5장)
+  heartbeat-interval: PT25S        # 하트비트 주석 주기
+  replay-limit: 100                # 재연결 때 다시 보내는 최근 알림 최대 개수
+
 management:
   endpoints:
     web:

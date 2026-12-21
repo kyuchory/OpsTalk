@@ -106,6 +106,8 @@ public class StockProjection {
 }
 ```
 
+> **구현(10)**: 위 코드와 규칙은 같고 구조만 나눴습니다. SQL은 `infra/OrderStatusRepository`·`StockSnapshotRepository`, Inbox·분기는 `application/OrderProjection`·`StockProjection`, 구독은 `ReadModelEventListener`(두 토픽 한 리스너, 토픽으로 분기). 주문 페이로드는 `JsonNode` 대신 계약 record(`OrderCreatedPayload` 등)로 읽습니다.
+
 ## 5. 조회 쿼리 (에이전트 `ReadModelQueries`)
 
 ```sql
@@ -116,7 +118,8 @@ SELECT o.order_id, o.customer_name, o.customer_grade, o.sku, o.product_name,
   LEFT JOIN readmodel.stock_snapshot s ON s.sku = o.sku
  WHERE o.status = 'STOCK_SHORT'
    AND (:sku IS NULL OR o.sku = :sku)
- ORDER BY (o.customer_grade = 'PRIORITY') DESC, o.created_at;   -- 정책 3항 순서
+ ORDER BY (o.customer_grade = 'PRIORITY') DESC, o.created_at, o.order_id   -- 정책 3항 순서
+ LIMIT 50;                                                        -- LLM 에 보내는 양 제한
 
 -- summarize_stock_short: 품목별 보류 건수·수량 vs 가용
 SELECT o.sku, MAX(o.product_name) AS product_name,
@@ -126,7 +129,7 @@ SELECT o.sku, MAX(o.product_name) AS product_name,
   LEFT JOIN readmodel.stock_snapshot s ON s.sku = o.sku
  WHERE o.status = 'STOCK_SHORT'
  GROUP BY o.sku
- ORDER BY short_qty DESC;
+ ORDER BY short_qty DESC, o.sku;
 
 -- list_stock
 SELECT sku, product_name, on_hand, reserved, available, updated_at
@@ -137,7 +140,7 @@ SELECT sku, product_name, on_hand, reserved, available, updated_at
 
 ## 6. 초기 상태와 재구축
 
-- **초기 재고**: SQL 시드로 수량을 바로 넣으면 이벤트가 없어서 readModel에 재고가 생기지 않습니다. 그래서 Flyway 시드는 `stock.on_hand = 0`으로만 만들고, 초기 수량은 **`dev` 프로필의 시드 러너가 재고 서비스 입고 로직으로** 넣습니다. 입고 로직이 StockReceived를 발행하므로 readModel도 함께 채워집니다. 시드 러너는 `stock_receipt`가 비어 있을 때만 실행합니다.
+- **초기 재고**: SQL 시드로 수량을 바로 넣으면 이벤트가 없어서 readModel에 재고가 생기지 않습니다. 그래서 Flyway 시드는 `stock.on_hand = 0`으로만 만들고, 초기 수량은 **시드 러너(`StockSeedRunner`, `stock.seed.enabled` 기본 켜짐·테스트에서 끔)가 재고 서비스 입고 로직으로** 넣습니다. 입고 로직이 StockReceived를 발행하므로 readModel도 함께 채워집니다. 시드 러너는 `stock_receipt`가 비어 있을 때만 실행합니다.
 - **재구축 절차** (조회 테이블 구조를 바꿨을 때)
   1. 프로젝터 중지
   2. `TRUNCATE order_status, stock_snapshot, processed_events;`

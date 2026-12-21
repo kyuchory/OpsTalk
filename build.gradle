@@ -2,6 +2,7 @@
 plugins {
     id 'org.springframework.boot' version '3.5.7' apply false
     id 'io.spring.dependency-management' version '1.1.7' apply false
+    id 'com.diffplug.spotless' version '7.2.1' apply false
 }
 
 ext {
@@ -11,7 +12,7 @@ ext {
 
 allprojects {
     group = 'com.opstalk'
-    version = '0.1.0-SNAPSHOT'
+    version = '1.0.0'
 
     repositories {
         mavenCentral()
@@ -21,12 +22,29 @@ allprojects {
 subprojects {
     apply plugin: 'java'
     apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.spotless'
+
+    // 코드 포맷 강제 (docs/14-code-convention.md 0장)
+    // 고치기: ./gradlew spotlessApply  /  검사: ./gradlew build 에 포함 (spotlessCheck)
+    spotless {
+        java {
+            target 'src/*/java/**/*.java'
+            googleJavaFormat('1.28.0').aosp().reflowLongStrings()   // AOSP = 들여쓰기 4칸
+            removeUnusedImports()
+            formatAnnotations()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
 
     java {
         toolchain {
             languageVersion = JavaLanguageVersion.of(21)
         }
     }
+
+    // Boot BOM 의 Testcontainers 1.21.3 은 Docker API 1.32 로 접속해 Docker 29+ 에서 거부됨 → 1.21.4 로 올림
+    ext['testcontainers.version'] = '1.21.4'
 
     dependencyManagement {
         imports {
@@ -56,13 +74,14 @@ subprojects {
     }
 }
 
-// 실행 가능한 서비스 모듈 (common 제외)에 공통 적용
-configure(subprojects.findAll { it.name != 'common' }) {
+// 실행 가능한 서비스 모듈 (common, e2e-test 제외)에 공통 적용
+configure(subprojects.findAll { !(it.name in ['common', 'e2e-test']) }) {
     apply plugin: 'org.springframework.boot'
 
     dependencies {
         implementation project(':common')
         implementation 'org.springframework.boot:spring-boot-starter-actuator'
+        testImplementation testFixtures(project(':common'))   // EventFixtures (docs/13 7.1)
     }
 
     // 실행 jar 이름을 app.jar 로 고정 (Dockerfile 에서 사용)

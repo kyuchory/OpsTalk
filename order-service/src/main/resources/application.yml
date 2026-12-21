@@ -26,6 +26,17 @@ spring:
       group-id: order-service
       auto-offset-reset: earliest
 
+opstalk:
+  idempotency:
+    enabled: true                  # idempotency_record 테이블 있음 (V1). 주문 등록·명령 API 🔑
+  outbox:
+    enabled: true                  # 주문 이벤트 발행 (outbox 테이블 V1, 릴레이 0.5초)
+
+order:
+  pending-timeout: PT10M           # PENDING 이 이만큼 지나면 TIMEOUT (docs/12 16)
+  timeout:
+    scan-interval: 1m              # 타임아웃 스캔 주기
+
 management:
   endpoints:
     web:

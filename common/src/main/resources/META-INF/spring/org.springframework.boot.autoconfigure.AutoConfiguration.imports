@@ -1,0 +1,6 @@
+com.opstalk.common.event.EventAutoConfiguration
+com.opstalk.common.web.WebAutoConfiguration
+com.opstalk.common.idempotency.IdempotencyAutoConfiguration
+com.opstalk.common.inbox.InboxAutoConfiguration
+com.opstalk.common.outbox.OutboxAutoConfiguration
+com.opstalk.common.kafka.CommonKafkaAutoConfiguration

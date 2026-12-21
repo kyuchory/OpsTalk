@@ -1,0 +1,9 @@
+# 테스트 프로필: DB 는 Testcontainers 가 띄움 (@ServiceConnection)
+spring:
+  datasource:
+    hikari:
+      schema: stock_svc            # 실제 stock_user 처럼 search_path = stock_svc
+
+stock:
+  seed:
+    enabled: false                 # 테스트는 빈 재고에서 시작

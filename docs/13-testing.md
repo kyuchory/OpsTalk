@@ -13,7 +13,7 @@
 | Saga | 다중 서비스 통합 | 두 서비스 컨텍스트 or compose | 등록 → CONFIRMED |
 | API 계약 | 슬라이스 | `@WebMvcTest`, MockMvc | 에러 JSON 형식, 헤더 필수 |
 | 에이전트 도구 | 단위 | 클라이언트 목 | 제안 시 상태 안 맞는 주문 제외 |
-| LLM 대화 | 수동 + 고정 시나리오 | 실제 Claude | 시연 대화 10개 점검표 |
+| LLM 대화 | 수동 + 고정 시나리오 | 실제 OpenAI | 시연 대화 10개 점검표 |
 
 ## 2. Testcontainers 공통 베이스
 
@@ -74,6 +74,30 @@ HAVING s.reserved <> COALESCE(SUM(r.quantity) FILTER (WHERE r.status = 'RESERVED
 -- 2) 미발행 outbox 없음 (테스트 종료 시점)
 SELECT count(*) FROM order_svc.outbox WHERE published_at IS NULL;   -- 0
 ```
+
+### 3.1 E2E 실행 (S1~S10 은 15, S11~S15·장애는 31)
+
+S1~S15 와 장애 시나리오는 `e2e-test` 모듈이 **실행 중인 전체 서비스**에 대고 확인합니다. Gateway API 로 주문·입고·출고·취소를 하고, 불변식은 DB 에 직접 SQL 로 검사합니다.
+
+```bash
+docker compose -f infra/docker-compose.yml --profile app up -d --build   # 전체 기동
+./gradlew :e2e-test:test -Pe2e                                           # 전부
+./gradlew :e2e-test:test -Pe2e --tests '*SagaCheckpointE2ETest'          # 하나만
+```
+
+| 클래스 | 시나리오 | 재현 방법 |
+|---|---|---|
+| `SagaCheckpointE2ETest` | S1~S10 | API 만 사용 |
+| `EventDeliveryE2ETest` | S12, S13 | outbox 를 미발행으로 되돌려 같은 eventId 재전송 / 옛 입고 이벤트를 새 eventId 로 늦게 전송. 발행은 실제 릴레이가 함 |
+| `ActionConfirmE2ETest` | S14, S15 | 확인 카드(SHIP)만 DB 에 직접 만들고(LLM 없이) 확인·재시도는 실제 API |
+| `ServiceOutageE2ETest` | S11, 재고 서비스 중지 → 복구, 알림 서비스 중지 → 복구 | `docker stop`·`start` 로 실제 컨테이너를 멈춤. S11 의 10분은 `pending_since` 를 11분 전으로 당겨 대신함(스캔 주기 1분은 그대로) |
+
+- `-Pe2e` 가 없으면 건너뜀 → `./gradlew build`·CI 에는 영향 없음
+- 주소·DB: `E2E_BASE_URL`(기본 `http://localhost:8080`), `E2E_DB_URL`, `E2E_DB_USER`(기본 `postgres`), `E2E_DB_PASSWORD`(없으면 `infra/.env` 의 `POSTGRES_PASSWORD`)
+- 시나리오마다 새 품목 `T-xxxxxxxx` 를 DB 에 만들고(재고 0) 입고 API 로 채움 → 서로 섞이지 않음. 테스트 데이터는 지우지 않으므로 시연 전에는 `./scripts/reset-demo.sh` 로 초기화
+- 각 시나리오 끝에 불변식 검사: 그 품목의 예약 합계 일치, 주문·재고 미발행 outbox 0
+- 거래처는 시드 첫 번째(OO상사), 운영자 `operator1` 로 로그인. S14·S15 는 이 운영자의 대화 목록에 `[E2E] 확인 카드` 대화를 남김
+- 장애 시나리오는 재고·알림 서비스를 멈췄다 켬(실패해도 다시 켬). 같은 PC 의 docker 가 필요하고, 컨테이너 이름 앞부분은 `E2E_COMPOSE_PROJECT`(기본 `opstalk`)
 
 ## 4. 동시성 테스트 작성법
 
@@ -139,6 +163,9 @@ void 주문을_등록하면_예약을_거쳐_확정된다() {
 | 8 | "재고 부족 주문은 어떤 순서로 처리해?" | search_policy, 출처 표시 |
 | 9 | "1023 취소해" (이미 SHIPPED) | 제안 단계에서 불가 안내 |
 | 10 | "다 처리했어?" (확인 전) | "처리했다"고 말하지 않음 |
+
+- 2026-12-16 로컬 compose + SSAFY GMS(`gpt-4.1-mini`)에서 항목당 1회 실행, 10개 모두 기대대로. 9번은 실제 출고된 주문 번호로 물음. 답변은 매번 달라질 수 있으므로 시연 직전에 한 번 더 확인
+- E2E 데이터(`T-`·`NO-T-` 품목)가 남아 있으면 2번 답변에 섞이므로, 초기화한 뒤 점검하는 것이 좋음
 
 ## 7. 상대 작업 없이 개발하기 (2인 병렬 개발용)
 

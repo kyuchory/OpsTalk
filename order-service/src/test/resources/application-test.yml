@@ -1,0 +1,10 @@
+# 테스트 프로필: DB 는 Testcontainers 가 띄움 (@ServiceConnection)
+spring:
+  datasource:
+    hikari:
+      schema: order_svc            # 실제 order_user 처럼 search_path = order_svc
+
+# 테스트 주문은 과거 시각(OrderFixtures.CREATED_AT)이라 모두 타임아웃 후보 → 스케줄러는 끄고 테스트에서 직접 호출
+order:
+  timeout:
+    scheduler-enabled: false

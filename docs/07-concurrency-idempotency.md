@@ -46,19 +46,29 @@
 ### 리포지토리
 
 ```java
-public interface OrderRepository extends JpaRepository<Order, Long> {
-
-    // SELECT ... FROM orders WHERE order_id = ? FOR UPDATE
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000")) // 3초 넘게 못 잡으면 예외
-    @Query("select o from Order o where o.orderId = :id")
-    Optional<Order> findByIdForUpdate(@Param("id") Long id);
+public interface OrderRepository extends JpaRepository<Order, Long>, OrderLocking {
 
     // 타임아웃 대상 ID만 먼저 가져옴 (잠그지 않음, 처리는 한 건씩 잠가서)
     @Query("select o.orderId from Order o where o.status = 'PENDING' and o.pendingSince < :limit")
     List<Long> findTimeoutCandidates(@Param("limit") Instant limit);
 }
+
+// Spring Data 조각(fragment): 이름 규칙(Impl)으로 OrderRepository 에 붙음
+class OrderLockingImpl implements OrderLocking {
+
+    // SELECT ... FROM orders WHERE order_id = ? FOR UPDATE, 3초 넘게 못 잡으면 예외
+    public Optional<Order> findByIdForUpdate(long orderId) {
+        jdbc.execute("SET LOCAL lock_timeout = 3000");          // 이 트랜잭션에만
+        Order order = entityManager.find(Order.class, orderId, LockModeType.PESSIMISTIC_WRITE);
+        jdbc.execute("SET LOCAL lock_timeout = DEFAULT");       // 같은 트랜잭션의 다른 문장에는 한도 없음
+        return Optional.ofNullable(order);
+    }
+}
 ```
+
+> **`@QueryHints(jakarta.persistence.lock.timeout = 3000)`를 쓰지 않는 이유**: Hibernate 6.6의 PostgreSQL 방언은 0(즉시 실패)과 SKIP LOCKED만 반영하고 양수 값은 무시합니다. PostgreSQL에 `FOR UPDATE WAIT n` 문법이 없기 때문입니다. 그래서 힌트만 두면 **한도 없이 기다립니다.** `IdempotencyExecutor`와 같이 `SET LOCAL lock_timeout`으로 겁니다(07a에서 확인, `OrderRepositoryIntegrationTest`).
+>
+> 3초를 넘기면 PostgreSQL이 `55P03 lock_not_available`을 내고 Spring은 `PessimisticLockingFailureException`으로 바꿉니다. 트랜잭션은 이미 실패 상태라 롤백됩니다. API는 이 예외를 `OrderBusyException`으로 바꿔 **409 `ORDER_BUSY`**로 응답합니다([06](06-api-spec.md) 1.3, 12 출고·취소·재처리에서 사용). 멱등성 기록도 함께 롤백되므로 같은 키로 다시 보내면 처음부터 처리됩니다. 리스너에서 나면 공통 오류 처리기가 1초 간격 3번 다시 시도합니다(9장).
 
 ### 출고 유스케이스 (API)
 
@@ -191,6 +201,8 @@ public interface StockNumbers {
 ```
 
 > `@Modifying`과 `RETURNING`을 함께 쓰는 네이티브 쿼리는 Hibernate 버전에 따라 동작이 다를 수 있습니다. 문제가 생기면 `JdbcTemplate.queryForObject`로 같은 SQL을 실행하세요. SQL은 그대로입니다.
+>
+> **구현(09)**: 처음부터 JdbcTemplate로 실행합니다. `StockRepository`가 Spring Data 조각 인터페이스 `StockQuantityUpdates`(`reserveIfAvailable`·`release`·`ship`·`receive`, 모두 `Optional<StockNumbers>`)를 함께 상속하므로 호출하는 쪽은 위 예시와 같습니다. 품목이 없으면 `Optional.empty()`.
 
 ### 예약 유스케이스
 
@@ -303,7 +315,9 @@ public ActionResult confirm(UUID actionId, Long operatorId, Set<Integer> selecte
 
 **DB 잠금을 잡은 채 다른 서비스를 호출하지 않는 것**이 핵심입니다. 1단계에서 상태를 `EXECUTING`으로 바꿔 선점했으므로, 2단계 동안 들어온 다른 확인 요청은 `ACTION_ALREADY_HANDLED`로 걸러집니다.
 
-2단계 중 서버가 죽으면 작업이 `EXECUTING`에 남습니다. 서버를 재시작하면 같은 멱등성 키로 항목을 다시 실행해서 `DONE`/`PARTIAL`/`FAILED`로 마무리합니다. 이미 성공한 항목은 서비스가 저장된 응답을 그대로 돌려줍니다.
+2단계 중 서버가 죽으면 작업이 `EXECUTING`에 남습니다. 정리 스케줄러(`PendingActionScheduler`, 1분 주기)가 `agent.action.stuck-after`(10분)보다 오래 `EXECUTING` 인 작업을 같은 멱등성 키로 다시 실행해서 `DONE`/`PARTIAL`/`FAILED`로 마무리합니다. 이미 성공한 항목은 서비스가 저장된 응답을 그대로 돌려줍니다. 10분은 정상 실행의 최대 시간(50항목 × (연결 2초 + 응답 5초) ≈ 6분)보다 길게 잡은 값이라, 아직 실행 중인 작업을 복구하지 않습니다.
+
+**확인 API 의 멱등성 키와 함께 쓸 때 (22b):** 컨트롤러의 `IdempotencyExecutor` 가 바깥에 트랜잭션을 열기 때문에, 1·3단계는 `REQUIRES_NEW` 로 따로 커밋합니다. 같이 묶이면 `EXECUTING` 선점이 끝까지 커밋되지 않아 다른 요청에 보이지 않습니다. 바깥 트랜잭션이 2단계 동안 잡고 있는 것은 그 키의 `idempotency_record` 행뿐이라, 같은 키 재요청만 기다렸다가 처음 응답을 받고 작업 행은 잠그지 않습니다.
 
 ## 6. 이벤트 수신 멱등성 (Inbox)
 
@@ -348,8 +362,8 @@ public class InboxGuard {
 | 형식 | 최대 100자 문자열. 클라이언트가 생성 |
 | 생성 주체 | 에이전트 → 서비스: `{actionId}:{itemNo}` / 화면 → 에이전트 확인: `confirm:{actionId}` / 시뮬레이터: 주문마다 UUID |
 | 같은 키, 같은 요청 | 처음 응답(상태 코드+본문)을 그대로 다시 반환. 업무 로직 재실행 안 함 |
-| 같은 키, 다른 요청 | 422 `IDEMPOTENCY_KEY_REUSED` (본문 SHA-256 비교) |
-| 같은 키, 첫 요청 처리 중 | 두 번째 요청은 첫 요청이 끝날 때까지 DB에서 대기한 뒤 저장된 응답을 받음 |
+| 같은 키, 다른 요청 | 422 `IDEMPOTENCY_KEY_REUSED` (메서드·경로 + 본문 SHA-256 비교. 본문은 맵 키를 정렬해 지문을 만듦) |
+| 같은 키, 첫 요청 처리 중 | 두 번째 요청은 첫 요청이 끝날 때까지 DB에서 대기한 뒤 저장된 응답을 받음. 대기가 `opstalk.idempotency.lock-timeout`(기본 10초)을 넘으면 409 `IDEMPOTENCY_IN_PROGRESS` |
 | 저장 대상 | 2xx 응답만. 4xx·5xx는 업무 트랜잭션과 함께 롤백되어 남지 않음 → 같은 키로 재시도하면 다시 실행 |
 | 보관 | 24시간 후 스케줄러가 삭제 |
 
@@ -450,27 +464,44 @@ orderClient.retry(orderId, key, operatorId, traceId);
 ### 8.1 기록 (업무 트랜잭션 안)
 
 ```java
-// common/outbox/OutboxAppender.java
-@Component
-@RequiredArgsConstructor
+// common/outbox/OutboxAppender.java (요약. 빈 등록은 OutboxAutoConfiguration)
 public class OutboxAppender {
 
-    private final OutboxRepository repo;
-    private final ObjectMapper om;
+    private final JdbcTemplate jdbc;
+    private final EnvelopeReader envelopeReader;
+    private final ObjectMapper objectMapper;
     private final Clock clock;
 
     @Transactional(propagation = Propagation.MANDATORY)   // 업무 트랜잭션 없이 부르면 예외 (실수 방지)
     public void append(String topic, String key, String eventType, Object payload, Long operatorId) {
-        EventEnvelope env = new EventEnvelope(
+        EventEnvelope envelope = new EventEnvelope(
                 UUID.randomUUID(),                          // eventId
-                eventType, 1, clock.instant(),
-                Topics.aggregateTypeOf(topic), key,
-                TraceContext.currentTraceId(),              // 요청에서 이어받은 traceId
+                eventType, EventEnvelope.CURRENT_SCHEMA_VERSION, clock.instant(),
+                aggregateTypeOf(topic), key,                // order-events → ORDER, stock-events → STOCK
+                TraceContext.currentTraceId(),              // 요청·이벤트에서 이어받은 traceId (시스템 발생이면 null)
                 operatorId,
-                om.valueToTree(payload));
-        repo.save(OutboxEvent.of(env, topic, key, om)); // 커밋되면 반드시 발행 대상
+                objectMapper.valueToTree(payload));
+        jdbc.update("""
+            INSERT INTO outbox (event_id, event_type, topic, message_key, payload)
+            VALUES (?, ?, ?, ?, ?::jsonb)
+            """, envelope.eventId(), eventType, topic, key, envelopeReader.write(envelope));
+        // 커밋되면 반드시 발행 대상
     }
 }
+```
+
+- **JPA 엔티티 없이 JDBC로 기록합니다.** 같은 DB 커넥션을 쓰므로 서비스의 JPA 트랜잭션에 그대로 참여합니다(업무 변경과 함께 커밋·롤백). 릴레이·Inbox도 JDBC라 방식이 같고, 서비스마다 `@EntityScan`에 common 패키지를 넣을 필요가 없습니다.
+- **켜는 방법**: 이벤트를 발행하는 서비스(주문·재고)만 `application.yml`에 아래를 두고, Flyway에 outbox 테이블([ddl/common-tables.sql](ddl/common-tables.sql))을 넣습니다. 알림·프로젝터처럼 outbox 테이블이 없는 서비스에서 릴레이가 돌지 않게 하기 위해서입니다.
+
+```yaml
+opstalk:
+  outbox:
+    enabled: true          # Appender·릴레이·정리 스케줄러 등록 (기본 false)
+    # poll-interval: 500ms # 릴레이 주기
+    # batch-size: 100      # 한 번에 가져오는 미발행 행 수
+    # send-timeout: 5s     # Kafka 전송 확인 대기. 넘으면 실패로 기록하고 다음 주기에 다시
+    # retention: 7d        # 발행 끝난 행 보관 기간
+    # cleanup-cron: "0 0 4 * * *"
 ```
 
 ### 8.2 발행 (릴레이)
@@ -485,7 +516,7 @@ public class OutboxRelay {
     private final KafkaTemplate<String, String> kafka;
     private final TransactionTemplate tx;
 
-    @Scheduled(fixedDelay = 500)                       // 0.5초마다
+    @Scheduled(fixedDelayString = "${opstalk.outbox.poll-interval:500ms}")   // 0.5초마다
     public void publishBatch() {
         tx.executeWithoutResult(s -> {
             // 1) 미발행 행을 순서대로 잠금. 다른 릴레이가 잡은 행은 건너뜀
@@ -501,8 +532,10 @@ public class OutboxRelay {
             for (OutboxRow r : rows) {
                 try {
                     // 2) 동기 전송 (acks=all 확인까지 대기)
+                    // 헤더에 eventType·traceId (docs/04 2장). 발행 로그에도 원래 traceId 가 찍히도록 TraceContext.open 으로 감쌈
                     ProducerRecord<String, String> rec = new ProducerRecord<>(r.topic(), r.key(), r.payload());
-                    rec.headers().add("eventType", r.eventType().getBytes(UTF_8));
+                    rec.headers().add(EventHeaders.EVENT_TYPE, r.eventType().getBytes(UTF_8));
+                    rec.headers().add(EventHeaders.TRACE_ID, traceIdOf(r).getBytes(UTF_8));  // 봉투에 traceId 가 있을 때만
                     kafka.send(rec).get(5, TimeUnit.SECONDS);
 
                     // 3) 성공 표시
@@ -517,10 +550,12 @@ public class OutboxRelay {
         });
     }
 
-    @Scheduled(cron = "0 0 4 * * *")                   // 매일 04시: 발행 끝난 지 7일 지난 행 삭제
-    public void cleanup() {
-        jdbc.update("DELETE FROM outbox WHERE published_at < now() - interval '7 days'");
-    }
+}
+
+// common/outbox/OutboxCleanupScheduler.java
+@Scheduled(cron = "${opstalk.outbox.cleanup-cron:0 0 4 * * *}")   // 매일 04시: 발행 끝난 지 7일 지난 행 삭제 (미발행 행은 남김)
+public void cleanup() {
+    jdbc.update("DELETE FROM outbox WHERE published_at < ?", Timestamp.from(clock.instant().minus(retention)));
 }
 ```
 
@@ -531,6 +566,18 @@ public class OutboxRelay {
 | 실패 시 `break`하는 이유 | 앞 행을 건너뛰고 뒤 행을 보내면 같은 주문의 이벤트 순서가 뒤집힐 수 있음 |
 
 ## 9. Kafka 설정 (common/kafka)
+
+아래 기본값은 `common`의 `KafkaDefaultsEnvironmentPostProcessor`가 **모든 서비스에 가장 낮은 우선순위로** 넣습니다. 서비스 `application.yml`에는 `bootstrap-servers`와 `consumer.group-id`만 두고, 바꿔야 할 때만 같은 키를 적습니다(서비스 값이 이김). 직렬화는 Spring Boot 기본값(String)을 씁니다.
+
+| 키 | 기본값 |
+|---|---|
+| `spring.kafka.producer.acks` | `all` |
+| `spring.kafka.producer.properties.enable.idempotence` | `true` |
+| `spring.kafka.consumer.enable-auto-commit` | `false` |
+| `spring.kafka.consumer.auto-offset-reset` | `earliest` |
+| `spring.kafka.listener.ack-mode` | `record` |
+
+참고용 전체 모양:
 
 ```yaml
 spring:
@@ -553,14 +600,16 @@ spring:
 ```
 
 ```java
+// common/kafka/CommonKafkaAutoConfiguration.java — Spring Boot 가 모든 @KafkaListener 컨테이너에 연결
 @Bean
+@ConditionalOnMissingBean(CommonErrorHandler.class)   // 서비스가 직접 만들면 그것을 씀
 public DefaultErrorHandler kafkaErrorHandler() {
-    // 1초 간격 3회 재시도 후 로그만 남기고 다음 레코드로 (DLQ는 확장 범위)
+    // 1초 간격 3회 재시도 후 로그만 남기고 다음 레코드로 (DLQ는 확장 범위). 로그에는 헤더의 traceId
     DefaultErrorHandler h = new DefaultErrorHandler(
-            (record, ex) -> log.error("이벤트 처리 최종 실패 topic={} key={} value={}",
-                    record.topic(), record.key(), record.value(), ex),
+            (record, ex) -> log.error("이벤트 처리 최종 실패 topic={} partition={} offset={} key={} value={}",
+                    record.topic(), record.partition(), record.offset(), record.key(), record.value(), ex),
             new FixedBackOff(1000L, 3L));
-    h.addNotRetryableExceptions(JsonProcessingException.class);  // 파싱 불가는 재시도 무의미
+    h.addNotRetryableExceptions(EventFormatException.class, JsonProcessingException.class);  // 파싱 불가는 재시도 무의미
     return h;
 }
 ```
@@ -570,7 +619,7 @@ public DefaultErrorHandler kafkaErrorHandler() {
 | 항목 | 값 |
 |---|---|
 | 격리 수준 | READ COMMITTED (PostgreSQL 기본) |
-| 잠금 대기 | 3초 (`jakarta.persistence.lock.timeout`) |
+| 잠금 대기 | 3초. `SET LOCAL lock_timeout` 으로 겁니다 (JPA 힌트는 PostgreSQL 에서 무시됨, 3장). 주문: `OrderLockingImpl`, 재고 Saga: `LockTimeouts.limit(SAGA)` |
 | 트랜잭션 안에서 금지 | 외부 HTTP 호출, Kafka 직접 전송, LLM 호출 |
 | 리스너 트랜잭션 | application 서비스 메서드의 `@Transactional`. Kafka 트랜잭션은 쓰지 않음 (Outbox로 대체) |
 
