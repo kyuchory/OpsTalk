@@ -1,0 +1,7 @@
+== 요약 ==
+GET /stocks/{sku}            요청    2433  p95     30.0 ms  실패율 0.00%
+GET /orders                  요청    2518  p95     53.6 ms  실패율 0.00%
+POST /orders                 요청   15286  p95     41.0 ms  실패율 0.00%
+POST /orders/{id}/ship       요청    2505  p95     36.4 ms  실패율 0.00%
+POST /orders/{id}/cancel     요청    2460  p95     41.7 ms  실패율 0.00%
+check 통과율 100.00%
