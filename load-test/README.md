@@ -10,7 +10,7 @@
 |---|---|
 | 무엇이 필요한가? | 앱과 `monitoring` profile 이 떠 있으면 된다 |
 | 어떻게 돌리나? | `./load-test/run.sh l1` ~ `l4` |
-| 결과는 어디서 보나? | Grafana 「OpsTalk 부하 테스트」, `load-test/results/` 의 k6 요약 JSON 과 [측정 기록](results/README.md), L2 는 `report.py` 로 단계별 표 |
+| 결과는 어디서 보나? | Grafana 「OpsTalk 부하 테스트」, `load-test/results/` 의 k6 요약 JSON, 실행 기록과 해석은 [docs/performance.md](../docs/performance.md), L2 는 `report.py` 로 단계별 표 |
 
 ```bash
 docker compose -f infra/docker-compose.yml --profile app --profile monitoring up -d

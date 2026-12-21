@@ -17,6 +17,7 @@ docs/
 ├── local-setup       운영: 로컬 실행·개발 방법
 ├── demo-runbook      운영: 시연 준비와 대처
 ├── troubleshooting/  운영: 원인을 찾아 고친 문제 사례
+├── performance       운영: k6 부하 측정 결과
 └── ddl/ diagrams/    자료
 ```
 
@@ -60,6 +61,7 @@ docs/
 |---|---|---|
 | [local-setup.md](local-setup.md) | 실행 방법, 포트, 확인 명령, 실행 중 문제 해결, 저장소 구조, 협업 규칙 (루트 README 에서 옮김) | 처음 띄울 때 |
 | [troubleshooting/](troubleshooting/README.md) | 원인을 찾아 고친 문제 9건: 증상 → 원인 → 해결 → 수정 전후 확인 | 비슷한 문제를 만났을 때 |
+| [performance.md](performance.md) | k6 부하 측정: 환경, 시나리오, 단계별 요청·업무 TPS, 병목(주문 outbox 릴레이)과 개선 후보 | 성능을 말할 때, 릴레이를 고칠 때 |
 | [demo-runbook.md](demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 | 시연 전 |
 | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
 | [diagrams/](diagrams/) | 그림 PNG·SVG. 원본은 `diagrams/src/*.html` (diagram-design 으로 그림, 브라우저로 열어 확인) | 발표·문서 |
