@@ -243,3 +243,49 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk \
 | SSE가 30초마다 끊김 | Gateway 응답 타임아웃 | Gateway 라우트에 `response-timeout` 연장, 하트비트 확인 |
 | 이벤트가 안 감 | outbox에 쌓여 있음 | 위 미발행 outbox 쿼리로 `last_error` 확인 |
 | `permission denied for table` (에이전트 → readmodel) | DEFAULT PRIVILEGES 이전에 만든 테이블 | `GRANT SELECT ON ALL TABLES IN SCHEMA readmodel TO agent_user;` |
+
+## 9. 지표 (Prometheus · Grafana)
+
+서비스 7개의 지표를 Prometheus 가 모으고 Grafana 가 보여 준다. 둘 다 `monitoring` profile 에만 있다 ([ADR-0027](adr/0027-metrics-prometheus-grafana.md)).
+
+```bash
+# 앱과 함께 띄우기 (앱이 이미 떠 있으면 지표 컨테이너 2개만 추가됨)
+docker compose -f infra/docker-compose.yml --profile app --profile monitoring up -d
+# 지표만 끄기
+docker compose -f infra/docker-compose.yml --profile monitoring stop prometheus grafana
+```
+
+| 이름 | 주소 | 비고 |
+|---|---|---|
+| Grafana | http://localhost:3001 | 로그인 없이 보기 가능. 편집은 `admin` / `GRAFANA_ADMIN_PASSWORD`(기본 `admin`) |
+| Prometheus | http://localhost:9090 | 쿼리·수집 대상 확인 (Status → Targets) |
+| 서비스 지표 원본 | `http://<서비스>:<포트>/actuator/prometheus` | compose 네트워크 안에서만. Gateway 만 `localhost:8080/actuator/prometheus` 로 보임 |
+
+| 설정 | 위치 | 값 |
+|---|---|---|
+| 수집 대상·주기 | `infra/prometheus/prometheus.yml` | 서비스 7개, 15초 |
+| 보관 기간 | compose `prometheus.command` | 7일 (`promdata` 볼륨, `down -v` 로 삭제) |
+| 데이터 소스·대시보드 | `infra/grafana/provisioning/`, `infra/grafana/dashboards/*.json` | 화면에서 고친 대시보드는 저장되지 않음. JSON 을 고친다 |
+| 서비스 쪽 | 각 `application.yml` `management` | `prometheus` 노출, `application` 태그, `http.server.requests` 히스토그램 |
+| 메모리 | compose `mem_limit` | 각 256MB |
+
+대시보드 「OpsTalk 서비스 개요」 패널은 11개이다.
+
+| 묶음 | 패널 | 지표 |
+|---|---|---|
+| HTTP (서비스별) | 초당 요청 수, p95 응답 시간, 5xx 비율, API 별 p95 상위 10 | `http_server_requests_seconds` |
+| Gateway (경로별) | 초당 요청 수, p95(order·stock·simulator 경로만), 5xx | `spring_cloud_gateway_requests_seconds` (`routeId`) |
+| JVM·DB | 힙 사용량, CPU, GC 멈춤, DB 커넥션(사용 중 / 대기) | `jvm_*`, `process_cpu_usage`, `hikaricp_*` |
+
+빼는 것이 세 가지 있다.
+
+| 뺀 것 | 이유 |
+|---|---|
+| actuator 요청 | Prometheus 수집 자체이다 |
+| SSE: `/notifications/stream`, 채팅 전송 `POST /agent/conversations/{id}/messages` | 연결이 끝날 때 한 번 기록돼 몇 분 단위 값이 된다. 같은 경로의 대화 기록 조회(GET)도 함께 빠진다 |
+| gateway 의 `uri="UNKNOWN"` | gateway 가 서비스로 넘긴 요청은 `http.server.requests` 에서 경로를 모른다. 같은 요청이 서비스 패널과 Gateway 묶음에 잡힌다 |
+
+Gateway 의 notification·agent 경로는 SSE 가 섞여 있어 p95 패널에서 뺀다. 요청 수와 5xx 에는 들어간다.
+
+> IDE 로 띄운 서비스는 수집하지 않는다. Prometheus 는 compose 서비스 이름으로만 수집한다.
+

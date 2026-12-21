@@ -81,6 +81,7 @@ configure(subprojects.findAll { !(it.name in ['common', 'e2e-test']) }) {
     dependencies {
         implementation project(':common')
         implementation 'org.springframework.boot:spring-boot-starter-actuator'
+        runtimeOnly 'io.micrometer:micrometer-registry-prometheus'          // /actuator/prometheus (docs/11 9장)
         testImplementation testFixtures(project(':common'))   // EventFixtures (docs/13 7.1)
     }
 

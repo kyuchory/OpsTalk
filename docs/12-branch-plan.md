@@ -444,7 +444,18 @@ flowchart LR
 - [x] [`docs/demo-runbook.md`](demo-runbook.md): 시연 대본, 장애 시연 절차, 실패 시 대처
 
 #### `release/1.0.0` · 같이
-- [ ] 버그 수정만 → main 머지 → 태그 `v1.0.0` → develop 역머지
+- [x] 버그 수정만 → main 머지 → 태그 `v1.0.0` → develop 역머지 (2026-12-21, #49)
+
+### 1.0.0 이후
+
+#### `chore/33a-metrics-infra` · 사람 1
+- [x] 서비스 7개 `/actuator/prometheus`, compose `monitoring` profile(Prometheus·Grafana), 서비스 개요 대시보드 ([11](11-infra-local.md) 9장, [ADR-0027](adr/0027-metrics-prometheus-grafana.md))
+
+#### `feat/33b-saga-metrics` · 사람 1
+- [ ] Saga 시간, 미발행 outbox, 확인 카드 실행 시간, Kafka 컨슈머 지연 + Kafka·Saga 대시보드
+
+#### `test/33c-load-k6` · 사람 1
+- [ ] k6 부하 시나리오(주문 등록 단계별, 같은 품목 동시, 출고·취소 혼합)와 측정 결과 문서
 
 ## 6. 매일·매주 같이 할 것
 

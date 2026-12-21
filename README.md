@@ -16,6 +16,7 @@
 | 실시간 | SSE (알림, 채팅 스트리밍) |
 | 프론트 | Vue 3.5, TypeScript, Vite 7, Pinia |
 | 테스트 | JUnit 5, Testcontainers, 전체 compose 대상 E2E (`e2e-test` 모듈) |
+| 지표 | Actuator, Micrometer, Prometheus, Grafana (compose `monitoring` profile) |
 | 실행·CI | Docker Compose (컨테이너 11개), GitHub Actions (빌드·테스트·포맷, PR 형식 검사) |
 
 ## 전체 아키텍처
@@ -72,7 +73,7 @@
 | 한 서비스가 멈추면 전체가 멈춤 | 상태 변경은 Kafka 이벤트, 최신 원본이 필요할 때만 REST | [ADR 0002](docs/adr/0002-events-for-state-rest-for-reads.md) |
 | 재고 서비스가 오래 멈춤 | 주문 10분 타임아웃 → 취소 이벤트로 예약 해제 | [ADR 0003](docs/adr/0003-choreography-saga.md) |
 
-결정 26개 전체는 [결정 기록](docs/adr/README.md)에 있다.
+결정 27개 전체는 [결정 기록](docs/adr/README.md)에 있다.
 
 ### 검증
 
@@ -118,7 +119,7 @@ docker compose -f infra/docker-compose.yml --profile app up -d --build
 | [한눈에 보기](docs/guide/README.md) | 전체 구조, 서비스 관계, 대표 장면과 코드 시작점 (처음 10분) |
 | [서비스 안내서](docs/guide/services/README.md) | 서비스별 코드 지도, 클래스 단위 흐름, 규칙, 테스트 지도 |
 | [패키지 안내서](docs/guide/packages/README.md) | 모듈 의존, 패키지 그림, 모든 파일의 한 줄 설명 |
-| [결정 기록(ADR)](docs/adr/README.md) | 왜 그렇게 정했는가 (26개) |
+| [결정 기록(ADR)](docs/adr/README.md) | 왜 그렇게 정했는가 (27개) |
 | [명세 00~14](docs/README.md#명세-0014) | 도메인 상태, 이벤트 계약, API, 동시성, AI, 프론트, 테스트, 컨벤션 |
 | [트러블슈팅](docs/troubleshooting/README.md) | 원인을 찾아 고친 문제 9건 |
 | [로컬 실행](docs/local-setup.md) | 실행 방법, 포트, 확인 명령, 문제 해결, 협업 규칙 |

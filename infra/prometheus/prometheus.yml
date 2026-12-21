@@ -1,0 +1,18 @@
+# 서비스 7개의 /actuator/prometheus 를 15초마다 수집 (docs/11 9장)
+# compose 네트워크 안에서 서비스 이름으로 부르므로 서비스 포트를 밖으로 열지 않는다.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: opstalk
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - gateway:8080
+          - order-service:8081
+          - stock-service:8082
+          - notification-service:8083
+          - agent-service:8084
+          - readmodel-projector:8085
+          - simulator:8086
