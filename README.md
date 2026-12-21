@@ -88,7 +88,7 @@
 
 ## 트러블슈팅
 
-원인을 찾아 고친 문제 9건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
+원인을 찾아 고친 문제 10건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
 
 | 증상 | 원인 → 해결 | 문서 |
 |---|---|---|
@@ -101,6 +101,7 @@
 | `down` 후 `up` 하면 Kafka 데이터가 사라짐 | 데이터가 컨테이너 안 `/tmp` → 볼륨에 보관 | [07](docs/troubleshooting/07-kafka-data-lost.md) |
 | gateway 를 다시 만들면 화면 API 가 502 | Nginx 가 처음 IP 를 계속 씀 → 10초마다 다시 찾음 | [08](docs/troubleshooting/08-nginx-stale-gateway-ip.md) |
 | 서비스를 다시 켜도 90초 넘게 503 | Docker DNS TTL 600초 → gateway DNS 캐시 5초 | [09](docs/troubleshooting/09-gateway-dns-cache.md) |
+| 주문이 초당 60건을 넘으면 확정이 몇 초씩 늦어짐 | outbox 릴레이가 배치마다 0.5초 쉼 → 밀려 있으면 이어 보냄 (초당 60 → 150건) | [10](docs/troubleshooting/10-outbox-relay-throughput.md) |
 
 ## 빠른 시작
 
@@ -122,7 +123,7 @@ docker compose -f infra/docker-compose.yml --profile app up -d --build
 | [패키지 안내서](docs/guide/packages/README.md) | 모듈 의존, 패키지 그림, 모든 파일의 한 줄 설명 |
 | [결정 기록(ADR)](docs/adr/README.md) | 왜 그렇게 정했는가 (27개) |
 | [명세 00~14](docs/README.md#명세-0014) | 도메인 상태, 이벤트 계약, API, 동시성, AI, 프론트, 테스트, 컨벤션 |
-| [트러블슈팅](docs/troubleshooting/README.md) | 원인을 찾아 고친 문제 9건 |
+| [트러블슈팅](docs/troubleshooting/README.md) | 원인을 찾아 고친 문제 10건 |
 | [로컬 실행](docs/local-setup.md) | 실행 방법, 포트, 확인 명령, 문제 해결, 협업 규칙 |
 | [시연 대본](docs/demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 |
 | [문서 안내](docs/README.md) | 전체 문서 구조와 변경 이력 |
