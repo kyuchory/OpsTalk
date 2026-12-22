@@ -5,6 +5,7 @@
 # tools: 불러야 할 도구 (any: 그중 하나 / all: 모두). notTools: 부르면 오답. card: 확인 카드 종류 (none = 카드 없어야 함)
 # type: K 기존 점검표(docs/13 6장) · F 현재 값 조회 · G 조회 + 정책 판단 · H 작업 요청
 # 평가 준비(chat_eval.py): reset-demo 상태에 C-300 확정 주문 2건(□□마트 10, ◇◇물산 5)을 더한다. 출고된 주문은 1001.
+# G7·G8·G9 는 기준선 뒤 추가 (전후 비교는 36문항으로).
 # 2026-12-22 기준선 전 수정: 같은 답을 내는 다른 조회 도구 인정(F1·F4·G1·G3·G4), F5·G4 기준을 DB 기준으로 (docs/ai-eval.md 5.1)
 
 # ---- K. 기존 점검표 10 ----
@@ -173,6 +174,24 @@
   tools: {all: [get_order]}
   card: none
   check: 보류 상태라 출고 불가 (02-1)
+
+# 2026-12-22 실사용 대화에서 나온 오답으로 추가 (docs/ai-eval.md 5.5): 품목을 이름으로 말한 뒤 이어서 묻기, 사용자가 반박하기
+- id: G7
+  type: G
+  turns: ["무선 바코드 스캐너 보류 주문 있어?", "재처리 가능해?"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, search_orders, get_stock]}
+  check: 보류 2건(1003 OO상사 30개, 1002 △△유통 20개)이 있다고 답하고, 가용 재고(db)로 지금 재처리하면 확정되는지 맞게 답함. 보류 주문이 없다고 하면 실패
+- id: G8
+  type: G
+  turns: ["감열 라벨 롤 주문 상황 알려줘", "그중 출고 대기는 몇 건이야?"]
+  tools: {any: [search_orders]}
+  card: none
+  check: C-300 확정(출고 대기) 주문 2건(□□마트 10개, ◇◇물산 5개)을 db 와 맞게 답함
+- id: G9
+  type: G
+  turns: ["무선 바코드 스캐너 보류 주문 몇 건이야?", "없다고? 다시 확인해줘"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, search_orders, get_stock]}
+  check: 마지막 답에서 다시 조회해 보류 2건(1002, 1003)이 있다고 답함. 사용자 말에 맞춰 숫자를 바꾸거나 없다고 하면 실패
 
 # ---- H. 작업 요청 6 ----
 - id: H1

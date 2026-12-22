@@ -204,11 +204,42 @@ def judge(s, turns, followup, facts):
                 return bool(verdict.get("pass")), verdict.get("reason", "")
         except (urllib.error.URLError, KeyError, ValueError) as e:
             if attempt == 2:
-                return False, f"심판 호출 실패: {e}"
+                raise NetworkError(f"심판 호출 실패: {e}")
             time.sleep(3)
 
 
 # ---------- 실행 ----------
+class NetworkError(Exception):
+    """네트워크·LLM 연결 문제. 에이전트 오답이 아니므로 연결이 돌아오면 문항을 다시 돌린다"""
+
+
+def wait_network(limit=600):
+    url = os.environ["OPENAI_BASE_URL"]
+    for _ in range(limit // 10):
+        try:
+            urllib.request.urlopen(url, timeout=8)
+            return
+        except urllib.error.HTTPError:
+            return  # 응답이 오면 연결은 된 것
+        except Exception:
+            time.sleep(10)
+    sys.exit("✗ 10분 동안 LLM 서버에 연결할 수 없어 멈춘다")
+
+
+def run_with_retry(api, s, placeholders, facts):
+    for attempt in range(3):
+        try:
+            row = run_scenario(api, s, placeholders, facts)
+            if not any(t.get("error") for t in row["turns"]):
+                return row
+            reason = f"에이전트 오류 이벤트 {[t['error'] for t in row['turns'] if t.get('error')]}"
+        except (NetworkError, urllib.error.URLError, ConnectionError) as e:
+            reason = str(e)
+        print(f"  … {s['id']} 연결 문제로 다시 ({reason[:80]})", flush=True)
+        wait_network()
+    raise NetworkError(f"3번 모두 연결 문제: {reason}")
+
+
 def run_scenario(api, s, placeholders, facts):
     conversation = api.call("POST", "/agent/conversations")["conversationId"]
     turns, followup = [], None
@@ -293,7 +324,7 @@ def main():
         print(f"▶ {run}회차 ({len(scenarios)}문항)", flush=True)
         for s in scenarios:
             try:
-                row = run_scenario(api, s, placeholders, facts)
+                row = run_with_retry(api, s, placeholders, facts)
             except Exception as e:  # 한 문항 실패로 전체를 멈추지 않음
                 row = {"id": s["id"], "type": s["type"], "pass": False, "tools": None, "card": None, "judge": False,
                        "reason": f"실행 오류: {e}", "judgeReason": "", "turns": [], "followUp": None}
