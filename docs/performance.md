@@ -236,7 +236,7 @@ Saga p95 가 "30 이상"에서 멈춘 것은 Micrometer 히스토그램 기본 �
 
 ## 6. 개선 2·3: 리스너 동시성과 릴레이 묶음 발행
 
-`perf/listener-concurrency` (2026-12-22). 리스너를 3스레드로 늘렸더니 병목이 릴레이로 돌아가서, 릴레이도 묶음 발행으로 바꿨다. 순서대로 쓴다.
+`perf/listener-concurrency` (2026-12-22). 리스너를 3스레드로 늘렸더니 병목이 릴레이로 돌아가서, 릴레이도 묶음 발행으로 바꿨다. 순서대로 쓴다. 단계마다 Grafana 화면은 [트러블슈팅 11](troubleshooting/11-saga-throughput-bottlenecks.md) 에 있다.
 
 ### 6.1 바꾸기 전 근거 (5.1 측정을 다시 읽음)
 
