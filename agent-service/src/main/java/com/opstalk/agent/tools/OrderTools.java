@@ -69,7 +69,8 @@ public class OrderTools implements AgentTools {
                                     "주문 상태: PENDING(처리 중), CONFIRMED(확정), STOCK_SHORT(재고 부족 보류),"
                                             + " SHIPPED(출고 완료), CANCELLED(취소), TIMEOUT(시간 초과 취소)")
                     String status,
-            @ToolParam(required = false, description = "품목 코드, 예: A-100") String sku,
+            @ToolParam(required = false, description = "품목 코드나 이름, 예: A-100, 무선 바코드 스캐너")
+                    String sku,
             @ToolParam(required = false, description = "거래처 이름 일부, 예: OO상사") String customer,
             @ToolParam(required = false, description = "최대 건수. 기본 20, 최대 50") Integer limit,
             ToolContext ctx) {
@@ -107,7 +108,8 @@ public class OrderTools implements AgentTools {
                     우선 거래처(PRIORITY) 먼저, 그다음 접수 순서. 재처리 판단에 사용한다. 최대 50건. 몇 초 늦은 값일 수 있다.\
                     """)
     public Object findStockShortOrders(
-            @ToolParam(required = false, description = "품목 코드. 생략하면 모든 품목") String sku,
+            @ToolParam(required = false, description = "품목 코드나 이름, 예: A-100. 생략하면 모든 품목")
+                    String sku,
             ToolContext ctx) {
         return ToolCalls.run(
                 ctx,

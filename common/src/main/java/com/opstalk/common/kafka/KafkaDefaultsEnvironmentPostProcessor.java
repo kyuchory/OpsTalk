@@ -24,6 +24,9 @@ public class KafkaDefaultsEnvironmentPostProcessor implements EnvironmentPostPro
                     // 처리 끝난 뒤에만 커밋, 레코드 하나 성공할 때마다 커밋
                     "spring.kafka.consumer.enable-auto-commit", "false",
                     "spring.kafka.listener.ack-mode", "record",
+                    // 리스너 스레드 = 토픽 파티션 수(3). 한 파티션은 한 스레드만 읽으므로 같은 키(주문 ID) 순서는
+                    // 그대로이고, 다른 주문만 동시에 처리된다 (docs/07 9장, docs/performance.md 6장)
+                    "spring.kafka.listener.concurrency", "3",
                     // 새 컨슈머 그룹은 처음부터 (readModel 재구축, docs/09 6장)
                     "spring.kafka.consumer.auto-offset-reset", "earliest");
 

@@ -29,6 +29,7 @@ class KafkaDefaultsEnvironmentPostProcessorTest {
         assertThat(environment.getProperty("spring.kafka.consumer.enable-auto-commit"))
                 .isEqualTo("false");
         assertThat(environment.getProperty("spring.kafka.listener.ack-mode")).isEqualTo("record");
+        assertThat(environment.getProperty("spring.kafka.listener.concurrency")).isEqualTo("3");
         assertThat(environment.getProperty("spring.kafka.consumer.auto-offset-reset"))
                 .isEqualTo("earliest");
     }

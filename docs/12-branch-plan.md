@@ -444,7 +444,36 @@ flowchart LR
 - [x] [`docs/demo-runbook.md`](demo-runbook.md): 시연 대본, 장애 시연 절차, 실패 시 대처
 
 #### `release/1.0.0` · 같이
-- [ ] 버그 수정만 → main 머지 → 태그 `v1.0.0` → develop 역머지
+- [x] 버그 수정만 → main 머지 → 태그 `v1.0.0` → develop 역머지 (2026-12-21, #49)
+
+### 1.0.0 이후
+
+#### `chore/33a-metrics-infra` · 사람 1
+- [x] 서비스 7개 `/actuator/prometheus`, compose `monitoring` profile(Prometheus·Grafana), 서비스 개요 대시보드 ([11](11-infra-local.md) 9장, [ADR-0027](adr/0027-metrics-prometheus-grafana.md))
+
+#### `feat/33b-saga-metrics` · 사람 1
+- [x] Saga 시간, 미발행 outbox, 확인 카드 실행 시간, Kafka 컨슈머 지연 + Kafka·Saga 대시보드
+
+#### `test/33c-load-k6` · 사람 1
+- [x] k6 부하 시나리오(주문 등록 단계별, 같은 품목 동시, 출고·취소 혼합)와 측정 결과 문서 ([performance.md](performance.md), [load-test/](../load-test/README.md))
+
+#### `refactor/listener-concurrency` · 사람 1
+- [x] 리스너 동시성 3, outbox 릴레이 묶음 비동기 발행, Saga 히스토그램 5분, 부하 대시보드 리스너 패널. 재측정: 초당 150 → 200건 ([performance.md](performance.md) 6장)
+- [ ] 여러 품목 L2, 부하 발생기 분리 (업무 TPS 상한 약 180 의 원인 나누기)
+
+### AI 고도화 · 사람 1
+
+#### `test/rag-eval`
+- [x] 평가 세트(RAG 검색 48, 업무 대화 36)와 실행기, 정책 검색 기준선 ([ai-eval.md](ai-eval.md))
+
+#### `feat/rag-hybrid-search`
+- [x] 키워드 검색(BM25)을 더한 하이브리드 검색, LLM 재순위 비교와 재측정. 기본값 `HYBRID_RERANK` ([ai-eval.md](ai-eval.md) 4장)
+
+#### `feat/agent-eval`
+- [x] 업무 대화 세트 실행기(항목당 3회), 프롬프트 개선과 재측정. 통과율 84.3% → 93.5% ([ai-eval.md](ai-eval.md) 5장)
+
+#### `release/1.1.0` · 사람 1
+- [x] 버전만 올림 → main 머지 → 태그 `v1.1.0` → develop 역머지 (2026-12-22). 1.0.0 이후 #51~#59: 지표 수집, k6 부하 테스트, 처리량 개선(초당 60 → 200건), AI 고도화
 
 ## 6. 매일·매주 같이 할 것
 

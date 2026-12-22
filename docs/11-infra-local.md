@@ -243,3 +243,88 @@ docker exec -it opstalk-postgres-1 psql -U order_user -d opstalk \
 | SSE가 30초마다 끊김 | Gateway 응답 타임아웃 | Gateway 라우트에 `response-timeout` 연장, 하트비트 확인 |
 | 이벤트가 안 감 | outbox에 쌓여 있음 | 위 미발행 outbox 쿼리로 `last_error` 확인 |
 | `permission denied for table` (에이전트 → readmodel) | DEFAULT PRIVILEGES 이전에 만든 테이블 | `GRANT SELECT ON ALL TABLES IN SCHEMA readmodel TO agent_user;` |
+
+## 9. 지표 (Prometheus · Grafana)
+
+서비스 7개의 지표를 Prometheus 가 모으고 Grafana 가 보여 준다. 둘 다 `monitoring` profile 에만 있다 ([ADR-0027](adr/0027-metrics-prometheus-grafana.md)).
+
+```bash
+# 앱과 함께 띄우기 (앱이 이미 떠 있으면 지표 컨테이너 2개만 추가됨)
+docker compose -f infra/docker-compose.yml --profile app --profile monitoring up -d
+# 지표만 끄기
+docker compose -f infra/docker-compose.yml --profile monitoring stop prometheus grafana
+```
+
+| 이름 | 주소 | 비고 |
+|---|---|---|
+| Grafana | http://localhost:3001 | 로그인 없이 보기 가능. 편집은 `admin` / `GRAFANA_ADMIN_PASSWORD`(기본 `admin`) |
+| Prometheus | http://localhost:9090 | 쿼리·수집 대상 확인 (Status → Targets) |
+| 서비스 지표 원본 | `http://<서비스>:<포트>/actuator/prometheus` | compose 네트워크 안에서만. Gateway 만 `localhost:8080/actuator/prometheus` 로 보임 |
+
+| 설정 | 위치 | 값 |
+|---|---|---|
+| 수집 대상·주기 | `infra/prometheus/prometheus.yml` | 서비스 7개, 15초 |
+| 보관 기간 | compose `prometheus.command` | 7일 (`promdata` 볼륨, `down -v` 로 삭제) |
+| 데이터 소스·대시보드 | `infra/grafana/provisioning/`, `infra/grafana/dashboards/*.json` | 화면에서 고친 대시보드는 저장되지 않음. JSON 을 고친다 |
+| 서비스 쪽 | 각 `application.yml` `management` | `prometheus` 노출, `application` 태그, `http.server.requests` 히스토그램 |
+| 메모리 | compose `mem_limit` | 각 256MB |
+| 부하 테스트 결과 수신 | compose `prometheus.command` | `--web.enable-remote-write-receiver`. k6 가 결과를 보냄 ([load-test/](../load-test/README.md)) |
+
+대시보드 「OpsTalk 서비스 개요」 패널은 11개이다.
+
+| 묶음 | 패널 | 지표 |
+|---|---|---|
+| HTTP (서비스별) | 초당 요청 수, p95 응답 시간, 5xx 비율, API 별 p95 상위 10 | `http_server_requests_seconds` |
+| Gateway (경로별) | 초당 요청 수, p95(order·stock·simulator 경로만), 5xx | `spring_cloud_gateway_requests_seconds` (`routeId`) |
+| JVM·DB | 힙 사용량, CPU, GC 멈춤, DB 커넥션(사용 중 / 대기) | `jvm_*`, `process_cpu_usage`, `hikaricp_*` |
+
+빼는 것이 세 가지 있다.
+
+| 뺀 것 | 이유 |
+|---|---|
+| actuator 요청 | Prometheus 수집 자체이다 |
+| SSE: `/notifications/stream`, 채팅 전송 `POST /agent/conversations/{id}/messages` | 연결이 끝날 때 한 번 기록돼 몇 분 단위 값이 된다. 같은 경로의 대화 기록 조회(GET)도 함께 빠진다 |
+| gateway 의 `uri="UNKNOWN"` | gateway 가 서비스로 넘긴 요청은 `http.server.requests` 에서 경로를 모른다. 같은 요청이 서비스 패널과 Gateway 묶음에 잡힌다 |
+
+Gateway 의 notification·agent 경로는 SSE 가 섞여 있어 p95 패널에서 뺀다. 요청 수와 5xx 에는 들어간다.
+
+### 9.1 직접 만든 지표 (33b)
+
+기본 지표로는 Saga 처럼 202 로 바로 끝나는 흐름의 시간이 보이지 않는다. 그래서 세 가지를 직접 낸다.
+
+| 지표 (Prometheus 이름) | 종류 | 서비스 | 무엇 | 태그 |
+|---|---|---|---|---|
+| `opstalk_order_saga_seconds` | Timer (히스토그램) | 주문 | `pendingSince`(등록·재처리)부터 확정·보류까지. 커밋된 뒤에만 기록 | `result` = `confirmed` / `stock_short` |
+| `opstalk_outbox_unpublished` | Gauge | 주문·재고 | 아직 발행 안 된 outbox 행 수. 수집할 때 조회 | - |
+| `opstalk_outbox_oldest_age_seconds` | Gauge | 주문·재고 | 가장 오래된 미발행 행이 기다린 시간. 없으면 0 | - |
+| `opstalk_action_execution_seconds` | Timer (히스토그램) | 에이전트 | 확인 카드 실행: 서비스 호출부터 결과 저장까지 | `type` = 작업 종류, `status` = 결과 상태 |
+
+코드는 `OrderSagaMetrics`, common `OutboxMetrics`(Micrometer 가 있을 때만 켜짐), `ActionService.executeAndRecord` 이다.
+
+이미 자동으로 나오는 지표 두 가지도 대시보드에 쓴다.
+
+| 지표 | 누가 냄 | 무엇 |
+|---|---|---|
+| `kafka_consumer_fetch_manager_records_lag`, `…_records_consumed_rate` | Spring Kafka (Micrometer 연동) | 컨슈머가 밀린 메시지 수, 소비 속도 (서비스·토픽·파티션별) |
+| `gen_ai_client_operation_seconds`, `gen_ai_client_token_usage_total` | Spring AI | LLM 호출 시간, 토큰 수 |
+
+대시보드 「OpsTalk Kafka·Saga」 패널은 10개이다.
+
+| 묶음 | 패널 |
+|---|---|
+| 주문 Saga | Saga 시간 p95·p50(결과별), Saga 처리 수 |
+| Outbox · Kafka | 미발행 outbox, 가장 오래 기다린 미발행 outbox, 컨슈머 지연, 소비 속도 |
+| 확인 카드 · AI | 확인 카드 실행 시간 p95, 실행 수(결과별), LLM 호출 평균 시간, LLM 토큰 |
+
+### 9.2 부하 테스트 대시보드 (33c)
+
+대시보드 「OpsTalk 부하 테스트」 패널은 8개이다. k6 부하 측정([performance.md](performance.md)) 중에 본다.
+
+| 묶음 | 패널 |
+|---|---|
+| 들어온 만큼 처리하나 | 주문 등록 vs Saga 처리 (초당), 미발행 outbox · 가장 오래 기다린 시간 |
+| 응답 시간 | 주문 등록 p95 (gateway), Saga 시간 p95, k6 가 본 응답 시간 p95 |
+| 부하 생성 · 자원 | k6 보낸 요청 · VU, 보내지 못한 요청, 주문 서비스 DB 커넥션 · CPU |
+
+> IDE 로 띄운 서비스는 수집하지 않는다. Prometheus 는 compose 서비스 이름으로만 수집한다.
+

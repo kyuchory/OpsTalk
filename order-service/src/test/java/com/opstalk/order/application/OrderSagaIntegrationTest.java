@@ -21,8 +21,11 @@ import com.opstalk.order.domain.Order;
 import com.opstalk.order.domain.OrderFixtures;
 import com.opstalk.order.infra.CustomerRepository;
 import com.opstalk.order.infra.OrderRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +54,7 @@ class OrderSagaIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired EnvelopeReader envelopeReader;
     @Autowired KafkaTemplate<String, String> kafka;
+    @Autowired MeterRegistry meterRegistry;
 
     Customer customer; // OO상사 (V2 시드)
 
@@ -168,6 +172,55 @@ class OrderSagaIntegrationTest {
         assertThat(processedCount()).isEqualTo(1);
     }
 
+    // ---- Saga 시간 지표 (33b) ----
+
+    @Test
+    void 확정되면_PENDING_부터_걸린_시간을_confirmed_로_한_번_기록한다() {
+        // given
+        long orderId = savePending();
+        long before = sagaCount("confirmed");
+
+        // when
+        orderSagaService.onStockReserved(reserved(orderId));
+
+        // then: 픽스처의 pendingSince(과거 고정 시각)부터 지금까지
+        Timer timer = sagaTimer("confirmed");
+        assertThat(timer.count()).isEqualTo(before + 1);
+        assertThat(timer.max(TimeUnit.SECONDS)).isPositive();
+    }
+
+    @Test
+    void 보류되면_stock_short_로_기록한다() {
+        // given
+        long orderId = savePending();
+        long before = sagaCount("stock_short");
+
+        // when
+        orderSagaService.onStockReserveFailed(
+                EventFixtures.stockReserveFailed(
+                        orderId, "A-100", 30, StockShortReason.INSUFFICIENT, 3));
+
+        // then
+        assertThat(sagaCount("stock_short")).isEqualTo(before + 1);
+    }
+
+    @Test
+    void 늦게_온_결과나_롤백된_처리는_기록하지_않는다() {
+        // given
+        Order cancelled = OrderFixtures.pending(customer);
+        cancelled.cancel(OrderFixtures.CREATED_AT);
+        long cancelledId = orders.save(cancelled).getOrderId();
+        long before = sagaCount("confirmed");
+
+        // when: 취소된 주문에 늦게 온 결과, 없는 주문(예외 → 롤백)
+        orderSagaService.onStockReserved(reserved(cancelledId));
+        assertThatThrownBy(() -> orderSagaService.onStockReserved(reserved(999_998L)))
+                .isInstanceOf(IllegalStateException.class);
+
+        // then
+        assertThat(sagaCount("confirmed")).isEqualTo(before);
+    }
+
     // ---- 예외 ----
 
     @Test
@@ -210,6 +263,14 @@ class OrderSagaIntegrationTest {
     }
 
     // ---- 도우미 ----
+
+    private Timer sagaTimer(String result) {
+        return meterRegistry.get("opstalk.order.saga").tag("result", result).timer();
+    }
+
+    private long sagaCount(String result) {
+        return sagaTimer(result).count();
+    }
 
     private long savePending() {
         return orders.save(OrderFixtures.pending(customer)).getOrderId();

@@ -44,13 +44,13 @@
 | 패키지 | 파일 | 하는 일 | 하지 않는 일 |
 |---|---:|---|---|
 | `api` | 11 | HTTP 입구: 대화, 확인 카드, 정책 문서, 현황 조회 | 업무 판단 |
-| `chat` | 6 | 채팅 한 바퀴: 기록 → LLM 스트리밍 → SSE → 저장 | 도구 구현 |
+| `chat` | 7 | 채팅 한 바퀴: 기록 → LLM 스트리밍 → SSE → 저장 | 도구 구현 |
 | `tools` | 7 | LLM 이 부르는 도구 14개 (조회 8 · 정책 검색 1 · 제안 5) | 쓰기 실행 |
 | `action` | 27 | 확인 카드: 제안 저장, 확인 3단계, 후속 제안, 정리 스케줄러 | `chat` 참조 |
 | `conversation` | 9 | 대화·메시지 저장 | LLM 호출 |
 | `client` | 10 | 주문·재고 서비스 HTTP 호출 | — |
 | `readmodel` | 6 | readModel 조회 쿼리 | readModel 쓰기 |
-| `rag` | 7 | 정책 문서 적재·임베딩 (pgvector) | 답변 생성 |
+| `rag` | 10 | 정책 문서 적재·임베딩 (pgvector), 검색 (하이브리드·재순위) | 답변 생성 |
 | `config` | 7 | 설정 값 (`agent.*`, `services.*`) | — |
 
 `import` 가 서로를 보는 곳은 `chat` ↔ `tools` 한 군데이다.
@@ -88,7 +88,7 @@
 
 ## 2. `chat/` — 채팅 한 바퀴
 
-파일 6개이다.
+파일 7개이다.
 
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
@@ -96,6 +96,7 @@
 | [`ChatStreamSink`](../../../agent-service/src/main/java/com/opstalk/agent/chat/ChatStreamSink.java) | interface | 한 채팅 요청의 SSE 출력 계약: `token`, `toolStart`·`toolEnd`, `action`(확인 카드), `done`, `error`. 사람 1·2 의 경계이다 ([08 11장](../../08-agent-ai.md)) |
 | [`SseChatStreamSink`](../../../agent-service/src/main/java/com/opstalk/agent/chat/SseChatStreamSink.java) | class | 위 계약의 `SseEmitter` 구현 |
 | [`ChatTurn`](../../../agent-service/src/main/java/com/opstalk/agent/chat/ChatTurn.java) | record | 질문 한 번의 처리 단위: 대화 ID, 운영자, traceId, 질문, 이전 기록, 저장된 질문 ID |
+| [`LoggingToolCallback`](../../../agent-service/src/main/java/com/opstalk/agent/chat/LoggingToolCallback.java) | class | 도구 호출마다 이름과 인자를 로그로 남긴다 (`도구 호출 tool=… input=…`). 모델이 무엇을 넣었는지 확인하려는 것 |
 | [`SystemPromptProvider`](../../../agent-service/src/main/java/com/opstalk/agent/chat/SystemPromptProvider.java) | Component | `prompts/system-prompt.txt` 를 시작할 때 한 번 읽는다 |
 | [`ToolContextKeys`](../../../agent-service/src/main/java/com/opstalk/agent/chat/ToolContextKeys.java) | class | `ToolContext` 키 이름 `sink`, `conversationId`, `operatorId`, `traceId`. 오케스트레이터가 넣고 도구가 꺼낸다 |
 
@@ -119,7 +120,7 @@
 | [`AgentTools`](../../../agent-service/src/main/java/com/opstalk/agent/tools/AgentTools.java) | interface | 도구 묶음 표시. 이것을 구현한 빈의 `@Tool` 메서드가 모든 채팅 요청에 등록된다 |
 | [`OrderTools`](../../../agent-service/src/main/java/com/opstalk/agent/tools/OrderTools.java) | Component | 주문 조회 5개 (아래 표) |
 | [`StockTools`](../../../agent-service/src/main/java/com/opstalk/agent/tools/StockTools.java) | Component | 재고 조회 3개 (아래 표) |
-| [`PolicyTools`](../../../agent-service/src/main/java/com/opstalk/agent/tools/PolicyTools.java) | Component | `searchPolicy`: 정책 문서 벡터 검색. 근거가 없으면 없다고 답하게 한다 |
+| [`PolicyTools`](../../../agent-service/src/main/java/com/opstalk/agent/tools/PolicyTools.java) | Component | `searchPolicy`: 정책 문서 검색(`rag/PolicySearch`). 근거가 없으면 없다고 답하게 한다 |
 | [`ProposalTools`](../../../agent-service/src/main/java/com/opstalk/agent/tools/ProposalTools.java) | Component | 제안 5개: `proposeOrder`·`proposeReceive`·`proposeRetry`·`proposeShip`·`proposeCancel` |
 | [`ToolCalls`](../../../agent-service/src/main/java/com/opstalk/agent/tools/ToolCalls.java) | class | 조회 도구 공통 처리 (아래 목록) |
 | [`ToolResults`](../../../agent-service/src/main/java/com/opstalk/agent/tools/ToolResults.java) | class | 예외 대신 돌려주는 값 `NotFound`, `Failure` |
@@ -286,7 +287,7 @@
 
 ## 8. `rag/` — 정책 문서
 
-파일 7개이다.
+파일 10개이다. 적재 7개, 검색 3개이다.
 
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
@@ -297,12 +298,22 @@
 | [`PolicyDocumentRepository`](../../../agent-service/src/main/java/com/opstalk/agent/rag/PolicyDocumentRepository.java) | interface (JPA) | 문서 목록 (`docId` 순) |
 | [`EmbeddingUnavailableException`](../../../agent-service/src/main/java/com/opstalk/agent/rag/EmbeddingUnavailableException.java) | Exception | 임베딩 호출 실패 → 503 `LLM_UNAVAILABLE` |
 | [`PolicyNotFoundException`](../../../agent-service/src/main/java/com/opstalk/agent/rag/PolicyNotFoundException.java) | Exception | 없는 정책 문서 → 공통 404 `NOT_FOUND` |
+| [`PolicySearch`](../../../agent-service/src/main/java/com/opstalk/agent/rag/PolicySearch.java) | Component | 정책 조각 검색. 방식은 `VECTOR`·`HYBRID`·`HYBRID_RERANK` (아래 흐름) |
+| [`KeywordScorer`](../../../agent-service/src/main/java/com/opstalk/agent/rag/KeywordScorer.java) | class | 글자 일치 점수 (BM25). 한글은 글자 2개씩, 영문·숫자는 낱말로 자른다 |
+| [`PolicyReranker`](../../../agent-service/src/main/java/com/opstalk/agent/rag/PolicyReranker.java) | Component | 하이브리드 후보 중 답이 되는 조각을 LLM 이 고른다. 실패·시간 초과면 `null` → 하이브리드 결과 |
 
 ```
 절 단위 분할 ─▶ 긴 절은 토큰 분할 ─▶ 임베딩 ─▶ vector_store   (같은 docId 면 기존 조각을 지우고 새로 넣는다)
 ```
 
 **임베딩이 실패하면 롤백되어 기존 문서는 그대로 남는다.**
+
+```
+질문 ─┬▶ 임베딩 순위 ─┐
+      └▶ BM25 순위 ───┴▶ RRF 합침 ─▶ 상위 8개 ─▶ LLM 재순위 ─▶ 최대 4개   (재순위 실패면 하이브리드 상위 4개)
+```
+
+비교와 결정은 [ai-eval.md](../../ai-eval.md) 4장이다.
 
 ## 9. `config/` 와 진입점
 
@@ -313,7 +324,7 @@
 | [`AgentProperties`](../../../agent-service/src/main/java/com/opstalk/agent/config/AgentProperties.java) | Properties | `agent.*` | LLM 에 다시 보내는 기록 수, 답변 스트림 최대 시간 |
 | [`ActionProperties`](../../../agent-service/src/main/java/com/opstalk/agent/config/ActionProperties.java) | Properties | `agent.action.*` | 확인 가능 시간, 카드 최대 항목 수, 정리 주기, 실행 중 잔류 판단 시간 |
 | [`FollowUpProperties`](../../../agent-service/src/main/java/com/opstalk/agent/config/FollowUpProperties.java) | Properties | `agent.follow-up.*` | 켜기, 안내 문장·정책 검색 시간 한도 |
-| [`PolicyProperties`](../../../agent-service/src/main/java/com/opstalk/agent/config/PolicyProperties.java) | Properties | `agent.policy.*` | 시드 적재, 검색 조각 수, 유사도 하한 |
+| [`PolicyProperties`](../../../agent-service/src/main/java/com/opstalk/agent/config/PolicyProperties.java) | Properties | `agent.policy.*` | 시드 적재, 검색 조각 수, 유사도 하한, 검색 방식, 재순위 후보 수·시간 한도 |
 | [`ServicesProperties`](../../../agent-service/src/main/java/com/opstalk/agent/config/ServicesProperties.java) | Properties | `services.*` | 주문·재고 주소, 연결·응답 시간 제한 |
 
 | 파일 | 종류 | 하는 일 |

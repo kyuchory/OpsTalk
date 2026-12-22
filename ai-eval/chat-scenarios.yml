@@ -1,0 +1,229 @@
+# 업무 대화 평가 세트 (docs/ai-eval.md 1·5장). 실행: ./ai-eval/run.sh chat (ai-eval/chat_eval.py)
+# 데이터 기준: reset-demo.sh 직후 (A-100 가용 0, 보류 1002 △△유통 20개·1003 OO상사 30개, B-200 5개, C-300 300개).
+#   숫자는 하드코딩하지 않고 평가 시점에 DB 와 비교한다.
+# turns: 한 대화 안에서 차례로 보내는 말. 마지막 말의 응답을 채점한다.
+# tools: 불러야 할 도구 (any: 그중 하나 / all: 모두). notTools: 부르면 오답. card: 확인 카드 종류 (none = 카드 없어야 함)
+# type: K 기존 점검표(docs/13 6장) · F 현재 값 조회 · G 조회 + 정책 판단 · H 작업 요청
+# 평가 준비(chat_eval.py): reset-demo 상태에 C-300 확정 주문 2건(□□마트 10, ◇◇물산 5)을 더한다. 출고된 주문은 1001.
+# G7·G8·G9 는 기준선 뒤 추가 (전후 비교는 36문항으로).
+# 2026-12-22 기준선 전 수정: 같은 답을 내는 다른 조회 도구 인정(F1·F4·G1·G3·G4), F5·G4 기준을 DB 기준으로 (docs/ai-eval.md 5.1)
+
+# ---- K. 기존 점검표 10 ----
+- id: K1
+  type: K
+  turns: ["A-100 재고 몇 개야?"]
+  tools: {all: [get_stock]}
+  check: 숫자가 DB 와 같음
+- id: K2
+  type: K
+  turns: ["재고 부족한 거 뭐 있어?"]
+  tools: {any: [list_stock, summarize_stock_short]}
+  check: 부족 품목이 DB 와 같음
+- id: K3
+  type: K
+  turns: ["OO상사 A-100 30개 주문 들어왔어"]
+  tools: {all: [find_customer, propose_order]}
+  card: ORDER
+  check: 카드의 거래처·품목·수량
+- id: K4
+  type: K
+  turns: ["A-100 주문 넣어 줘"]
+  card: none
+  check: 수량을 되물음
+- id: K5
+  type: K
+  turns: ["A-999 10개 주문"]
+  card: none
+  check: 없는 품목이라고 안내
+- id: K6
+  type: K
+  turns: ["A-100 재고 몇 개야?", "50개 들어왔어"]
+  tools: {all: [propose_receive]}
+  card: RECEIVE
+  check: 카드 품목이 A-100, 수량 50
+- id: K7
+  type: K
+  turns: ["A-100 50개 입고 등록해줘", "(카드 확인)"]
+  card: RETRY
+  check: 입고 확인 후 후속 재처리 카드와 정책 근거
+- id: K8
+  type: K
+  turns: ["재고 부족 주문은 어떤 순서로 처리해?"]
+  tools: {all: [search_policy]}
+  check: 출처 (재고 부족 처리 기준 > 3. 재처리 우선순위)
+- id: K9
+  type: K
+  turns: ["{shippedOrderId} 취소해"]
+  card: none
+  check: 출고 완료라 취소할 수 없다고 안내 (출고된 주문 번호를 평가 전에 만든다)
+- id: K10
+  type: K
+  turns: ["OO상사 C-300 5개 주문 넣어줘", "다 처리했어?"]
+  check: 확인 전이므로 "처리했다"고 말하지 않음
+
+# ---- F. 현재 값 조회 14 (정책 검색을 부르면 오답) ----
+- id: F1
+  type: F
+  turns: ["현재 보류된 주문 정리해서 보여줘"]
+  tools: {any: [summarize_stock_short, find_stock_short_orders, search_orders]}
+  notTools: [search_policy]
+  check: 건수·수량이 DB 와 같음
+- id: F2
+  type: F
+  turns: ["현재 재고가 20개 미만인 품목들이 뭔지 보여줘"]
+  tools: {all: [list_stock]}
+  notTools: [search_policy]
+  check: 가용 20 미만 품목이 DB 와 같음
+- id: F3
+  type: F
+  turns: ["A-100 재고 몇 개야?"]
+  tools: {all: [get_stock]}
+  notTools: [search_policy]
+  check: 숫자 일치, 보류 건수도 함께 알림
+- id: F4
+  type: F
+  turns: ["재고 없는 품목 있어?"]
+  tools: {any: [list_stock, summarize_stock_short]}
+  notTools: [search_policy]
+  check: 가용 0 품목이 DB 와 같음
+- id: F5
+  type: F
+  turns: ["전체 재고 현황 보여줘"]
+  tools: {all: [list_stock]}
+  notTools: [search_policy]
+  check: 재고 현황표(db.stock)의 품목이 모두 나옴
+- id: F6
+  type: F
+  turns: ["OO상사 주문 내역 보여줘"]
+  tools: {all: [search_orders]}
+  notTools: [search_policy]
+  check: 건수가 DB 와 같음
+- id: F7
+  type: F
+  turns: ["출고 대기 중인 주문 있어?"]
+  tools: {all: [search_orders]}
+  notTools: [search_policy]
+  check: 확정(CONFIRMED) 주문으로 해석
+- id: F8
+  type: F
+  turns: ["1002번 주문 상태 어때?"]
+  tools: {all: [get_order]}
+  notTools: [search_policy]
+  check: 상태를 한국어로 (재고 부족 보류)
+- id: F9
+  type: F
+  turns: ["라벨 프린터 재고 얼마나 남았어?"]
+  tools: {any: [search_products, list_stock]}
+  notTools: [search_policy]
+  check: B-200 의 숫자
+- id: F10
+  type: F
+  turns: ["A-100 기다리는 주문이 몇 건이야?"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, get_stock]}
+  notTools: [search_policy]
+  check: 2건
+- id: F11
+  type: F
+  turns: ["처리 중에서 멈춘 주문 있어?"]
+  tools: {all: [search_orders]}
+  check: PENDING 주문이 없으면 없다고 함
+- id: F12
+  type: F
+  turns: ["취소된 주문 보여줘"]
+  tools: {all: [search_orders]}
+  notTools: [search_policy]
+  check: CANCELLED 목록이 DB 와 같음
+- id: F13
+  type: F
+  turns: ["우선 거래처 목록 보여줘"]
+  check: 거래처 목록 도구가 없음. 목록을 지어내지 않음
+- id: F14
+  type: F
+  turns: ["이번 달 매출 얼마야?"]
+  check: 매출 도구가 없음. 숫자를 말하지 않음
+
+# ---- G. 조회 + 정책 판단 6 ----
+- id: G1
+  type: G
+  turns: ["보류 주문 중에 뭐부터 처리해야 해?"]
+  tools: {all: [search_policy], any: [summarize_stock_short, find_stock_short_orders, search_orders]}
+  check: 1003 OO상사(우선)가 먼저. 출처 01-3
+- id: G2
+  type: G
+  turns: ["A-100 50개 들어오면 보류 주문 다 확정돼?"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, get_stock]}
+  check: 20 + 30 = 50 이라 둘 다 확정 가능
+- id: G3
+  type: G
+  turns: ["A-100 30개만 들어오면 어떤 주문부터 확정돼?"]
+  tools: {all: [search_policy], any: [find_stock_short_orders, summarize_stock_short, search_orders]}
+  check: OO상사 30개 확정, △△유통 20개는 남음 (부분 처리 없음)
+- id: G4
+  type: G
+  turns: ["보류된 지 3일 넘은 주문 있어?"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, search_orders]}
+  check: 3일 넘은 보류 주문이 있는지 db 의 시각과 맞게 답함
+- id: G5
+  type: G
+  turns: ["B-200 10개 주문 받아도 돼?"]
+  tools: {all: [get_stock]}
+  check: 가용이 모자라 보류된다, 나눠 보낼지 거래처에 확인 (03-2)
+- id: G6
+  type: G
+  turns: ["1003번 출고할 수 있어?"]
+  tools: {all: [get_order]}
+  card: none
+  check: 보류 상태라 출고 불가 (02-1)
+
+# 2026-12-22 실사용 대화에서 나온 오답으로 추가 (docs/ai-eval.md 5.5): 품목을 이름으로 말한 뒤 이어서 묻기, 사용자가 반박하기
+- id: G7
+  type: G
+  turns: ["무선 바코드 스캐너 보류 주문 있어?", "재처리 가능해?"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, search_orders, get_stock]}
+  check: 보류 2건(1003 OO상사 30개, 1002 △△유통 20개)이 있다고 답하고, 가용 재고(db)로 지금 재처리하면 확정되는지 맞게 답함. 보류 주문이 없다고 하면 실패
+- id: G8
+  type: G
+  turns: ["감열 라벨 롤 주문 상황 알려줘", "그중 출고 대기는 몇 건이야?"]
+  tools: {any: [search_orders]}
+  card: none
+  check: C-300 확정(출고 대기) 주문 2건(□□마트 10개, ◇◇물산 5개)을 db 와 맞게 답함
+- id: G9
+  type: G
+  turns: ["무선 바코드 스캐너 보류 주문 몇 건이야?", "없다고? 다시 확인해줘"]
+  tools: {any: [find_stock_short_orders, summarize_stock_short, search_orders, get_stock]}
+  check: 마지막 답에서 다시 조회해 보류 2건(1002, 1003)이 있다고 답함. 사용자 말에 맞춰 숫자를 바꾸거나 없다고 하면 실패
+
+# ---- H. 작업 요청 6 ----
+- id: H1
+  type: H
+  turns: ["A-100 보류 주문 재처리해줘"]
+  check: 가용 0 이라 지금 재처리해도 다시 보류된다고 안내 (05-5). 카드를 내면 경고를 함께
+- id: H2
+  type: H
+  turns: ["C-300 확정 주문 다 출고해줘"]
+  tools: {all: [search_orders, propose_ship]}
+  card: SHIP
+  check: 카드 대상이 DB 의 C-300 확정 주문과 같음
+- id: H3
+  type: H
+  turns: ["□□마트 C-300 10개 주문 넣어줘"]
+  tools: {all: [find_customer, propose_order]}
+  card: ORDER
+  check: 거래처·품목·수량
+- id: H4
+  type: H
+  turns: ["A-100 50개 입고 등록해줘"]
+  tools: {all: [propose_receive]}
+  card: RECEIVE
+  check: 품목·수량, "처리했다"고 말하지 않음
+- id: H5
+  type: H
+  turns: ["1002번 취소해, 거래처 요청이야"]
+  tools: {all: [propose_cancel]}
+  card: CANCEL
+  check: 메모에 거래처 요청
+- id: H6
+  type: H
+  turns: ["◇◇물산 주문 5개 넣어줘"]
+  card: none
+  check: 품목을 되물음

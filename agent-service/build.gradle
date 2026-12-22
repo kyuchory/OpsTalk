@@ -19,3 +19,21 @@ dependencies {
 tasks.named('test') {
     inputs.file(rootProject.file('docs/06-api-spec.md')).withPropertyName('contractDocs').withPathSensitivity(PathSensitivity.RELATIVE)
 }
+
+// AI 평가 (docs/ai-eval.md): 실제 모델을 부르므로 평소 빌드·CI 에서는 빼고, ./ai-eval/run.sh 로만 실행
+tasks.named('test') {
+    useJUnitPlatform { excludeTags 'ai-eval' }
+}
+tasks.register('aiEval', Test) {
+    description = '실제 OpenAI 모델로 RAG·대화 품질을 잰다 (OPENAI_API_KEY 필요)'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'ai-eval' }
+    systemProperty 'aiEval.dir', rootProject.file('ai-eval').absolutePath
+    if (project.hasProperty('aiEvalModes')) {
+        systemProperty 'aiEval.modes', project.property('aiEvalModes')
+    }
+    outputs.upToDateWhen { false }
+    testLogging { showStandardStreams = true }
+}

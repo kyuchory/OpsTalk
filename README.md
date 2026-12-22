@@ -16,6 +16,7 @@
 | 실시간 | SSE (알림, 채팅 스트리밍) |
 | 프론트 | Vue 3.5, TypeScript, Vite 7, Pinia |
 | 테스트 | JUnit 5, Testcontainers, 전체 compose 대상 E2E (`e2e-test` 모듈) |
+| 지표 | Actuator, Micrometer, Prometheus, Grafana (compose `monitoring` profile) |
 | 실행·CI | Docker Compose (컨테이너 11개), GitHub Actions (빌드·테스트·포맷, PR 형식 검사) |
 
 ## 전체 아키텍처
@@ -72,7 +73,7 @@
 | 한 서비스가 멈추면 전체가 멈춤 | 상태 변경은 Kafka 이벤트, 최신 원본이 필요할 때만 REST | [ADR 0002](docs/adr/0002-events-for-state-rest-for-reads.md) |
 | 재고 서비스가 오래 멈춤 | 주문 10분 타임아웃 → 취소 이벤트로 예약 해제 | [ADR 0003](docs/adr/0003-choreography-saga.md) |
 
-결정 26개 전체는 [결정 기록](docs/adr/README.md)에 있다.
+결정 27개 전체는 [결정 기록](docs/adr/README.md)에 있다.
 
 ### 검증
 
@@ -82,11 +83,12 @@
 - **재고 동시성:** 가용 10에 8개 주문 2건이 동시에 오면 1건 확정, 1건 보류, 예약 합계 8 (S4). S1~S10 은 4번 연속 실행해 모두 통과했다 ([#29](https://github.com/kyuchory/OpsTalk/pull/29)).
 - **중복 실행:** 같은 `Idempotency-Key` 로 출고 2회 → 1회만 차감, 두 응답 동일 (S10). 확인 카드 동시 2회 → 1회 실행, 다른 하나 409 (S14).
 - **장애 복구:** 재고 서비스가 멈춰도 주문은 접수되고 복구하면 확정된다. 알림 서비스가 멈춰도 주문은 확정되고, 복구하면 밀린 알림이 한 번씩 온다.
+- **부하:** k6 로 주문 등록을 단계별로 올려 병목을 찾고 고쳤다. 처음에는 초당 60건에서 주문 서비스 outbox 릴레이가 밀렸고, 가득 찬 배치를 쉬지 않고 이어 보내게 바꾸자 **초당 150건**까지 Saga 가 따라간다 (등록 p95 14ms, Saga p95 1.4초, 실패 0%). 다음 병목인 이벤트 소비는 리스너 동시성 3 과 릴레이 묶음 발행으로 풀어 중단 기준 안에서 **초당 200건** 단계까지 간다 (Saga p95 7.7초). 같은 품목 동시 200건도 확정 50 · 보류 150 으로 맞고, 초당 42건 혼합 10분 동안 쌓이는 것이 없다 ([성능 측정](docs/performance.md)).
 - **AI 대화:** 시연 대화 점검표 10개를 실제 모델(`gpt-4.1-mini`)로 항목당 1회 실행해 모두 기대대로였다 (2026-12-16, [13](docs/13-testing.md) 6장).
 
 ## 트러블슈팅
 
-원인을 찾아 고친 문제 9건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
+원인을 찾아 고친 문제 10건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
 
 | 증상 | 원인 → 해결 | 문서 |
 |---|---|---|
@@ -99,6 +101,7 @@
 | `down` 후 `up` 하면 Kafka 데이터가 사라짐 | 데이터가 컨테이너 안 `/tmp` → 볼륨에 보관 | [07](docs/troubleshooting/07-kafka-data-lost.md) |
 | gateway 를 다시 만들면 화면 API 가 502 | Nginx 가 처음 IP 를 계속 씀 → 10초마다 다시 찾음 | [08](docs/troubleshooting/08-nginx-stale-gateway-ip.md) |
 | 서비스를 다시 켜도 90초 넘게 503 | Docker DNS TTL 600초 → gateway DNS 캐시 5초 | [09](docs/troubleshooting/09-gateway-dns-cache.md) |
+| 주문이 초당 60건을 넘으면 확정이 몇 초씩 늦어짐 | outbox 릴레이가 배치마다 0.5초 쉼 → 밀려 있으면 이어 보냄 (초당 60 → 150건) | [10](docs/troubleshooting/10-outbox-relay-throughput.md) |
 
 ## 빠른 시작
 
@@ -118,9 +121,9 @@ docker compose -f infra/docker-compose.yml --profile app up -d --build
 | [한눈에 보기](docs/guide/README.md) | 전체 구조, 서비스 관계, 대표 장면과 코드 시작점 (처음 10분) |
 | [서비스 안내서](docs/guide/services/README.md) | 서비스별 코드 지도, 클래스 단위 흐름, 규칙, 테스트 지도 |
 | [패키지 안내서](docs/guide/packages/README.md) | 모듈 의존, 패키지 그림, 모든 파일의 한 줄 설명 |
-| [결정 기록(ADR)](docs/adr/README.md) | 왜 그렇게 정했는가 (26개) |
+| [결정 기록(ADR)](docs/adr/README.md) | 왜 그렇게 정했는가 (27개) |
 | [명세 00~14](docs/README.md#명세-0014) | 도메인 상태, 이벤트 계약, API, 동시성, AI, 프론트, 테스트, 컨벤션 |
-| [트러블슈팅](docs/troubleshooting/README.md) | 원인을 찾아 고친 문제 9건 |
+| [트러블슈팅](docs/troubleshooting/README.md) | 원인을 찾아 고친 문제 10건 |
 | [로컬 실행](docs/local-setup.md) | 실행 방법, 포트, 확인 명령, 문제 해결, 협업 규칙 |
 | [시연 대본](docs/demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 |
 | [문서 안내](docs/README.md) | 전체 문서 구조와 변경 이력 |

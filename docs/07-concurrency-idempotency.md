@@ -14,6 +14,7 @@
 | 이벤트 중복 수신 | Kafka 최소 1회 전달 | **Inbox** `processed_events` | 모든 구독자 |
 | DB 저장 vs 이벤트 발행 | 하나만 성공 | **Outbox** | 주문·재고 |
 | Outbox 동시 발행 | 릴레이가 같은 행을 두 번 발행 | `FOR UPDATE SKIP LOCKED` | 주문·재고 |
+| 이벤트 동시 처리 | 리스너 3스레드가 이벤트를 동시에 처리 | **키 = 주문 ID, 파티션 하나는 스레드 하나만** (9장) | 모든 구독자 |
 | readModel 재고 순서 | 옛 이벤트가 나중에 도착 | **버전 비교 덮어쓰기** | 프로젝터 |
 
 ## 2. 기초: 왜 락이 필요한가
@@ -501,6 +502,7 @@ opstalk:
     # batch-size: 100      # 한 번에 가져오는 미발행 행 수
     # send-timeout: 5s     # Kafka 전송 확인 대기. 넘으면 실패로 기록하고 다음 주기에 다시
     # retention: 7d        # 발행 끝난 행 보관 기간
+    # max-drain: 5s       # 배치가 가득 차면 쉬지 않고 이어 보내는 시간의 상한 (한 주기)
     # cleanup-cron: "0 0 4 * * *"
 ```
 
@@ -529,24 +531,33 @@ public class OutboxRelay {
                  FOR UPDATE SKIP LOCKED
                 """, OutboxRow.MAPPER);
 
+            // 2) 묶음을 id 순서로 모두 보냄 (응답을 기다리지 않음)
+            // 헤더에 eventType·traceId (docs/04 2장)
+            List<CompletableFuture<?>> sent = new ArrayList<>();
             for (OutboxRow r : rows) {
-                try {
-                    // 2) 동기 전송 (acks=all 확인까지 대기)
-                    // 헤더에 eventType·traceId (docs/04 2장). 발행 로그에도 원래 traceId 가 찍히도록 TraceContext.open 으로 감쌈
-                    ProducerRecord<String, String> rec = new ProducerRecord<>(r.topic(), r.key(), r.payload());
-                    rec.headers().add(EventHeaders.EVENT_TYPE, r.eventType().getBytes(UTF_8));
-                    rec.headers().add(EventHeaders.TRACE_ID, traceIdOf(r).getBytes(UTF_8));  // 봉투에 traceId 가 있을 때만
-                    kafka.send(rec).get(5, TimeUnit.SECONDS);
+                ProducerRecord<String, String> rec = new ProducerRecord<>(r.topic(), r.key(), r.payload());
+                rec.headers().add(EventHeaders.EVENT_TYPE, r.eventType().getBytes(UTF_8));
+                rec.headers().add(EventHeaders.TRACE_ID, traceIdOf(r).getBytes(UTF_8));  // 봉투에 traceId 가 있을 때만
+                sent.add(kafka.send(rec));
+            }
 
-                    // 3) 성공 표시
-                    jdbc.update("UPDATE outbox SET published_at = now(), attempt_count = attempt_count + 1 WHERE id = ?", r.id());
+            // 3) 응답(acks=all)을 id 순서로 확인. 앞에서부터 연달아 성공한 수만 셈
+            int ok = 0;
+            for (int i = 0; i < sent.size(); i++) {
+                try {
+                    sent.get(i).get(remainingNanos(deadline), TimeUnit.NANOSECONDS);   // 묶음 전체 5초 안
+                    ok++;
                 } catch (Exception ex) {
-                    // 4) 실패: 기록만 하고 중단 → 다음 주기에 이 행부터 다시 (같은 키의 순서 유지)
+                    // 4) 실패: 이 행에만 사유를 기록하고 멈춤 → 다음 주기에 이 행부터 다시 (같은 키의 순서 유지)
                     jdbc.update("UPDATE outbox SET attempt_count = attempt_count + 1, last_error = ? WHERE id = ?",
-                            ex.getMessage(), r.id());
+                            ex.getMessage(), rows.get(i).id());
                     break;
                 }
             }
+
+            // 5) 성공한 행을 한 번에 표시
+            jdbc.update("UPDATE outbox SET published_at = now(), attempt_count = attempt_count + 1 WHERE id = ANY (?)",
+                    idsOf(rows.subList(0, ok)));
         });
     }
 
@@ -563,7 +574,9 @@ public void cleanup() {
 |---|---|
 | 전송 성공 후 `published_at` 갱신 전에 서버 다운 | 재시작 후 같은 행을 다시 전송 → **중복 발행** → 수신 측 Inbox가 걸러냄 |
 | Kafka 다운 | 전송 실패, 행이 그대로 남음 → Kafka 복구 후 순서대로 발행 |
-| 실패 시 `break`하는 이유 | 앞 행을 건너뛰고 뒤 행을 보내면 같은 주문의 이벤트 순서가 뒤집힐 수 있음 |
+| 실패 시 `break`하는 이유 | 앞 행을 건너뛰고 뒤 행을 발행 표시하면 같은 주문의 이벤트 순서가 뒤집힐 수 있음. 실패한 행 뒤에 이미 나간 행은 발행 표시를 하지 않아 다음 주기에 한 번 더 나가고, 수신 측 Inbox가 걸러냄 |
+| 묶음으로 보내는 이유 | 행마다 응답을 기다리면 Kafka 왕복 시간만큼 줄을 서서, 주문 서비스 릴레이가 초당 약 320행에서 밀렸음. 프로듀서 하나가 id 순서로 보내고 멱등 프로듀서(`enable.idempotence`)가 파티션 안 순서를 지키므로, 스레드를 늘리지 않고 묶음으로 보냄 ([performance.md](performance.md) 6.3) |
+| 밀려 있음 (가져온 행이 `batch-size` 만큼 참) | 0.5초 쉬지 않고 바로 다음 배치를 보냄 (`drain()`). 덜 찬 배치가 나오거나 `max-drain`(5초)이 지나면 멈춤. 스케줄러 스레드 1개를 주문 타임아웃 검사 등과 나눠 쓰므로 상한을 둠 ([performance.md](performance.md) 5장) |
 
 ## 9. Kafka 설정 (common/kafka)
 
@@ -576,6 +589,7 @@ public void cleanup() {
 | `spring.kafka.consumer.enable-auto-commit` | `false` |
 | `spring.kafka.consumer.auto-offset-reset` | `earliest` |
 | `spring.kafka.listener.ack-mode` | `record` |
+| `spring.kafka.listener.concurrency` | `3` (토픽 파티션 수) |
 
 참고용 전체 모양:
 
@@ -597,7 +611,10 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     listener:
       ack-mode: record                 # 레코드 하나 처리 성공 시 커밋
+      concurrency: 3                   # 리스너 스레드 = 파티션 수
 ```
+
+**리스너 동시성과 순서.** 서비스마다 리스너 스레드 3개가 파티션을 하나씩 맡습니다. 한 파티션은 한 스레드만 읽고, 모든 이벤트의 키가 주문 ID라 같은 주문의 이벤트는 같은 파티션에 들어갑니다. 그래서 **같은 주문은 순서대로, 다른 주문만 동시에** 처리됩니다. 다른 주문이 같은 품목 재고를 동시에 잡는 것은 재고의 조건부 원자 UPDATE(4장)가 막고, readModel 재고 현황은 버전 비교 덮어쓰기가 막습니다. 같은 품목 주문 사이의 예약 순서(선착순)는 보장하지 않습니다 ([performance.md](performance.md) 6.6). 파티션이 3개라 스레드를 3보다 늘려도 남는 스레드는 놉니다.
 
 ```java
 // common/kafka/CommonKafkaAutoConfiguration.java — Spring Boot 가 모든 @KafkaListener 컨테이너에 연결

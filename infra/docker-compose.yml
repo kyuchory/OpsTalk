@@ -1,7 +1,8 @@
-# 사용법은 루트 README.md 의 "Docker로 실행하기" 참고
+# 사용법은 docs/local-setup.md 의 "Docker로 실행하기" 참고
 #   인프라만:  docker compose -f infra/docker-compose.yml up -d
 #   전체:      docker compose -f infra/docker-compose.yml --profile app up -d --build
 #   초기화:    docker compose -f infra/docker-compose.yml --profile app down -v
+#   지표:      docker compose -f infra/docker-compose.yml --profile app --profile monitoring up -d   (Grafana http://localhost:3001)
 #
 # 환경 변수는 infra/.env 에서 읽습니다. 파일이 없으면 아래 :- 뒤의 기본값을 씁니다.
 
@@ -210,6 +211,38 @@ services:
       timeout: 3s
       retries: 5
 
+  # ════════════════════ 지표 (--profile monitoring 일 때만, docs/11 9장) ════════════════════
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d       # 7일 넘은 지표는 지움
+      - --web.enable-remote-write-receiver     # k6 부하 테스트 결과를 받음 (load-test/run.sh)
+    ports: ["9090:9090"]                       # http://localhost:9090 (쿼리 확인용)
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    mem_limit: 256m
+    restart: unless-stopped
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:12.1.0
+    ports: ["3001:3000"]                       # http://localhost:3001 (3000 은 운영 화면)
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # 로그인 없이 보기만 가능 (로컬·시연용)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/opstalk-overview.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    mem_limit: 256m
+    depends_on: [prometheus]
+    restart: unless-stopped
+
 volumes:
   pgdata:
   kafkadata:
+  promdata:

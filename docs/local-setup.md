@@ -97,6 +97,7 @@ docker compose -f infra/docker-compose.yml --profile app ps
 | 전체 끄기 (DB·Kafka 데이터는 유지) | `dc down` |
 | **전체 끄고 데이터까지 삭제** (DB·Kafka 초기화) | `dc down -v` |
 | **시연 시작 상태로 초기화** (주문·재고·알림·대화 삭제, [시연 대본](demo-runbook.md)) | `./scripts/reset-demo.sh` |
+| 지표 보기 (Prometheus·Grafana 추가, [11](11-infra-local.md) 9장) | `dc --profile monitoring up -d` |
 | 컨테이너 안에서 셸 열기 | `dc exec order-service bash` |
 
 > ⚠️ `down` 할 때도 `--profile app`을 붙여야 앱 컨테이너까지 같이 내려갑니다. (`dc` 별칭을 쓰면 자동)
@@ -174,6 +175,8 @@ cd frontend && npm install && npm run dev      # http://localhost:5173 (/api 는
 | **API Gateway** | http://localhost:8080/api/** | 외부 요청의 유일한 입구 |
 | Gateway 상태 | http://localhost:8080/api/health | |
 | Kafka UI | http://localhost:8090 | 토픽·메시지 확인 |
+| Grafana | http://localhost:3001 | 지표 대시보드 (`--profile monitoring` 일 때만) |
+| Prometheus | http://localhost:9090 | 지표 쿼리 (`--profile monitoring` 일 때만) |
 | PostgreSQL | `localhost:5432` / DB `opstalk` | 계정은 3.4 참고 |
 | Kafka | `localhost:9092` (IDE) / `kafka:29092` (컨테이너끼리) | |
 | 서비스 직접 호출 | 8081 order · 8082 stock · 8083 notification · 8084 agent · 8085 projector · 8086 simulator | **IDE 실행 시에만** 열림. Docker에서는 gateway만 외부 노출 |

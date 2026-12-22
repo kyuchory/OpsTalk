@@ -13,6 +13,7 @@ import com.opstalk.common.outbox.OutboxAppender;
 import com.opstalk.order.domain.Order;
 import com.opstalk.order.infra.OrderRepository;
 import java.time.Clock;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ public class OrderSagaService {
     private final OutboxAppender outbox;
     private final EnvelopeReader envelopeReader;
     private final Clock clock;
+    private final OrderSagaMetrics metrics;
 
     /** StockReserved → PENDING 이면 확정하고 OrderConfirmed 발행 */
     @Transactional
@@ -43,8 +45,10 @@ public class OrderSagaService {
         }
         StockReservedPayload p = envelopeReader.payload(e, StockReservedPayload.class);
         Order order = lock(p.orderId());
+        Instant pendingSince = order.getPendingSince();
+        Instant now = clock.instant();
 
-        if (!order.confirm(clock.instant())) {
+        if (!order.confirm(now)) {
             log.info("늦게 온 예약 결과 무시 orderId={} status={}", order.getOrderId(), order.getStatus());
             return;
         }
@@ -58,6 +62,7 @@ public class OrderSagaService {
                         order.getSku(),
                         order.getQuantity()),
                 e.operatorId());
+        metrics.confirmedAfterCommit(pendingSince, now);
         log.info("주문 확정 orderId={} sku={}", order.getOrderId(), order.getSku());
     }
 
@@ -69,8 +74,10 @@ public class OrderSagaService {
         }
         StockReserveFailedPayload p = envelopeReader.payload(e, StockReserveFailedPayload.class);
         Order order = lock(p.orderId());
+        Instant pendingSince = order.getPendingSince();
+        Instant now = clock.instant();
 
-        if (!order.markStockShort(p.reason(), clock.instant())) {
+        if (!order.markStockShort(p.reason(), now)) {
             log.info("늦게 온 예약 실패 무시 orderId={} status={}", order.getOrderId(), order.getStatus());
             return;
         }
@@ -86,6 +93,7 @@ public class OrderSagaService {
                         p.reason(),
                         p.available()),
                 e.operatorId());
+        metrics.stockShortAfterCommit(pendingSince, now);
         log.info(
                 "주문 보류 orderId={} sku={} reason={} available={}",
                 order.getOrderId(),
