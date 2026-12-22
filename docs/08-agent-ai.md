@@ -439,6 +439,8 @@ public List<PolicyHit> searchPolicy(String question, ToolContext ctx) {
 }
 ```
 
+> 위 코드는 처음 설계(벡터 검색만)이다. 지금은 `rag/PolicySearch` 가 임베딩 순위와 글자 일치 순위를 합치고(하이브리드), LLM 이 후보를 다시 고른다(재순위). 방식은 `agent.policy.search-mode`, 비교와 결정은 [ai-eval.md](ai-eval.md) 4장.
+
 ### 9.4 정책 문서 템플릿 (시드)
 
 `agent-service/src/main/resources/policies/policy-01-stock-short.md`
@@ -468,6 +470,7 @@ public List<PolicyHit> searchPolicy(String question, ToolContext ctx) {
 - **구성**: `rag/PolicyIngestor`(분할·임베딩·적재), `rag/PolicySeeder`(기동 시 시드), `tools/PolicyTools`(`search_policy`), `api/PolicyController`(06 6장). 시드 원문은 `agent-service/src/main/resources/policies/policy-NN-*.md` — 파일 이름 앞부분이 docId, 첫 `# ` 줄이 제목.
 - **분할**: `## ` 섹션 단위 → 400토큰 넘는 섹션만 `TokenTextSplitter` 로 다시 자름. 시드 섹션은 모두 짧아 **섹션 1개 = 조각 1개**(5문서 22조각). 조각 본문 앞에 `문서 제목 > 섹션 제목` 을 붙여 짧은 섹션도 검색되게 함. 메타데이터 `docId`, `title`, `section` (확인 카드 `basis` 의 source·section 으로 그대로 씀).
 - **재적재**: 같은 docId 로 올리면 기존 조각 삭제 → 새로 적재를 한 트랜잭션에서. 임베딩이 실패하면 503 `LLM_UNAVAILABLE` 이고 기존 문서·조각은 그대로. 같은 문서 동시 수정은 `pg_advisory_xact_lock(hashtext(docId))` 로 줄 세움.
+- **검색 방식**(2단계): 하이브리드(임베딩 + BM25, RRF) 후 LLM 재순위. 1위 정답률 57% → 95~98%, 검색 평균 0.45초 → 1.8초. 재순위가 실패하면 하이브리드 결과. [ai-eval.md](ai-eval.md) 4장
 - **시드**: `policy_document` 가 비어 있으면 5개를 **한 트랜잭션**으로 적재(전부 또는 없음). 키가 없거나 OpenAI 가 실패해도 서버는 뜨고 다음 기동 때 다시 시도. 테스트 프로필은 끔(`agent.policy.seed: false`).
 - **유사도 기준 0.35** (초안 0.55 에서 변경): 실제 `text-embedding-3-small` 로 시드 문서를 적재해 측정한 코사인 유사도.
 
