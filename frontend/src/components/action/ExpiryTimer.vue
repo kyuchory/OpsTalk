@@ -41,13 +41,13 @@ watch(
 
 <style scoped>
 .timer {
-  color: #5f6b76;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .urgent {
-  color: #c92a2a;
+  color: var(--color-danger-text);
   font-weight: 600;
 }
 </style>

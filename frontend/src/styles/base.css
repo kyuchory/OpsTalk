@@ -1,6 +1,37 @@
 /* 전역 스타일 (docs/14 10장: 전역은 src/styles/ 에만) */
+@import './tokens.css';
 
 /* 브라우저 기본 여백 제거 (화면 전체 배경이 가장자리까지) */
 body {
   margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 버튼·입력은 부모 글꼴을 따름 (브라우저 기본은 따로 지정됨) */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* 키보드로 이동할 때만 포커스 테두리 (마우스 클릭에는 안 보임) */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 움직임 줄이기 설정이면 회전·깜빡임·전환을 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

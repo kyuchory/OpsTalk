@@ -39,8 +39,8 @@ const isActive = (names: string[]) => names.includes(String(route.name))
   justify-content: space-between;
   align-items: center;
   padding: 0.625rem 1rem;
-  border-bottom: 1px solid #dde1e6;
-  background: #fff;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 .left {
   display: flex;
@@ -49,7 +49,7 @@ const isActive = (names: string[]) => names.includes(String(route.name))
 }
 h1 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
 }
 nav {
   display: flex;
@@ -57,16 +57,16 @@ nav {
 }
 .link {
   padding: 0.25rem 0.625rem;
-  border-radius: 6px;
-  color: #495057;
-  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
   text-decoration: none;
 }
 .link:hover {
-  background: #f1f3f5;
+  background: var(--color-surface-muted);
 }
 .link.active {
-  background: #e3ebfb;
-  color: #1c4fb8;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
 }
 </style>

@@ -79,27 +79,27 @@ textarea {
   flex: 1;
   resize: none;
   padding: 0.625rem 0.75rem;
-  border: 1px solid #c4cad1;
-  border-radius: 8px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
   font: inherit;
   line-height: 1.5;
 }
 textarea:focus {
-  outline: 2px solid #3b6fd8;
+  outline: 2px solid var(--color-focus);
   outline-offset: -1px;
 }
 button {
   padding: 0.625rem 1rem;
   border: none;
-  border-radius: 8px;
-  background: #3b6fd8;
-  color: #fff;
-  font-size: 0.9375rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-lg);
   cursor: pointer;
   white-space: nowrap;
 }
 button:disabled {
-  background: #9db3e3;
+  background: var(--color-primary-disabled);
   cursor: default;
 }
 </style>

@@ -45,15 +45,15 @@ onUnmounted(() => store.stop())
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem;
-  border-bottom: 1px solid #dfe3e7;
+  border-bottom: 1px solid var(--color-divider);
 }
 h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 .status {
-  font-size: 0.75rem;
-  color: #8a939c;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 .status::before {
   content: '';
@@ -62,14 +62,14 @@ h2 {
   height: 0.5rem;
   margin-right: 0.35rem;
   border-radius: 50%;
-  background: #c4cad1;
+  background: var(--color-border-strong);
 }
 .status.open::before {
-  background: #2e9e5b;
+  background: var(--color-success);
 }
 .status.connecting::before,
 .status.reconnecting::before {
-  background: #d08a1e;
+  background: var(--color-warning);
 }
 .list {
   flex: 1;
@@ -82,10 +82,10 @@ h2 {
 .error {
   margin: 0;
   padding: 1rem 0.75rem;
-  font-size: 0.875rem;
-  color: #8a939c;
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
 }
 .error {
-  color: #c0392b;
+  color: var(--color-danger-text);
 }
 </style>

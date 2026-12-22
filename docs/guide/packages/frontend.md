@@ -17,7 +17,7 @@
 
 ### 핵심 규칙
 
-이 폴더의 파일은 아래 규칙 세 가지를 지킨다.
+이 폴더의 파일은 아래 규칙 네 가지를 지킨다.
 
 **1. 서버 호출은 `api/http.ts` 한 곳을 거친다.**
 
@@ -30,6 +30,10 @@
 **3. 현황 화면은 조회만 한다.**
 
 출고·취소·재처리 같은 쓰기는 채팅의 확인 카드로만 한다. 현황 탭에는 쓰기 버튼이 없다.
+
+**4. 색·글자 크기·둥글기는 `styles/tokens.css` 변수로 쓴다.**
+
+컴포넌트에 hex 를 직접 쓰지 않는다. 글자 색은 흰 배경과 페이지 배경에서 대비 4.5:1 이상으로 정해 두었고, 색을 바꿀 때 한 곳만 고친다 ([14](../../14-code-convention.md) 10장).
 
 ### 전체 그림
 
@@ -56,13 +60,15 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 
 ## 1. 진입점
 
-파일 3개이다.
+파일 3개와 전역 스타일 2개이다.
 
 | 파일 | 하는 일 |
 |---|---|
 | [`main.ts`](../../../frontend/src/main.ts) | 앱을 만들고 Pinia·라우터를 등록한다. 쓰는 중에 세션이 만료되면(401) 로그인 화면으로 보내고, 로그인 후 보던 화면으로 돌아오게 한다 |
 | [`App.vue`](../../../frontend/src/App.vue) | `<RouterView />` 하나뿐인 최상위 틀 |
 | [`env.d.ts`](../../../frontend/src/env.d.ts) | Vite 타입과 `.vue` 모듈 선언 |
+| [`styles/tokens.css`](../../../frontend/src/styles/tokens.css) | 디자인 토큰: 글꼴, 글자 크기 6단계, 둥글기, 색(바탕·선·글자·메인·성공·경고·위험) |
+| [`styles/base.css`](../../../frontend/src/styles/base.css) | 전역 기본값: 글꼴·글자 색·배경, 키보드 포커스 테두리(`:focus-visible`), 움직임 줄이기 설정 |
 
 ## 2. `router/` — 경로와 로그인 가드
 
@@ -97,7 +103,7 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 
 ## 4. `components/` — 화면 조각
 
-파일 19개이다. 폴더가 곧 기능이며, 기능 7개로 나뉜다.
+파일 20개이다. 폴더가 곧 기능이며, 기능 7개와 공통(`common/`)으로 나뉜다.
 
 **서버를 직접 부르는 컴포넌트는 현황 탭 두 개(`OrderTab`, `StockTab`)뿐이다.** 나머지는 props 로 데이터를 받거나 store 를 거친다.
 
@@ -145,13 +151,14 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 
 > 알림 화면의 원본은 [10 6장](../../10-frontend.md)이다.
 
-### 4.5 그 밖 (3)
+### 4.5 그 밖 (4)
 
 | 파일 | 하는 일 |
 |---|---|
 | [`policy/PolicyList.vue`](../../../frontend/src/components/policy/PolicyList.vue) | 정책 문서 목록과 새 문서 버튼 |
 | [`layout/AppHeader.vue`](../../../frontend/src/components/layout/AppHeader.vue) | 상단 바. 화면 이동과 운영자 메뉴 |
 | [`auth/OperatorMenu.vue`](../../../frontend/src/components/auth/OperatorMenu.vue) | 로그인한 운영자 이름과 로그아웃 |
+| [`common/AppIcon.vue`](../../../frontend/src/components/common/AppIcon.vue) | 작은 SVG 아이콘(확인·실패·제외·경고·점). 글자 색과 크기를 따른다 |
 
 ## 5. `stores/` — Pinia 상태
 

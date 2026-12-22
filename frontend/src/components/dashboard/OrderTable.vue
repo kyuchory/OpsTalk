@@ -68,73 +68,73 @@ const formatTime = (iso: string) => KST.format(new Date(iso))
 table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
-  font-size: 0.875rem;
+  background: var(--color-surface);
+  font-size: var(--text-md);
 }
 th,
 td {
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--color-divider);
   text-align: left;
 }
 th {
-  background: #f8f9fa;
-  color: #495057;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
   font-weight: 600;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .sku {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .priority {
   margin-left: 0.25rem;
   padding: 0.0625rem 0.375rem;
-  border-radius: 4px;
-  background: #e7efff;
-  color: #1c4fb8;
-  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-size: var(--text-xs);
 }
 .status {
   display: inline-block;
   padding: 0.0625rem 0.5rem;
-  border-radius: 4px;
-  background: #e9ecef;
-  color: #495057;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 .status.PENDING {
-  background: #e7efff;
-  color: #1c4fb8;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
 }
 .status.CONFIRMED {
-  background: #d3f9d8;
-  color: #216e39;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 .status.STOCK_SHORT {
-  background: #fff3bf;
-  color: #8a5a00;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 .status.TIMEOUT {
-  background: #ffe3e3;
-  color: #c92a2a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 .reason {
   margin-left: 0.375rem;
-  color: #868e96;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 .time {
-  color: #868e96;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 .empty {
   padding: 1.5rem;
   text-align: center;
-  color: #868e96;
+  color: var(--color-text-muted);
 }
 </style>

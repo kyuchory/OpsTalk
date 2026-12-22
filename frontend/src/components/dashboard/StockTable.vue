@@ -63,50 +63,50 @@ function level(available: number) {
 table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
-  font-size: 0.875rem;
+  background: var(--color-surface);
+  font-size: var(--text-md);
 }
 th,
 td {
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--color-divider);
   text-align: left;
 }
 th {
-  background: #f8f9fa;
-  color: #495057;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
   font-weight: 600;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .sku {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .available {
   display: inline-block;
   min-width: 2.5rem;
   padding: 0.0625rem 0.375rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 .available.low {
-  background: #fff3bf;
-  color: #8a5a00;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 .available.out {
-  background: #ffe3e3;
-  color: #c92a2a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
   font-weight: 600;
 }
 .time {
-  color: #868e96;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 .empty {
   padding: 1.5rem;
   text-align: center;
-  color: #868e96;
+  color: var(--color-text-muted);
 }
 </style>

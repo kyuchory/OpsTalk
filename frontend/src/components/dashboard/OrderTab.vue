@@ -208,7 +208,7 @@ onUnmounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 label {
   display: flex;
@@ -218,9 +218,9 @@ label {
 input,
 select {
   padding: 0.375rem 0.5rem;
-  border: 1px solid #c4cad1;
-  border-radius: 4px;
-  background: #fff;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   font: inherit;
 }
 input {
@@ -229,16 +229,16 @@ input {
 button {
   padding: 0.375rem 0.75rem;
   border: none;
-  border-radius: 4px;
-  background: #3b6fd8;
-  color: #fff;
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-md);
   cursor: pointer;
 }
 button.plain {
-  border: 1px solid #c4cad1;
-  background: #fff;
-  color: #343a40;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 button:disabled {
   opacity: 0.6;
@@ -248,19 +248,19 @@ button:disabled {
   flex: 1;
 }
 .meta {
-  color: #868e96;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 .error {
   margin: 0;
-  color: #c92a2a;
-  font-size: 0.875rem;
+  color: var(--color-danger-text);
+  font-size: var(--text-md);
 }
 .pager {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 </style>

@@ -1,0 +1,71 @@
+/*
+ * 디자인 토큰 (docs/14 10장: 전역은 src/styles/ 에만)
+ * 컴포넌트는 hex·px 대신 이 변수를 쓴다. 색을 바꾸려면 여기만 고친다.
+ * 글자 색은 흰 배경과 페이지 배경(--color-bg) 위에서 대비 4.5:1 이상 (WCAG AA)
+ */
+:root {
+  /* 글꼴: 시스템 글꼴 (외부 요청 없음). 한국어 글꼴 이름을 명시해 OS 별 기본을 고정 */
+  --font-sans:
+    system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 글자 크기 6단계 */
+  --text-xs: 0.75rem; /* 12px 시각·배지 */
+  --text-sm: 0.8125rem; /* 13px 보조 설명·표 */
+  --text-md: 0.875rem; /* 14px 본문 */
+  --text-lg: 1rem; /* 16px 입력·강조 */
+  --text-xl: 1.25rem; /* 20px 화면 제목 */
+  --text-2xl: 1.5rem; /* 24px 로그인 제목 */
+
+  /* 둥글기 */
+  --radius-sm: 4px; /* 버튼·입력·배지 */
+  --radius-md: 6px; /* 카드·패널 */
+  --radius-lg: 12px; /* 말풍선 */
+  --radius-full: 999px;
+
+  /* 바탕 */
+  --color-bg: #f5f6f8; /* 페이지 */
+  --color-surface: #fff; /* 카드·패널 */
+  --color-surface-subtle: #f8f9fa; /* 표 머리·사이드바 */
+  --color-surface-muted: #f1f3f5; /* 코드·비활성 칸 */
+  --color-surface-hover: #e9ecef; /* 마우스 올림·선택 */
+
+  /* 선 */
+  --color-divider: #e9ecef; /* 목록 사이 */
+  --color-border: #dde1e6; /* 카드·영역 */
+  --color-border-strong: #c4cad1; /* 버튼 */
+  --color-border-input: #8d96a0; /* 입력칸 테두리, 바탕과 3:1 (WCAG 1.4.11) */
+
+  /* 글자 */
+  --color-text: #212529; /* 15.4:1 */
+  --color-text-secondary: #495057; /* 8.2:1 */
+  --color-text-muted: #5f6b7a; /* 5.4:1 시각·보조 설명 (전 #868e96 3.3:1) */
+
+  /* 메인 (파랑) */
+  --color-primary: #3b6fd8; /* 버튼 바탕, 흰 글자 4.7:1 */
+  --color-primary-strong: #1c4fb8; /* 링크·마우스 올림, 7.3:1 */
+  --color-primary-soft: #e7eefb; /* 선택된 메뉴·태그 바탕 */
+  --color-primary-disabled: #9db3e3;
+  --color-on-primary: #fff;
+  --color-focus: #3b6fd8;
+
+  /* 상태: 선·점은 기본 색, 글자는 -text (4.5:1 이상) */
+  --color-success: #2e9e5b;
+  --color-success-text: #1f7a45; /* 5.4:1 (전 #2e9e5b 3.4:1) */
+  --color-success-soft: #e6f4ec;
+
+  --color-warning: #d08a1e;
+  --color-warning-text: #8a5a00; /* 5.9:1 (전 #d08a1e 2.9:1) */
+  --color-warning-soft: #fff3bf;
+  --color-warning-surface: #fff8ec;
+
+  --color-danger: #c92a2a; /* 흰 글자 5.5:1 */
+  --color-danger-text: #c92a2a;
+  --color-danger-soft: #ffe3e3;
+  --color-danger-surface: #fff5f5;
+  --color-danger-border: #f1aeb5;
+
+  /* 움직임 */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}

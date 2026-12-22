@@ -57,20 +57,20 @@ const waiting = computed(
 .bubble {
   max-width: min(42rem, 85%);
   padding: 0.625rem 0.875rem;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid #dde1e6;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 .bubble.user {
-  background: #3b6fd8;
-  border-color: #3b6fd8;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .bubble.failed {
-  border-color: #f1aeb5;
+  border-color: var(--color-danger-border);
 }
 .text {
   margin: 0;
@@ -88,7 +88,7 @@ const waiting = computed(
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background: #9aa5b1;
+  background: var(--color-border-input);
   animation: blink 1.2s infinite ease-in-out;
 }
 .thinking span:nth-child(2) {
@@ -109,15 +109,15 @@ const waiting = computed(
 }
 .error {
   margin: 0;
-  color: #c92a2a;
-  font-size: 0.875rem;
+  color: var(--color-danger-text);
+  font-size: var(--text-md);
 }
 .retry {
   padding: 0.125rem 0.625rem;
-  border: 1px solid #c4cad1;
-  border-radius: 4px;
-  background: #fff;
-  font-size: 0.8125rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 </style>

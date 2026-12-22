@@ -37,39 +37,39 @@ defineProps<{ rows: StockShortSummary[]; loaded: boolean }>()
 <style scoped>
 .summary {
   padding: 0.75rem;
-  border: 1px solid #e9ecef;
-  background: #fff;
+  border: 1px solid var(--color-divider);
+  background: var(--color-surface);
 }
 h2 {
   margin: 0 0 0.5rem;
-  font-size: 0.9375rem;
+  font-size: var(--text-lg);
 }
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 th,
 td {
   padding: 0.375rem 0.75rem;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--color-divider);
   text-align: left;
 }
 th {
-  color: #495057;
+  color: var(--color-text-secondary);
   font-weight: 600;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .sku {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .empty {
   margin: 0;
-  color: #868e96;
-  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
 }
 </style>
