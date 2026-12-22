@@ -33,7 +33,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "Saga 시간 (PENDING → 확정·보류)",
-      "description": "주문 등록·재처리로 PENDING 이 된 때부터 재고 예약 결과로 확정·보류될 때까지. outbox 발행, Kafka 전달, 재고 예약, 결과 수신을 모두 포함",
+      "description": "1분 동안 확정·보류로 끝난 주문 기준 (그때 등록된 주문이 아님). p95·p50 은 히스토그램 계산값이고 5분을 넘으면 5분에 붙는다. 최대(점선)는 실제 가장 오래 걸린 주문. 주문 등록·재처리로 PENDING 이 된 때부터 재고 예약 결과로 확정·보류될 때까지. outbox 발행, Kafka 전달, 재고 예약, 결과 수신을 모두 포함",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -48,7 +48,26 @@
         "defaults": {
           "unit": "s"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "최대.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -69,6 +88,11 @@
           "refId": "B",
           "expr": "histogram_quantile(0.50, sum by (le, result) (rate(opstalk_order_saga_seconds_bucket[1m])))",
           "legendFormat": "p50 {{result}}"
+        },
+        {
+          "refId": "C",
+          "expr": "max by (result) (opstalk_order_saga_seconds_max)",
+          "legendFormat": "최대 {{result}}"
         }
       ]
     },

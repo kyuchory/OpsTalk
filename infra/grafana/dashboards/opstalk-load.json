@@ -169,8 +169,8 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "Saga 시간 p95 (1분)",
-      "description": "",
+      "title": "Saga 시간 p95 · 최대 (1분)",
+      "description": "1분 동안 확정·보류로 끝난 주문 기준 (그때 등록된 주문이 아님). p95·p50 은 히스토그램 계산값이고 5분을 넘으면 5분에 붙는다. 최대(점선)는 실제 가장 오래 걸린 주문. ",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -185,7 +185,26 @@
         "defaults": {
           "unit": "s"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "최대.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -201,6 +220,11 @@
           "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le, result) (rate(opstalk_order_saga_seconds_bucket[1m])))",
           "legendFormat": "{{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (result) (opstalk_order_saga_seconds_max)",
+          "legendFormat": "최대 {{result}}"
         }
       ]
     },
