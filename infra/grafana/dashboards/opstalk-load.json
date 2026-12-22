@@ -339,7 +339,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "주문 서비스 DB 커넥션 · CPU",
+      "title": "DB 커넥션 (주문·재고) · CPU",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -369,13 +369,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(hikaricp_connections_active{application=\"order-service\"})",
-          "legendFormat": "사용 중"
+          "expr": "sum by (application) (hikaricp_connections_active{application=~\"order-service|stock-service\"})",
+          "legendFormat": "사용 중 {{application}}"
         },
         {
           "refId": "B",
-          "expr": "sum(hikaricp_connections_pending{application=\"order-service\"})",
-          "legendFormat": "대기"
+          "expr": "sum by (application) (hikaricp_connections_pending{application=~\"order-service|stock-service\"})",
+          "legendFormat": "대기 {{application}}"
         },
         {
           "refId": "C",
