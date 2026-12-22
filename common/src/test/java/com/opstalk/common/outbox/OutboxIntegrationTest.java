@@ -115,6 +115,36 @@ class OutboxIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void 배치를_넘는_이벤트도_묶음으로_보내며_순서대로_한_번씩_발행된다() {
+        // given: 같은 주문(키) 이벤트 250개 = 배치(100) 2개 반. 한 트랜잭션에 커밋해 한꺼번에 밀려 있게 함
+        String key = newKey();
+        tx.executeWithoutResult(
+                status -> {
+                    for (int i = 0; i < 250; i++) {
+                        appendShipped(key, 1L);
+                    }
+                });
+        List<UUID> eventIds = eventIdsInOrder(key);
+
+        // when: 릴레이가 묶음으로 보냄
+        await().atMost(Duration.ofSeconds(30)).until(() -> unpublishedCount(key) == 0);
+
+        // then: 기록한 순서 그대로, Kafka 가 멀쩡하면 중복 없이
+        List<UUID> received =
+                readMessages(Topics.ORDER_EVENTS, key, 250, WAIT).stream()
+                        .map(message -> envelopeReader.read(message.value()).eventId())
+                        .toList();
+        assertThat(received).containsExactlyElementsOf(eventIds);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM outbox WHERE message_key = ? AND"
+                                        + " attempt_count = 1",
+                                Integer.class,
+                                key))
+                .isEqualTo(250);
+    }
+
+    @Test
     void 업무_트랜잭션_없이_기록하면_예외가_난다() {
         // when & then: 트랜잭션 밖이면 기록 자체를 거부
         assertThatThrownBy(() -> appendShipped(newKey(), 1L))
