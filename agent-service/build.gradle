@@ -31,6 +31,9 @@ tasks.register('aiEval', Test) {
     classpath = sourceSets.test.runtimeClasspath
     useJUnitPlatform { includeTags 'ai-eval' }
     systemProperty 'aiEval.dir', rootProject.file('ai-eval').absolutePath
+    if (project.hasProperty('aiEvalModes')) {
+        systemProperty 'aiEval.modes', project.property('aiEvalModes')
+    }
     outputs.upToDateWhen { false }
     testLogging { showStandardStreams = true }
 }

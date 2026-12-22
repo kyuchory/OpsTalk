@@ -6,7 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.opstalk.agent.PostgresTestContainer;
 import com.opstalk.agent.config.PolicyProperties;
-import com.opstalk.agent.tools.PolicyTools.PolicyHit;
+import com.opstalk.agent.rag.PolicySearch;
+import com.opstalk.agent.rag.PolicySearch.Hit;
+import com.opstalk.agent.rag.PolicySearch.Mode;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -14,6 +16,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,10 +37,10 @@ import org.yaml.snakeyaml.Yaml;
 
 /**
  * 정책 검색(RAG) 평가 (docs/ai-eval.md). 실제 임베딩 모델로 시드 문서를 적재하고 {@code ai-eval/rag-questions.yml} 의 질문마다
- * 검색해 정답 섹션의 순위를 잰다.
+ * 검색 방식({@link Mode})별로 정답 섹션의 순위를 잰다.
  *
- * <p>평소 빌드·CI 에서는 빠진다 ({@code ai-eval} 태그). 실행: {@code ./ai-eval/run.sh rag}. 질문 1개마다 임베딩 요청이 2번
- * (전체 순위용, 실제 검색 경로용), 시드 적재에 몇 번 더 든다.
+ * <p>평소 빌드·CI 에서는 빠진다 ({@code ai-eval} 태그). 실행: {@code ./ai-eval/run.sh rag}. 방식은 시스템 속성 {@code
+ * aiEval.modes}(기본 전부). 요청 수: 질문마다 임베딩 약 4번 + 재순위 채팅 1번.
  */
 @Tag("ai-eval")
 @SpringBootTest(
@@ -54,7 +57,7 @@ class PolicySearchEval {
     private static final Pattern SECTION_NO = Pattern.compile("^(\\d+)\\.");
 
     @Autowired VectorStore vectorStore;
-    @Autowired PolicyTools policyTools;
+    @Autowired PolicySearch policySearch;
     @Autowired PolicyProperties properties;
 
     @Test
@@ -63,19 +66,36 @@ class PolicySearchEval {
 
         Path dir = Path.of(System.getProperty("aiEval.dir", "../ai-eval"));
         List<Map<String, Object>> questions = load(dir.resolve("rag-questions.yml"));
+        List<Mode> modes =
+                Arrays.stream(
+                                System.getProperty("aiEval.modes", "VECTOR,HYBRID,HYBRID_RERANK")
+                                        .split(","))
+                        .map(String::strip)
+                        .map(Mode::valueOf)
+                        .toList();
 
-        List<Map<String, Object>> rows = new ArrayList<>();
-        for (Map<String, Object> q : questions) {
-            rows.add(evaluate(q));
+        Map<String, Object> summaries = new LinkedHashMap<>();
+        Map<String, Object> details = new LinkedHashMap<>();
+        StringBuilder report = new StringBuilder("\n== 정책 검색 평가 ==\n");
+        for (Mode mode : modes) {
+            List<Map<String, Object>> rows = new ArrayList<>();
+            for (Map<String, Object> q : questions) {
+                rows.add(evaluate(q, mode));
+            }
+            Map<String, Object> summary = summarize(rows);
+            summaries.put(mode.name(), summary);
+            details.put(mode.name(), rows);
+            report.append(report(mode, summary, rows));
         }
 
-        Map<String, Object> summary = summarize(rows);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("finishedAt", LocalDateTime.now().toString());
         out.put("topK", properties.topK());
         out.put("similarityThreshold", properties.similarityThreshold());
-        out.put("summary", summary);
-        out.put("questions", rows);
+        out.put("keywordMinCoverage", properties.keywordMinCoverage());
+        out.put("rerankCandidates", properties.rerankCandidates());
+        out.put("summary", summaries);
+        out.put("questions", details);
 
         String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         Path file = dir.resolve("results").resolve("rag-" + stamp + ".json");
@@ -83,33 +103,58 @@ class PolicySearchEval {
         new ObjectMapper()
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .writeValue(file.toFile(), out);
-        System.out.println(report(summary, rows));
+        System.out.println(report);
         System.out.println("결과: " + file.toAbsolutePath().normalize());
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> evaluate(Map<String, Object> q) {
+    private Map<String, Object> evaluate(Map<String, Object> q, Mode mode) {
         String question = (String) q.get("q");
         List<String> expect = (List<String>) q.get("expect");
         Set<String> accepted = new LinkedHashSet<>(expect);
 
-        // 1) 전체 순위: 기준 없이 모든 조각을 점수순으로 (정답이 몇 위인지)
-        List<Document> all =
-                vectorStore.similaritySearch(
-                        SearchRequest.builder()
-                                .query(question)
-                                .topK(100)
-                                .similarityThreshold(0)
-                                .build());
+        // 1) 전체 순위 (정답이 몇 위인지). 재순위는 LLM 이 고른 것만 있으므로 돌려준 목록이 곧 순위
         List<String> ranking = new ArrayList<>();
         List<Double> scores = new ArrayList<>();
-        for (Document d : all) {
-            String id = sectionId(d.getMetadata().get("docId"), d.getMetadata().get("section"));
-            if (!ranking.contains(id)) {
-                ranking.add(id);
-                scores.add(round(d.getScore()));
+        switch (mode) {
+            case VECTOR -> {
+                for (Document d :
+                        vectorStore.similaritySearch(
+                                SearchRequest.builder()
+                                        .query(question)
+                                        .topK(100)
+                                        .similarityThreshold(0)
+                                        .build())) {
+                    add(
+                            ranking,
+                            scores,
+                            sectionId(d.getMetadata().get("docId"), d.getMetadata().get("section")),
+                            d.getScore());
+                }
+            }
+            case HYBRID -> {
+                for (PolicySearch.Candidate c : policySearch.hybrid(question)) {
+                    add(
+                            ranking,
+                            scores,
+                            sectionId(c.hit().docId(), c.hit().section()),
+                            c.hit().score());
+                }
+            }
+            case HYBRID_RERANK -> {}
+        }
+
+        // 2) 실제 검색 경로: search_policy 가 돌려주는 것
+        long started = System.nanoTime();
+        List<Hit> hits = policySearch.search(question, mode);
+        long elapsedMs = (System.nanoTime() - started) / 1_000_000;
+        List<String> returned = hits.stream().map(h -> sectionId(h.docId(), h.section())).toList();
+        if (mode == Mode.HYBRID_RERANK) {
+            for (Hit h : hits) {
+                add(ranking, scores, sectionId(h.docId(), h.section()), h.score());
             }
         }
+
         int rank = 0;
         for (int i = 0; i < ranking.size(); i++) {
             if (accepted.contains(ranking.get(i))) {
@@ -118,19 +163,16 @@ class PolicySearchEval {
             }
         }
 
-        // 2) 실제 검색 경로: search_policy 가 돌려주는 것 (topK·기준 적용)
-        List<PolicyHit> hits = policyTools.search(question);
-        List<String> returned = hits.stream().map(h -> sectionId(h.docId(), h.section())).toList();
-
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", q.get("id"));
         row.put("type", q.get("type"));
         row.put("q", question);
         row.put("expect", expect);
-        row.put("rank", rank); // 0 = 정답 없음(무관 질문) 또는 찾지 못함
+        row.put("rank", rank);
         row.put("top1Score", scores.isEmpty() ? 0 : scores.get(0));
         row.put("top3", top(ranking, scores, 3));
         row.put("returned", returned);
+        row.put("ms", elapsedMs);
         if (expect.isEmpty()) {
             row.put("pass", returned.isEmpty());
         } else {
@@ -139,6 +181,13 @@ class PolicySearchEval {
             row.put("missed", returned.isEmpty());
         }
         return row;
+    }
+
+    private static void add(List<String> ranking, List<Double> scores, String id, Double score) {
+        if (!ranking.contains(id)) {
+            ranking.add(id);
+            scores.add(round(score));
+        }
     }
 
     private static Map<String, Object> summarize(List<Map<String, Object>> rows) {
@@ -158,6 +207,17 @@ class PolicySearchEval {
                 rows.stream().filter(r -> ((List<?>) r.get("expect")).isEmpty()).toList();
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("문항", rows.size());
+        s.put(
+                "검색 ms(평균)",
+                Math.round(rows.stream().mapToLong(r -> (long) r.get("ms")).average().orElse(0)));
+        s.put(
+                "검색 ms(p95)",
+                rows.stream()
+                        .mapToLong(r -> (long) r.get("ms"))
+                        .sorted()
+                        .skip(Math.max(0, (long) Math.ceil(rows.size() * 0.95) - 1))
+                        .findFirst()
+                        .orElse(0));
         if (!related.isEmpty()) {
             s.put("1위 정답률", ratio(related, "top1"));
             s.put("topK 안 정답률", ratio(related, "hitK"));
@@ -180,10 +240,11 @@ class PolicySearchEval {
         return s;
     }
 
-    private static String report(Map<String, Object> summary, List<Map<String, Object>> rows) {
-        StringBuilder sb = new StringBuilder("\n== 정책 검색 평가 ==\n");
+    private static String report(
+            Mode mode, Map<String, Object> summary, List<Map<String, Object>> rows) {
+        StringBuilder sb = new StringBuilder("\n[" + mode + "]\n");
         summary.forEach((k, v) -> sb.append(String.format("%-4s %s%n", k, v)));
-        sb.append("\n-- 틀린 문항 --\n");
+        sb.append("-- 틀린 문항 --\n");
         for (Map<String, Object> r : rows) {
             boolean ok = r.containsKey("pass") ? (boolean) r.get("pass") : (boolean) r.get("top1");
             if (!ok) {

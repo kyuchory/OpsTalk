@@ -107,7 +107,7 @@ readModel 은 늦을 수 있고, 제안 뒤에 상태가 바뀔 수 있기 때�
 | 조회 | `get_stock`, `get_order` | **원본** (재고·주문 서비스 API). `get_stock` 은 그 품목의 보류 주문 수도 readModel 에서 덧붙인다 |
 | 조회 | `list_stock`, `search_orders`, `find_stock_short_orders`, `summarize_stock_short` | readModel (몇 초 늦을 수 있다) |
 | 조회 | `search_products`, `find_customer` | 재고·주문 서비스 검색 API |
-| 정책 | `search_policy` | pgvector 유사도 검색 (top-k 4, 0.35 미만 버림). 답 끝에 출처를 단다 |
+| 정책 | `search_policy` | 임베딩 + 글자 일치 하이브리드 검색 후 LLM 이 다시 고른다 (최대 4개). 답 끝에 출처를 단다 ([ai-eval.md](../../ai-eval.md) 4장) |
 | 제안 | `propose_order`, `propose_receive`, `propose_retry`, `propose_ship`, `propose_cancel` | 실행하지 않고 **카드만** 만들어 `action` 이벤트로 화면에 보낸다 |
 
 ## 4. 확인 카드
@@ -204,7 +204,7 @@ API 7줄과 이 서비스가 부르는 곳 5곳이다.
 
 | 대상 | 언제 |
 |---|---|
-| OpenAI 채팅 (`gpt-4.1-mini`, temperature 0.2) | 채팅, 후속 제안 문장 |
+| OpenAI 채팅 (`gpt-4.1-mini`, temperature 0.2) | 채팅, 후속 제안 문장, `search_policy` 재순위(검색 한 번에 1번, temperature 0) |
 | OpenAI 임베딩 (`text-embedding-3-small`) | 정책 문서 적재, `search_policy` |
 | 주문 서비스 | 조회 도구, 제안 검증, 실행(등록·재처리·출고·취소) |
 | 재고 서비스 | 조회 도구, 제안 검증, 실행(입고), 후속 제안의 가용 재고 |
@@ -225,13 +225,14 @@ API 7줄과 이 서비스가 부르는 곳 5곳이다.
 
 ## 8. 설정 (`application.yml` 의 `agent.*`)
 
-키 7줄이다.
+키 8줄이다.
 
 | 키 | 기본값 | 뜻 |
 |---|---|---|
 | `history-limit` | 20 | LLM 에 다시 보내는 최근 메시지 수 |
 | `chat-timeout` | `PT2M` | 답변 스트림 최대 시간 |
-| `policy.top-k` · `similarity-threshold` | 4 · 0.35 | 정책 검색 조각 수, 버리는 기준 |
+| `policy.top-k` · `similarity-threshold` | 4 · 0.35 | 정책 검색 조각 수, 임베딩 기준 |
+| `policy.search-mode` · `rerank-timeout` | `HYBRID_RERANK` · `PT5S` | 정책 검색 방식, 재순위 LLM 한도 (넘으면 하이브리드) |
 | `action.ttl` | `PT5M` | 카드를 확인할 수 있는 시간 |
 | `action.max-items` | 50 | 카드 한 장의 최대 항목 |
 | `action.stuck-after` | `PT10M` | 이보다 오래 `EXECUTING` 이면 다시 실행해 마무리 |

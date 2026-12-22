@@ -463,7 +463,7 @@ flowchart LR
 - [x] 평가 세트(RAG 검색 48, 업무 대화 36)와 실행기, 정책 검색 기준선 ([ai-eval.md](ai-eval.md))
 
 #### `feat/rag-hybrid-search`
-- [ ] 키워드 검색(`pg_trgm`)을 더한 하이브리드 검색, LLM 재순위 비교와 재측정
+- [x] 키워드 검색(BM25)을 더한 하이브리드 검색, LLM 재순위 비교와 재측정. 기본값 `HYBRID_RERANK` ([ai-eval.md](ai-eval.md) 4장)
 
 #### `feat/agent-eval`
 - [ ] 업무 대화 세트 실행기(항목당 3회), 후속 질문 검색어 보강과 재측정

@@ -6,7 +6,7 @@
 |---|---|
 | `rag-questions.yml` | RAG 검색 세트 48문항 (정답 섹션) |
 | `chat-scenarios.yml` | 업무 대화 세트 36문항 (기대 도구·카드·채점 기준). 실행기는 3단계 |
-| `run.sh` | `./ai-eval/run.sh rag` — `infra/.env` 의 키로 `:agent-service:aiEval` 실행 |
+| `run.sh` | `./ai-eval/run.sh rag [방식]` — `infra/.env` 의 키로 `:agent-service:aiEval` 실행. 방식은 `VECTOR`·`HYBRID`·`HYBRID_RERANK` (생략하면 모두) |
 | `results/` | 실행마다 남는 결과 JSON |
 
 - Docker 가 떠 있어야 한다 (Testcontainers pgvector)
