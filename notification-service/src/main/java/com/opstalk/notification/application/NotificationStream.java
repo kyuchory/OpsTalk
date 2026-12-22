@@ -41,8 +41,7 @@ public class NotificationStream {
      */
     public SseEmitter connect(Long lastEventId) {
         SseEmitter emitter = new SseEmitter(properties.streamTimeout().toMillis());
-        SseConnection connection =
-                new SseConnection(emitter, lastEventId == null ? 0 : lastEventId);
+        SseConnection connection = new SseConnection(emitter);
         emitter.onCompletion(() -> connections.remove(connection));
         emitter.onTimeout(() -> connections.remove(connection));
         emitter.onError(e -> connections.remove(connection));

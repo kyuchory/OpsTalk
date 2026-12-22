@@ -4,7 +4,7 @@
 >
 > 범위: 원인을 찾아 고친 것만 둔다. 실행하다 막혔을 때 보는 짧은 표는 [로컬 실행](../local-setup.md) 7장, 시연 중 대처는 [시연 대본](../demo-runbook.md)에 있다.
 >
-> 기준: 2026-12-22 develop · 11건 · 근거는 각 사례의 PR 본문과 현재 코드이다.
+> 기준: 2026-12-22 develop · 12건 · 근거는 각 사례의 PR 본문과 현재 코드이다.
 
 ## 0. 한눈에 보기
 
@@ -12,7 +12,7 @@
 
 | 질문 | 한 줄 답 | 자세히 |
 |---|---|---|
-| 어떤 문제가 있었나? | 동시성·테스트 1건씩, AI 스트리밍 1건, SSE 2건, 프론트 1건, 인프라 3건, 성능 2건, 모두 11건이다 | 1장 |
+| 어떤 문제가 있었나? | 동시성·테스트 1건씩, AI 스트리밍 1건, SSE 3건, 프론트 1건, 인프라 3건, 성능 2건, 모두 12건이다 | 1장 |
 | 비슷한 문제를 만나면 어디를 보나? | 분야별 표에서 증상이 닮은 사례를 고른다 | 2장 |
 | 새 사례는 어떻게 추가하나? | 번호를 이어 붙이고 같은 틀로 쓴 뒤 1장 표에 한 줄을 더한다 | 3장 |
 
@@ -32,7 +32,7 @@
 
 ## 1. 사례 목록
 
-사례는 11건이다. 해결한 날짜 순서이다.
+사례는 12건이다. 해결한 날짜 순서이다.
 
 | # | 증상 | 원인 | 해결 | PR |
 |---|---|---|---|---|
@@ -47,6 +47,7 @@
 | [09](09-gateway-dns-cache.md) | 서비스를 다시 켜도 90초 넘게 503 | Docker DNS TTL 600초 | gateway DNS 캐시 5초 | [#43](https://github.com/kyuchory/OpsTalk/pull/43) |
 | [10](10-outbox-relay-throughput.md) | 주문이 초당 60건을 넘으면 확정이 몇 초씩 늦어짐 | outbox 릴레이가 배치마다 0.5초 쉼 | 밀려 있으면 쉬지 않고 이어 보냄 (초당 60 → 150건) | [#55](https://github.com/kyuchory/OpsTalk/pull/55) |
 | [11](11-saga-throughput-bottlenecks.md) | 주문 처리량 병목을 단계별로 찾아 푼 과정 (Grafana 사진 포함) | 릴레이 쉼 → 리스너 1스레드 → 릴레이 행마다 응답 대기 | drain → 리스너 동시성 3 → 릴레이 묶음 비동기 발행 (초당 60 → 150 → 200건) | [#55](https://github.com/kyuchory/OpsTalk/pull/55), `refactor/listener-concurrency` |
+| [12](12-sse-out-of-order-drop.md) | 재처리 후 "확정됨"이 새로고침해야 보임 | 리스너 3스레드로 알림 커밋 순서가 섞였는데 "마지막 id 이하면 건너뜀"으로 거름 | 최근에 보낸 id 1,000개로 거름 | `fix/noti-out-of-order` |
 
 > 11건 중 6건은 CI 로그나 전체 기동 점검에서, 2건은 부하 측정에서 먼저 드러났다. 기능 테스트가 통과해도 로그와 종료·재시작을 따로 본다.
 
@@ -59,7 +60,7 @@
 | 동시성 | [01](01-order-lock-timeout.md) | 문서에 적은 방법이 실제 라이브러리에서 동작하는지 확인 |
 | 테스트·환경 | [02](02-timestamp-precision.md) | 로컬과 CI 의 OS 차이 |
 | AI·스트리밍 | [03](03-chat-token-order.md) | 스레드가 바뀌는 곳에서 순서가 뒤집힘 |
-| SSE | [04](04-sse-timeout-error-log.md), [05](05-sse-shutdown-delay.md) | 오래 열린 연결을 일반 요청처럼 다룸 |
+| SSE | [04](04-sse-timeout-error-log.md), [05](05-sse-shutdown-delay.md), [12](12-sse-out-of-order-drop.md) | 오래 열린 연결을 일반 요청처럼 다룸. 다른 곳의 변경(동시성)이 연결 쪽 전제를 깸 |
 | 프론트 | [06](06-random-uuid-insecure-context.md) | localhost 에서만 확인 |
 | 인프라 | [07](07-kafka-data-lost.md), [08](08-nginx-stale-gateway-ip.md), [09](09-gateway-dns-cache.md) | 컨테이너를 지우거나 다시 만들 때 사라지거나 바뀌는 것 |
 | 성능 | [10](10-outbox-relay-throughput.md), [11](11-saga-throughput-bottlenecks.md) | 기능 테스트로는 안 보이고 부하를 올려야 드러남. 하나를 풀면 다음 병목이 드러남 |
