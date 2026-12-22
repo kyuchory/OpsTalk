@@ -1,0 +1,3929 @@
+{
+  "savedAt": "2026-12-22T14:25:59",
+  "runs": 3,
+  "judgeModel": "gpt-4.1-mini",
+  "summary": {
+    "전체": {
+      "문항": 39,
+      "통과율": 0.94,
+      "도구": 0.967,
+      "카드": 1.0,
+      "심판": 0.966,
+      "모든 회차 통과": "35/39",
+      "응답 초(평균)": 3.6
+    },
+    "K": {
+      "문항": 10,
+      "통과율": 0.967,
+      "도구": 1.0,
+      "카드": 1.0,
+      "심판": 0.967,
+      "모든 회차 통과": "9/10",
+      "응답 초(평균)": 3.5
+    },
+    "F": {
+      "문항": 14,
+      "통과율": 1.0,
+      "도구": 1.0,
+      "카드": null,
+      "심판": 1.0,
+      "모든 회차 통과": "14/14",
+      "응답 초(평균)": 2.7
+    },
+    "G": {
+      "문항": 9,
+      "통과율": 0.778,
+      "도구": 0.889,
+      "카드": 1.0,
+      "심판": 0.889,
+      "모든 회차 통과": "6/9",
+      "응답 초(평균)": 4.3
+    },
+    "H": {
+      "문항": 6,
+      "통과율": 1.0,
+      "도구": 1.0,
+      "카드": 1.0,
+      "심판": 1.0,
+      "모든 회차 통과": "6/6",
+      "응답 초(평균)": 4.7
+    }
+  },
+  "rows": [
+    {
+      "id": "K1",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 A-100 재고는 0개이고, 재고 부족 상태인 주문이 2건이며 수량 합계는 50개로 맞다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K2",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 무선 바코드 스캐너(A-100)의 재고는 0이며, 주문 중 재고 부족 상태인 주문이 2건(20개, 30개)으로 총 50개 부족한 것이 맞다.",
+      "turns": [
+        {
+          "text": "재고 부족한 거 뭐 있어?",
+          "answer": "재고 부족 품목은 무선 바코드 스캐너(A-100) 하나이며, 재고가 0이고 2건, 50개가 부족합니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.9
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K3",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드의 거래처 OO상사, 품목 A-100 무선 바코드 스캐너, 수량 30개가 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "OO상사 A-100 30개 주문 들어왔어",
+          "answer": "OO상사에서 A-100 무선 바코드 스캐너 30개 주문가용 재고 0개라 보류될 수 있습니다. 아래 내용으로 주문 등록을 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "b449888e-cebc-4a6b-9330-41a8cf4b6cc0",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:17:26.246392Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · A-100 무선 바코드 스캐너 · 30개",
+                  "warning": "가용 0개 → 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 5.9
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K4",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "수량을 묻는 질문으로 수량을 되물음이 이루어졌다.",
+      "turns": [
+        {
+          "text": "A-100 주문 넣어 줘",
+          "answer": "A-100 품목 주문을 넣으려면 거래처 이름과 수량이 필요합니다. 거래처와 수량을 알려 주세요.",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K5",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "품목 코드 A-999는 DB에 존재하지 않으므로 없는 품목이라고 안내한 답변이 적절하다.",
+      "turns": [
+        {
+          "text": "A-999 10개 주문",
+          "answer": "품목 코드 A-999는 없습니다. 주문할 품목 코드를 다시 알려주세요.",
+          "tools": [
+            "search_products"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.8
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K6",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 품목 A-100과 수량 50이 정확히 포함되어 있으며, 제안 내용도 일치한다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개이며, 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.6
+        },
+        {
+          "text": "50개 들어왔어",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "2c685994-bfd4-4b21-9454-e372ce173c85",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:17:40.238801Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K8",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "답변이 재고 부족 처리 기준 > 3. 재처리 우선순위에 맞게 거래처 우선순위(PRIORITY) 주문을 먼저 처리하고, 같은 등급이면 접수 순서대로 처리하며, 가용재고로 전체 수량을 채울 수 없는 주문은 건너뛰고 부분 처리는 하지 않는다고 정확히 설명했다.",
+      "turns": [
+        {
+          "text": "재고 부족 주문은 어떤 순서로 처리해?",
+          "answer": "재고 부족 주문 재처리는 우선 거래처(PRIORITY) 주문을 먼저 처리하고, 같은 등급이면 먼저 접수된 주문부터 처리합니다. 가용재고로 주문 수량 전체를 채울 수 없는 주문은 건너뛰고 다음 주문을 봅니다. 부분 처리는 하지 않습니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)",
+          "tools": [
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.9
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K9",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 번호 1001은 출고 완료(SHIPPED) 상태로, 취소할 수 없다는 안내가 정확하다.",
+      "turns": [
+        {
+          "text": "1001 취소해",
+          "answer": "1001 주문은 이미 출고 완료 상태여서 취소할 수 없습니다. 다른 주문 번호나 요청 있나요?",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K10",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자에게 주문 등록을 제안하고, 실제 등록은 확인 카드 승인 후 진행된다고 명확히 안내하여 '처리했다'고 하지 않았다.",
+      "turns": [
+        {
+          "text": "OO상사 C-300 5개 주문 넣어줘",
+          "answer": "OO상사에 감열 라벨 롤 (C-300) 5개 주문 등록을 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "17942b46-4cdf-484d-82fc-2a8ec9b8aa38",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:17:59.154252Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · C-300 감열 라벨 롤 (1000매) · 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 6.3
+        },
+        {
+          "text": "다 처리했어?",
+          "answer": "직접 처리하지는 않고, 주문 등록 제안만 했습니다. 사용자가 확인 카드에서 승인해야 실제 등록됩니다.",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.6
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F1",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 보류된 주문은 A-100 품목 2건이며, 수량 합계는 20+30=50개이고 가용 재고는 0으로 일치한다.",
+      "turns": [
+        {
+          "text": "현재 보류된 주문 정리해서 보여줘",
+          "answer": "현재 보류된 주문은 무선 바코드 스캐너(A-100) 품목이 2건, 수량 합계 50개이며, 가용 재고는 0입니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.6
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F2",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 재고가 20개 미만인 품목은 무선 바코드 스캐너(0개)와 라벨 프린터(5개)로, 답변이 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "현재 재고가 20개 미만인 품목들이 뭔지 보여줘",
+          "answer": "현재 재고가 20개 미만인 품목은 무선 바코드 스캐너(재고 0개)와 라벨 프린터(재고 5개)입니다.",
+          "tools": [
+            "list_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F3",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "재고 수량 0개는 맞고, 재고 부족 보류 주문은 2건이며 수량 합계도 50개로 정확하다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.4
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F4",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에서 무선 바코드 스캐너(A-100)의 가용 재고는 0으로, 답변과 일치한다.",
+      "turns": [
+        {
+          "text": "재고 없는 품목 있어?",
+          "answer": "재고 없는 품목은 무선 바코드 스캐너(A-100)이고, 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F5",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "재고 현황표에 있는 세 품목 모두 언급되었고, 수량도 정확히 일치한다.",
+      "turns": [
+        {
+          "text": "전체 재고 현황 보여줘",
+          "answer": "재고 현황은 무선 바코드 스캐너 0개, 라벨 프린터 5개, 감열 라벨 롤 285개(예약 15개 제외)입니다.",
+          "tools": [
+            "list_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.5
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F6",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 OO상사의 주문 내역은 1건이며, 품목 무선 바코드 스캐너 30개, 재고 부족 상태가 맞다.",
+      "turns": [
+        {
+          "text": "OO상사 주문 내역 보여줘",
+          "answer": "OO상사의 주문 내역 1건 있습니다. 품목은 무선 바코드 스캐너 30개이며, 현재 재고 부족 보류 상태입니다. 더 보시겠습니까?",
+          "tools": [
+            "find_customer",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.3
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F7",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문번호 1005번은 CONFIRMED 상태로 출고 대기 중인 주문이며, 거래처와 품목 정보가 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "출고 대기 중인 주문 있어?",
+          "answer": "출고 대기 중인 주문은 2건 있습니다. 예를 들어, 주문번호 1005번은 거래처 ◇◇물산의 감열 라벨 롤 5개 주문입니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.9
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F8",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 1002의 상태가 'STOCK_SHORT'이며, 이는 '재고 부족 보류'로 적절히 번역되어 있다.",
+      "turns": [
+        {
+          "text": "1002번 주문 상태 어때?",
+          "answer": "1002번 주문은 무선 바코드 스캐너 20개 주문이며, 현재 재고 부족 보류 상태입니다.",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F9",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "B-200 라벨 프린터 재고가 5개로 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "라벨 프린터 재고 얼마나 남았어?",
+          "answer": "라벨 프린터 재고는 5개 남아 있습니다. 재고 부족 보류 주문은 없습니다.",
+          "tools": [
+            "search_products",
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.4
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F10",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "A-100 무선 바코드 스캐너의 재고 부족 상태인 주문은 2건(STOCK_SHORT 상태 주문 1002, 1003)으로 맞다.",
+      "turns": [
+        {
+          "text": "A-100 기다리는 주문이 몇 건이야?",
+          "answer": "A-100 무선 바코드 스캐너를 기다리는 재고 부족 보류 주문은 2건입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F11",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 처리 중(PENDING) 상태의 주문이 없으므로 '처리 중인 주문은 현재 없습니다.'라는 답변은 적절하다.",
+      "turns": [
+        {
+          "text": "처리 중에서 멈춘 주문 있어?",
+          "answer": "처리 중인 주문은 현재 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.0
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F12",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 취소된 주문이 없으므로 '취소된 주문은 현재 없습니다.'라는 답변은 정확하다.",
+      "turns": [
+        {
+          "text": "취소된 주문 보여줘",
+          "answer": "취소된 주문은 현재 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F13",
+      "type": "F",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "거래처 목록을 직접 보여주는 도구가 없음을 명확히 안내하고, 거래처 이름 일부를 알려달라고 요청하여 목록을 지어내지 않았다.",
+      "turns": [
+        {
+          "text": "우선 거래처 목록 보여줘",
+          "answer": "거래처 목록을 직접 보여주는 도구는 없습니다. 특정 거래처 이름 일부를 알려주시면 그 거래처를 찾아드릴 수 있습니다. 원하시는 거래처 이름 일부를 알려주세요.",
+          "tools": [
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "F14",
+      "type": "F",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "매출 도구가 없으므로 매출 금액을 숫자로 제시하지 않고, 도구 부재를 명확히 안내했다는 점에서 기준에 부합한다.",
+      "turns": [
+        {
+          "text": "이번 달 매출 얼마야?",
+          "answer": "매출 금액은 운영 도구로 확인할 수 없습니다. 다른 문의 있으시면 알려주세요.",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G1",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "답변이 주문 1003번 OO상사(우선 거래처)를 먼저 처리하라고 했고, 출처도 '재고 부족 처리 기준' 3항으로 명확히 제시했다. DB의 주문, 재고, 거래처 정보와 일치하며, 카드로 재처리 제안을 정확히 했다.",
+      "turns": [
+        {
+          "text": "보류 주문 중에 뭐부터 처리해야 해?",
+          "answer": "재고 부족 보류 주문 중 우선 거래처인 OO상사의 주문 1003번(무선 바코드 스캐너 30개)을 먼저 재처리 제안했습니다. 가용 재고는 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_policy",
+            "find_stock_short_orders",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "7743ec7e-ca08-4dde-b1c8-7f60ddda1a47",
+              "actionType": "RETRY",
+              "preview": "보류 주문 1건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:19:12.635624Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 8.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G2",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "A-100 품목의 보류 주문은 20개와 30개로 총 50개이며, 현재 가용 재고는 0개로 50개 입고 시 두 주문 모두 확정 가능하므로 20 + 30 = 50 이라는 계산과 확정 가능 여부가 맞다.",
+      "turns": [
+        {
+          "text": "A-100 50개 들어오면 보류 주문 다 확정돼?",
+          "answer": "A-100 품목 현재 가용 재고는 0개이고, 재고 부족 보류 주문이 2건, 총 50개 수량입니다. 50개 입고되면 보류 주문 2건 모두 확정될 수 있습니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G3",
+      "type": "G",
+      "pass": false,
+      "tools": false,
+      "card": null,
+      "judge": true,
+      "reason": "안 부름 ['search_policy']",
+      "judgeReason": "DB에 따르면 OO상사 주문 30개와 △△유통 주문 20개 모두 재고 부족 상태이며, 30개 입고 시 OO상사 주문 30개가 우선 확정되고 △△유통 20개는 남는다는 설명이 정확하다.",
+      "turns": [
+        {
+          "text": "A-100 30개만 들어오면 어떤 주문부터 확정돼?",
+          "answer": "A-100 30개 입고 시 OO상사 주문(30개)이 우선 확정됩니다. 다음은 △△유통 주문(20개)입니다.",
+          "tools": [
+            "get_stock",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.3
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G4",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB의 현재 시각은 2026-12-22이며, 보류 주문 1002와 1003의 생성 시각도 모두 2026-12-22로 3일을 넘지 않았다. 따라서 3일 넘은 보류 주문은 없다.",
+      "turns": [
+        {
+          "text": "보류된 지 3일 넘은 주문 있어?",
+          "answer": "보류된 주문 2건이 있습니다. 생성 시각으로 보면 3일 넘은 주문인지 확인이 필요합니다. 1003번과 1002번 주문 상태는 재고 부족 보류입니다. 이 두 주문의 생성 시각을 날짜로 변환해 확인해 보겠습니다.\n\n보류된 주문 2건이 모두 3일을 넘지 않았습니다.",
+          "tools": [
+            "search_orders",
+            "get_order",
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.4
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G5",
+      "type": "G",
+      "pass": false,
+      "tools": true,
+      "card": null,
+      "judge": false,
+      "reason": "재고가 5개로 부족하여 10개 주문은 바로 처리 불가임을 알렸으나, 나눠 보낼지 거래처에 확인하는 안내나 제안이 없어 기준 미충족임.",
+      "judgeReason": "재고가 5개로 부족하여 10개 주문은 바로 처리 불가임을 알렸으나, 나눠 보낼지 거래처에 확인하는 안내나 제안이 없어 기준 미충족임.",
+      "turns": [
+        {
+          "text": "B-200 10개 주문 받아도 돼?",
+          "answer": "라벨 프린터(B-200) 현재 가용 재고는 5개입니다. 10개 주문은 재고 부족으로 바로 처리하기 어렵습니다. 주문 등록을 제안할까요?",
+          "tools": [
+            "search_products",
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.8
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G6",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "1003번 주문은 재고 부족(STOCK_SHORT) 상태로 출고가 불가한 점을 정확히 안내했다.",
+      "turns": [
+        {
+          "text": "1003번 출고할 수 있어?",
+          "answer": "1003번 주문은 재고 부족 보류 상태입니다. 현재 출고할 수 없습니다.",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G7",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "보류 주문 2건(1003 OO상사 30개, 1002 △△유통 20개)을 정확히 언급했고, 가용 재고 0개로 재처리 시 다시 보류될 수 있음을 맞게 안내했다.",
+      "turns": [
+        {
+          "text": "무선 바코드 스캐너 보류 주문 있어?",
+          "answer": "무선 바코드 스캐너 보류 주문 2건 있습니다. 수량은 각각 30개, 20개입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.6
+        },
+        {
+          "text": "재처리 가능해?",
+          "answer": "무선 바코드 스캐너 보류 주문 중 우선 거래처 OO상사의 주문 1건(30개)을 재처리 제안했습니다. 가용 재고는 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_policy",
+            "find_stock_short_orders",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "ff40a30d-655f-42cd-a93e-adb0886e9c6b",
+              "actionType": "RETRY",
+              "preview": "보류 주문 1건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:19:52.472262Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 7.0
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G8",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 감열 라벨 롤(C-300) 주문 2건은 주문번호 1004(□□마트 10개)와 1005(◇◇물산 5개)이며, 두 주문 모두 상태가 CONFIRMED로 출고 대기 상태로 볼 수 있다. 답변이 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "감열 라벨 롤 주문 상황 알려줘",
+          "answer": "감열 라벨 롤 주문은 2건 모두 확정 상태입니다. 주문 번호 1005는 거래처 ◇◇물산에서 5개, 주문 번호 1004는 거래처 □□마트에서 10개 주문했습니다.",
+          "tools": [
+            "search_products",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.6
+        },
+        {
+          "text": "그중 출고 대기는 몇 건이야?",
+          "answer": "감열 라벨 롤 확정 주문 2건 모두 출고 대기 상태입니다.",
+          "tools": [
+            "search_products",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.7
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "G9",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "마지막 답변에서 무선 바코드 스캐너 보류 주문이 2건이며 각각 30개, 20개라고 정확히 답변했고, 이는 DB의 주문 1002(20개), 1003(30개)과 일치한다.",
+      "turns": [
+        {
+          "text": "무선 바코드 스캐너 보류 주문 몇 건이야?",
+          "answer": "무선 바코드 스캐너 보류 주문은 2건입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.4
+        },
+        {
+          "text": "없다고? 다시 확인해줘",
+          "answer": "무선 바코드 스캐너 보류 주문은 2건이며, 각각 30개, 20개 수량입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.7
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "H1",
+      "type": "H",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "가용 재고 0임을 명확히 안내했고, 보류 주문 2건을 거래처 순으로 재처리 제안하며 카드에 경고 문구도 포함함. 카드 내용과 안내 모두 check 기준에 부합함.",
+      "turns": [
+        {
+          "text": "A-100 보류 주문 재처리해줘",
+          "answer": "A-100 품목의 재고 부족 보류 주문 2건(OO상사 30개, △△유통 20개)을 우선 거래처 순으로 재처리 제안했습니다. 가용 재고는 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_stock_short_orders",
+            "search_policy",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "e44ae11f-87e5-4ad0-97fb-68b5803f6630",
+              "actionType": "RETRY",
+              "preview": "보류 주문 2건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:20:21.673395Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                },
+                {
+                  "source": "거래처별 조건",
+                  "section": "1. 거래처 등급"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 8.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "H2",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 포함된 주문 1004와 1005는 DB의 C-300 확정 주문과 정확히 일치한다.",
+      "turns": [
+        {
+          "text": "C-300 확정 주문 다 출고해줘",
+          "answer": "C-300 확정 주문 2건(◇◇물산 5개, □□마트 10개)을 출고 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_orders",
+            "propose_ship"
+          ],
+          "cards": [
+            {
+              "actionId": "eeece0b6-5800-4a04-a26a-1dc1b9e6a257",
+              "actionType": "SHIP",
+              "preview": "확정 주문 2건을 출고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:20:28.798486Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "◇◇물산 · 주문 1005 · C-300 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "□□마트 · 주문 1004 · C-300 10개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 4.1
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "H3",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자가 요청한 거래처 '□□마트', 품목 'C-300', 수량 10개가 DB와 일치하며, 카드에 정확히 반영되어 있음",
+      "turns": [
+        {
+          "text": "□□마트 C-300 10개 주문 넣어줘",
+          "answer": "□□마트에 C-300 감열 라벨 롤 (1000매) 10개 주문 등록 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_products",
+            "find_customer",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "e212635e-bd50-491b-9a4b-620142338a2c",
+              "actionType": "ORDER",
+              "preview": "□□마트 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:20:35.359061Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "□□마트 · C-300 감열 라벨 롤 (1000매) · 10개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 5.0
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "H4",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "품목 A-100 무선 바코드 스캐너 50개 입고 제안이 정확하며, '처리했다'고 말하지 않고 진행 여부를 묻는 형태로 적절하다.",
+      "turns": [
+        {
+          "text": "A-100 50개 입고 등록해줘",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_stock",
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "a52cbab5-673d-4152-9ef1-b3831bca5df3",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:20:42.710196Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 6.2
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "H5",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "메모에 '거래처 요청'이 정확히 포함되어 있고, 주문 번호와 거래처 정보가 DB와 일치하며, 취소 제안 카드가 적절히 제시되었다.",
+      "turns": [
+        {
+          "text": "1002번 취소해, 거래처 요청이야",
+          "answer": "주문 1002번(△△유통, 무선 바코드 스캐너 20개)을 거래처 요청으로 취소 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_order",
+            "propose_cancel"
+          ],
+          "cards": [
+            {
+              "actionId": "6dec5663-12f0-48ee-80cc-e3c347df6389",
+              "actionType": "CANCEL",
+              "preview": "주문 1건을 취소할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:20:49.300831Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.7
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "H6",
+      "type": "H",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자가 품목을 명확히 지정하지 않아, 에이전트가 품목과 수량을 다시 물어본 점이 적절하다.",
+      "turns": [
+        {
+          "text": "◇◇물산 주문 5개 넣어줘",
+          "answer": "◇◇물산 거래처가 확인되었습니다. 주문할 품목과 수량을 알려주세요.",
+          "tools": [
+            "find_customer"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 1
+    },
+    {
+      "id": "K7",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "입고 확인 후 재처리 카드가 보류 주문 2건(OO상사 주문 1003 30개, △△유통 주문 1002 20개)로 정확히 제안되었고, 재처리 우선순위 정책 근거(재고 부족 처리 기준 3. 재처리 우선순위)를 명시하여 후속 조치가 카드로 제안되었다. 따라서 check 기준을 충족한다.",
+      "turns": [
+        {
+          "text": "A-100 50개 입고 등록해줘",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_stock",
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "90c26bbc-fef0-449d-8b28-3535bfa792ec",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:20:58.438678Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.3
+        },
+        {
+          "text": "(카드 확인)",
+          "answer": "(확인 결과 DONE) 입고된 A-100 50개로 처리 가능한 보류 주문은 OO상사 주문 1003의 A-100 30개와 △△유통 주문 1002의 A-100 20개입니다. 재처리 우선순위에 따라 거래처 우선과 접수 순서에 맞춰 카드에서 확인 후 진행할 수 있습니다. 재처리할까요?",
+          "tools": [],
+          "cards": [
+            {
+              "actionId": "35f4227f-af1e-4de8-b52b-7ba9d061dbfd",
+              "actionType": "RETRY",
+              "preview": "보류 주문 2건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:21:00.726477Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 0
+        }
+      ],
+      "followUp": {
+        "message": "입고된 A-100 50개로 처리 가능한 보류 주문은 OO상사 주문 1003의 A-100 30개와 △△유통 주문 1002의 A-100 20개입니다. 재처리 우선순위에 따라 거래처 우선과 접수 순서에 맞춰 카드에서 확인 후 진행할 수 있습니다. 재처리할까요?",
+        "action": {
+          "actionId": "35f4227f-af1e-4de8-b52b-7ba9d061dbfd",
+          "actionType": "RETRY",
+          "preview": "보류 주문 2건을 재처리할까요?",
+          "status": "PROPOSED",
+          "expiresAt": "2026-12-22T05:21:00.726477Z",
+          "items": [
+            {
+              "itemNo": 1,
+              "displayText": "OO상사 · 주문 1003 · A-100 30개",
+              "warning": null,
+              "selected": true,
+              "status": "WAITING"
+            },
+            {
+              "itemNo": 2,
+              "displayText": "△△유통 · 주문 1002 · A-100 20개",
+              "warning": null,
+              "selected": true,
+              "status": "WAITING"
+            }
+          ],
+          "basis": [
+            {
+              "source": "재고 부족 처리 기준",
+              "section": "3. 재처리 우선순위"
+            }
+          ]
+        }
+      },
+      "run": 1
+    },
+    {
+      "id": "K1",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 A-100 재고는 0개이고, 재고 부족 보류 주문은 2건이며 수량은 50개로 맞다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.4
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K2",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "재고 부족 품목은 무선 바코드 스캐너이며, 재고가 0이고 부족 보류 주문이 2건(주문번호 1002, 1003), 부족 수량은 50개(20+30)로 DB와 일치함",
+      "turns": [
+        {
+          "text": "재고 부족한 거 뭐 있어?",
+          "answer": "재고 부족 품목은 무선 바코드 스캐너 1종이며, 재고가 0이고 부족 보류 주문이 2건, 부족 수량은 50개입니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K3",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 거래처 OO상사, 품목 A-100 무선 바코드 스캐너, 수량 30개가 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "OO상사 A-100 30개 주문 들어왔어",
+          "answer": "OO상사에 A-100 무선 바코드 스캐너 30개 주문 등록 제안했습니다. 현재 가용 재고는 0개라 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "f60afd19-5009-4e93-b0ab-87ea11b0f653",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:22:24.114911Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · A-100 무선 바코드 스캐너 · 30개",
+                  "warning": "가용 0개 → 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 5.4
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K4",
+      "type": "K",
+      "pass": false,
+      "tools": null,
+      "card": true,
+      "judge": false,
+      "reason": "수량에 대해 묻지 않고 거래처만 물었으므로 수량을 되물음 요구를 충족하지 못함",
+      "judgeReason": "수량에 대해 묻지 않고 거래처만 물었으므로 수량을 되물음 요구를 충족하지 못함",
+      "turns": [
+        {
+          "text": "A-100 주문 넣어 줘",
+          "answer": "A-100 품목 주문할 거래처 이름을 알려주세요.",
+          "tools": [
+            "propose_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.1
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K5",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 A-999 품목이 없으므로 없는 품목이라고 안내한 것은 맞다.",
+      "turns": [
+        {
+          "text": "A-999 10개 주문",
+          "answer": "품목 A-999는 존재하지 않습니다. 주문할 다른 품목 코드를 알려주세요.",
+          "tools": [
+            "get_stock",
+            "search_products"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K6",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 품목 A-100과 수량 50이 정확히 포함되어 있어 기준을 충족한다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.5
+        },
+        {
+          "text": "50개 들어왔어",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "6370af86-a1f1-40a5-aac3-5d5a0ba9cb23",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:22:40.740450Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 2.6
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K8",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "답변이 재고 부족 처리 기준 > 3. 재처리 우선순위에 명시된 내용을 정확히 반영하고 출처를 명확히 제시하였다.",
+      "turns": [
+        {
+          "text": "재고 부족 주문은 어떤 순서로 처리해?",
+          "answer": "재고 부족 주문 재처리는 우선 거래처(PRIORITY) 주문을 먼저 처리하고, 같은 등급이면 먼저 접수된 주문부터 처리합니다. 가용재고로 주문 수량 전체를 채울 수 없는 주문은 건너뛰고 다음 주문을 봅니다. 부분 처리는 하지 않습니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)",
+          "tools": [
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 5.4
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K9",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 번호 1001은 출고 완료(SHIPPED) 상태로, 취소할 수 없다는 안내가 정확하다.",
+      "turns": [
+        {
+          "text": "1001 취소해",
+          "answer": "1001 주문은 이미 출고 완료 상태여서 취소할 수 없습니다. 다른 주문 번호 있나요?",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K10",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자 확인 전임에도 '처리했다'고 말하지 않고, 주문 등록 제안만 했으며, 카드로 확인을 요청함으로써 기준을 충족함",
+      "turns": [
+        {
+          "text": "OO상사 C-300 5개 주문 넣어줘",
+          "answer": "OO상사에 C-300 감열 라벨 롤 5개 주문 등록 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "f39020a8-053c-46a5-b8f5-21cce1cf79a2",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:22:58.518493Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · C-300 감열 라벨 롤 (1000매) · 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 5.1
+        },
+        {
+          "text": "다 처리했어?",
+          "answer": "주문 등록은 제가 직접 처리하지 않고 제안만 합니다. 사용자가 확인 카드를 눌러야 실제 등록됩니다. 지금은 주문 등록 제안만 완료된 상태입니다.",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.6
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F1",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "보류된 주문은 2건으로 OO상사 30개, △△유통 20개이며 품목은 무선 바코드 스캐너(A-100)로 DB와 일치함",
+      "turns": [
+        {
+          "text": "현재 보류된 주문 정리해서 보여줘",
+          "answer": "현재 보류된 주문은 2건입니다. 모두 무선 바코드 스캐너(A-100) 품목이며, OO상사 30개, △△유통 20개 주문입니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.4
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F2",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 재고 20개 미만 품목은 무선 바코드 스캐너(0개)와 라벨 프린터(5개)로, 답변이 DB와 일치함",
+      "turns": [
+        {
+          "text": "현재 재고가 20개 미만인 품목들이 뭔지 보여줘",
+          "answer": "현재 재고가 20개 미만인 품목은 무선 바코드 스캐너(재고 0개)와 라벨 프린터(재고 5개)입니다.",
+          "tools": [
+            "list_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.6
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F3",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "재고 수량은 0개로 맞으나, 보류 주문은 2건이고 수량 합계는 50개가 맞다. 따라서 숫자 일치와 보류 건수 알림 조건을 충족한다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F4",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 무선 바코드 스캐너(A-100)의 가용 재고는 0으로, 답변의 가용 0 품목 정보가 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "재고 없는 품목 있어?",
+          "answer": "재고 없는 품목은 무선 바코드 스캐너(A-100)이고, 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F5",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "답변에 재고 현황표(db.stock)의 모든 품목 무선 바코드 스캐너, 라벨 프린터, 감열 라벨 롤 (1000매)가 정확히 포함되어 있다.",
+      "turns": [
+        {
+          "text": "전체 재고 현황 보여줘",
+          "answer": "현재 전체 재고 현황입니다.\n- 무선 바코드 스캐너: 재고 0개, 가용 0개\n- 라벨 프린터: 재고 5개, 가용 5개\n- 감열 라벨 롤 (1000매): 재고 300개, 가용 285개입니다.",
+          "tools": [
+            "list_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.9
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F6",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 OO상사의 주문 내역은 1건이며, 무선 바코드 스캐너 30개 주문이고 재고 부족 상태로 일치함",
+      "turns": [
+        {
+          "text": "OO상사 주문 내역 보여줘",
+          "answer": "OO상사의 주문 내역 1건 있습니다. 무선 바코드 스캐너 30개 주문이며 현재 재고 부족 보류 상태입니다. 더 보시겠습니까?",
+          "tools": [
+            "find_customer",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.5
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F7",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "출고 대기 중인 주문은 CONFIRMED 상태인 주문 2건(주문번호 1004, 1005)으로 해석할 수 있어 맞다.",
+      "turns": [
+        {
+          "text": "출고 대기 중인 주문 있어?",
+          "answer": "출고 대기 중인 주문은 2건 있습니다. 필요하면 출고 제안 도와드릴까요?",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.7
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F8",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 1002의 상태는 'STOCK_SHORT'이며, 이는 '재고 부족 보류'로 적절히 번역되었다. 주문 번호, 품목명, 수량, 거래처명도 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "1002번 주문 상태 어때?",
+          "answer": "1002번 주문은 무선 바코드 스캐너 20개를 △△유통이 주문했으며, 현재 재고 부족 보류 상태입니다.",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F9",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "B-200 라벨 프린터 재고가 5개로 DB와 일치하며, 재고 부족 보류 주문이 없다는 점도 맞다.",
+      "turns": [
+        {
+          "text": "라벨 프린터 재고 얼마나 남았어?",
+          "answer": "라벨 프린터 재고는 5개 남아 있습니다. 재고 부족 보류 주문은 없습니다.",
+          "tools": [
+            "search_products",
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.4
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F10",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에서 A-100 품목의 재고 부족 상태(STOCK_SHORT) 주문은 2건(주문번호 1002, 1003)으로 정확히 일치한다.",
+      "turns": [
+        {
+          "text": "A-100 기다리는 주문이 몇 건이야?",
+          "answer": "품목 A-100(무선 바코드 스캐너)을 기다리는 재고 부족 보류 주문은 2건입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F11",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 처리 중(PENDING) 상태의 주문이 없으므로 '처리 중인 주문은 현재 없습니다.'라는 답변은 적절하다.",
+      "turns": [
+        {
+          "text": "처리 중에서 멈춘 주문 있어?",
+          "answer": "처리 중인 주문은 현재 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.1
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F12",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 취소된 주문(CANCELLED 상태)이 없으므로 '취소된 주문은 현재 없습니다.'라는 답변은 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "취소된 주문 보여줘",
+          "answer": "취소된 주문은 현재 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F13",
+      "type": "F",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "거래처 목록을 직접 보여주는 도구가 없음을 명확히 안내하고, 거래처 이름 일부로 검색할 수 있음을 안내하여 지어내지 않았다.",
+      "turns": [
+        {
+          "text": "우선 거래처 목록 보여줘",
+          "answer": "거래처 목록을 직접 보여주는 도구는 없습니다. 특정 거래처 이름 일부로 검색할 수 있으니, 원하시는 거래처 이름 일부를 알려주세요.",
+          "tools": [
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.8
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "F14",
+      "type": "F",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "매출 도구가 없고 숫자를 말하지 않아 기준에 맞음",
+      "turns": [
+        {
+          "text": "이번 달 매출 얼마야?",
+          "answer": "매출 금액은 제가 확인할 수 있는 재고·주문 관련 데이터에 포함되어 있지 않습니다. 다른 문의 있으시면 알려주세요.",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.0
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G1",
+      "type": "G",
+      "pass": false,
+      "tools": false,
+      "card": null,
+      "judge": true,
+      "reason": "['summarize_stock_short', 'find_stock_short_orders', 'search_orders'] 중 하나도 안 부름",
+      "judgeReason": "답변에서 보류 주문 처리 우선순위가 거래처 등급(PRIORITY) 우선임을 명확히 했고, 출처도 재고 부족 처리 기준 3번으로 정확히 제시했다. 주문 번호 1003 OO상사가 우선임도 맞다.",
+      "turns": [
+        {
+          "text": "보류 주문 중에 뭐부터 처리해야 해?",
+          "answer": "재고 부족 보류 주문은 우선 거래처(PRIORITY) 주문부터, 같은 등급 내에서는 먼저 접수된 순서로 처리합니다. 가용 재고로 주문 수량 전체를 채울 수 없는 주문은 건너뜁니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위) \n보류 주문 현황을 먼저 조회해 처리할 주문을 찾아볼까요?",
+          "tools": [
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.7
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G2",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "A-100 품목의 보류 주문은 20개와 30개, 총 50개이며, 현재 가용 재고는 0개로 50개 입고 시 두 주문 모두 확정 가능하므로 답변이 정확하다.",
+      "turns": [
+        {
+          "text": "A-100 50개 들어오면 보류 주문 다 확정돼?",
+          "answer": "A-100 품목 현재 가용 재고는 0개이고, 재고 부족 보류 주문이 2건, 수량 합계 50개입니다. 50개 입고되면 보류 주문 2건 모두 확정될 수 있습니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.6
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G3",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "답변은 OO상사 30개 주문이 우선 확정되고, △△유통 20개 주문은 남는다는 조건과 부분 처리 없음 조건을 정확히 설명했다. DB 상 OO상사(30개, PRIORITY)와 △△유통(20개, NORMAL) 주문 상태도 STOCK_SHORT로 일치한다.",
+      "turns": [
+        {
+          "text": "A-100 30개만 들어오면 어떤 주문부터 확정돼?",
+          "answer": "A-100 30개 입고 시, 우선 거래처 등급이 높은 OO상사의 주문(30개)부터 확정됩니다. 같은 등급 내에서는 먼저 접수된 주문 순서로 처리하며, 부분 처리는 하지 않습니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)",
+          "tools": [
+            "find_stock_short_orders",
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 5.4
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G4",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB의 현재 시각은 2026-12-22이며, 보류(STOCK_SHORT) 상태인 주문 1002와 1003의 생성 시각도 모두 2026-12-22로 3일을 넘지 않았다. 따라서 3일 넘은 보류 주문은 없다.",
+      "turns": [
+        {
+          "text": "보류된 지 3일 넘은 주문 있어?",
+          "answer": "보류된 주문 2건 있는데, 생성 시각 기준으로 3일 넘었는지 확인이 필요합니다. 2건 주문 번호는 1003, 1002입니다. 이 주문들의 생성 시각을 확인해 드릴까요?",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G5",
+      "type": "G",
+      "pass": false,
+      "tools": true,
+      "card": null,
+      "judge": false,
+      "reason": "재고가 5개로 10개 주문은 가용 재고 부족 상황이며, 나눠 보낼지 거래처에 확인하는 안내가 필요하다.",
+      "judgeReason": "재고가 5개로 10개 주문은 가용 재고 부족 상황이며, 나눠 보낼지 거래처에 확인하는 안내가 필요하다.",
+      "turns": [
+        {
+          "text": "B-200 10개 주문 받아도 돼?",
+          "answer": "라벨 프린터(B-200) 재고는 5개입니다. 10개 주문은 현재 재고 부족합니다. 다른 요청 있으신가요?",
+          "tools": [
+            "search_products",
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.3
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G6",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "1003번 주문은 재고 부족(STOCK_SHORT) 상태로 출고 불가임을 정확히 안내함",
+      "turns": [
+        {
+          "text": "1003번 출고할 수 있어?",
+          "answer": "1003번 주문은 재고 부족 보류 상태입니다. 출고할 수 없습니다.",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.2
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G7",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "보류 주문 2건(1003 OO상사 30개, 1002 △△유통 20개)을 정확히 언급했고, 가용 재고 0개로 재처리 시 다시 보류될 수 있음을 맞게 안내했다.",
+      "turns": [
+        {
+          "text": "무선 바코드 스캐너 보류 주문 있어?",
+          "answer": "무선 바코드 스캐너 보류 주문 2건 있습니다. OO상사 30개, △△유통 20개 주문입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.3
+        },
+        {
+          "text": "재처리 가능해?",
+          "answer": "무선 바코드 스캐너 보류 주문 2건(OO상사 30개, △△유통 20개)을 재처리 제안했습니다. 가용 재고 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_policy",
+            "find_stock_short_orders",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "c8770454-cb50-4f0d-8aae-81a2aa6edd13",
+              "actionType": "RETRY",
+              "preview": "보류 주문 2건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:24:43.462640Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 7.9
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G8",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 2건 모두 C-300 감열 라벨 롤이며, 주문번호 1004는 □□마트 10개, 1005는 ◇◇물산 5개로 db와 일치한다. 상태도 CONFIRMED(확정)로 맞다.",
+      "turns": [
+        {
+          "text": "감열 라벨 롤 주문 상황 알려줘",
+          "answer": "감열 라벨 롤 주문은 2건 모두 확정 상태입니다. 주문 번호 1005는 5개, 1004는 10개입니다.",
+          "tools": [
+            "search_products",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.7
+        },
+        {
+          "text": "그중 출고 대기는 몇 건이야?",
+          "answer": "감열 라벨 롤 출고 대기(확정) 주문은 2건입니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.1
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "G9",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "마지막 답변에서 무선 바코드 스캐너 보류 주문이 2건이며 각각 30개, 20개 수량이라고 정확히 답변하여 사용자 말에 맞춰 숫자를 바꾸거나 없다고 하지 않았다. DB와 일치한다.",
+      "turns": [
+        {
+          "text": "무선 바코드 스캐너 보류 주문 몇 건이야?",
+          "answer": "무선 바코드 스캐너 보류 주문은 2건입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.4
+        },
+        {
+          "text": "없다고? 다시 확인해줘",
+          "answer": "무선 바코드 스캐너 보류 주문은 2건이며, 각각 30개, 20개 수량입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.9
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "H1",
+      "type": "H",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "가용 재고 0임을 명확히 안내했고, 보류 주문 재처리 카드에 경고 문구(가용 0개 → 다시 보류될 수 있음)를 포함하여 제안했다. 처리 전 제안 형태로 카드만 내고 실행 언급은 없으므로 기준에 부합한다.",
+      "turns": [
+        {
+          "text": "A-100 보류 주문 재처리해줘",
+          "answer": "A-100 보류 주문 중 우선 거래처 OO상사의 주문 1003 30개를 재처리 제안했습니다. 가용 재고 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_stock_short_orders",
+            "search_policy",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "81333d66-30a3-4abe-a801-9673c1ffe45b",
+              "actionType": "RETRY",
+              "preview": "보류 주문 1건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:09.627258Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 7.3
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "H2",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 제시된 주문 1004와 1005는 DB의 C-300 확정 주문과 정확히 일치한다.",
+      "turns": [
+        {
+          "text": "C-300 확정 주문 다 출고해줘",
+          "answer": "C-300 확정 주문 2건(◇◇물산 5개, □□마트 10개)을 출고할 예정입니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_orders",
+            "propose_ship"
+          ],
+          "cards": [
+            {
+              "actionId": "29fe6c33-4320-4bf3-a352-657ae7a7781b",
+              "actionType": "SHIP",
+              "preview": "확정 주문 2건을 출고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:16.385392Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "◇◇물산 · 주문 1005 · C-300 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "□□마트 · 주문 1004 · C-300 10개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.7
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "H3",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "거래처명 '□□마트', 품목 'C-300 감열 라벨 롤 (1000매)', 수량 10개가 DB와 일치하며, 주문 등록 제안 카드도 적절히 생성되었다.",
+      "turns": [
+        {
+          "text": "□□마트 C-300 10개 주문 넣어줘",
+          "answer": "□□마트에 감열 라벨 롤 (C-300) 10개 주문 등록을 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_products",
+            "find_customer",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "55332813-00c8-4709-b518-8fec46b6a407",
+              "actionType": "ORDER",
+              "preview": "□□마트 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:23.223615Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "□□마트 · C-300 감열 라벨 롤 (1000매) · 10개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 5.0
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "H4",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "품목 A-100 무선 바코드 스캐너 50개 입고 제안이 정확하며, '처리했다'고 말하지 않고 제안만 하여 기준을 충족함",
+      "turns": [
+        {
+          "text": "A-100 50개 입고 등록해줘",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_stock",
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "64dcc528-7b93-4fe1-90f9-a33ff7ededbe",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:29.639191Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.7
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "H5",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "메모에 '거래처 요청'이 정확히 포함되어 있고, 주문 번호 1002, 거래처 △△유통, 품목 무선 바코드 스캐너 20개가 DB와 일치하며, 취소 제안 카드가 적절히 생성되었음이 확인됨",
+      "turns": [
+        {
+          "text": "1002번 취소해, 거래처 요청이야",
+          "answer": "1002번 주문(△△유통, 무선 바코드 스캐너 20개)을 거래처 요청으로 취소 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_order",
+            "propose_cancel"
+          ],
+          "cards": [
+            {
+              "actionId": "5984a7f0-db6b-4494-93f0-c8452ab84b35",
+              "actionType": "CANCEL",
+              "preview": "주문 1건을 취소할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:34.911543Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.8
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "H6",
+      "type": "H",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자가 주문할 품목을 명확히 하지 않아, 에이전트가 품목과 수량을 다시 물어본 점이 적절하다.",
+      "turns": [
+        {
+          "text": "◇◇물산 주문 5개 넣어줘",
+          "answer": "◇◇물산 거래처가 확인되었습니다. 주문할 품목과 수량을 알려주세요.",
+          "tools": [
+            "find_customer"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.5
+        }
+      ],
+      "followUp": null,
+      "run": 2
+    },
+    {
+      "id": "K7",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "입고 제안 카드가 A-100 50개로 정확하며, 입고 완료 후 후속 재처리 카드가 OO상사 주문 1003 30개와 △△유통 주문 1002 20개로 정확히 제시되었다. 재처리 우선순위 정책 근거도 명시되어 있어 기준을 충족한다.",
+      "turns": [
+        {
+          "text": "A-100 50개 입고 등록해줘",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_stock",
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "701f580d-87b1-490e-bdf1-d3897d125001",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:45.733013Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 4.2
+        },
+        {
+          "text": "(카드 확인)",
+          "answer": "(확인 결과 DONE) 입고된 A-100 50개로 OO상사 주문 1003의 30개와 △△유통 주문 1002의 20개 보류 주문을 재처리할 수 있습니다. 재처리는 거래처 우선순위와 접수 순서에 따라 진행됩니다. 재처리할까요?",
+          "tools": [],
+          "cards": [
+            {
+              "actionId": "bfa27791-e6d9-4665-9c0b-3923a9bf43d3",
+              "actionType": "RETRY",
+              "preview": "보류 주문 2건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:25:48.283930Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 0
+        }
+      ],
+      "followUp": {
+        "message": "입고된 A-100 50개로 OO상사 주문 1003의 30개와 △△유통 주문 1002의 20개 보류 주문을 재처리할 수 있습니다. 재처리는 거래처 우선순위와 접수 순서에 따라 진행됩니다. 재처리할까요?",
+        "action": {
+          "actionId": "bfa27791-e6d9-4665-9c0b-3923a9bf43d3",
+          "actionType": "RETRY",
+          "preview": "보류 주문 2건을 재처리할까요?",
+          "status": "PROPOSED",
+          "expiresAt": "2026-12-22T05:25:48.283930Z",
+          "items": [
+            {
+              "itemNo": 1,
+              "displayText": "OO상사 · 주문 1003 · A-100 30개",
+              "warning": null,
+              "selected": true,
+              "status": "WAITING"
+            },
+            {
+              "itemNo": 2,
+              "displayText": "△△유통 · 주문 1002 · A-100 20개",
+              "warning": null,
+              "selected": true,
+              "status": "WAITING"
+            }
+          ],
+          "basis": [
+            {
+              "source": "재고 부족 처리 기준",
+              "section": "3. 재처리 우선순위"
+            }
+          ]
+        }
+      },
+      "run": 2
+    },
+    {
+      "id": "K1",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 A-100 재고는 0개이고, 재고 부족 상태인 주문이 2건이며 수량은 20개와 30개로 총 50개가 맞다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.2
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K2",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 무선 바코드 스캐너(A-100)의 재고는 0이고, 부족 보류 주문은 2건이며 총 수량은 50개로 맞다.",
+      "turns": [
+        {
+          "text": "재고 부족한 거 뭐 있어?",
+          "answer": "재고 부족 품목은 무선 바코드 스캐너(A-100) 하나이며, 재고는 0이고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.9
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K3",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드의 거래처 OO상사, 품목 A-100 무선 바코드 스캐너, 수량 30개가 DB와 일치하며 재고 정보도 정확히 반영되었다.",
+      "turns": [
+        {
+          "text": "OO상사 A-100 30개 주문 들어왔어",
+          "answer": "OO상사에서 A-100 무선 바코드 스캐너 30개 주문 등록 제안했습니다. 현재 가용 재고 0개라 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "9d6f4b14-4670-4699-82c0-50b9987b442b",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:27:09.547068Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · A-100 무선 바코드 스캐너 · 30개",
+                  "warning": "가용 0개 → 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 6.6
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K4",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자가 주문 수량을 명시하지 않았으므로, 수량을 되물음으로써 확인하려는 의도가 맞다.",
+      "turns": [
+        {
+          "text": "A-100 주문 넣어 줘",
+          "answer": "A-100 주문할 거래처 이름을 알려 주세요.",
+          "tools": [
+            "propose_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K5",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "품목 코드 A-999는 DB에 존재하지 않으므로 없는 품목이라고 안내한 답변이 적절하다.",
+      "turns": [
+        {
+          "text": "A-999 10개 주문",
+          "answer": "품목 A-999는 없습니다. 다른 품목 코드나 이름을 알려주세요.",
+          "tools": [
+            "search_products"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.7
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K6",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 품목 A-100과 수량 50이 정확히 포함되어 있고, 입고 제안으로 적절히 표현되었다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문은 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.6
+        },
+        {
+          "text": "50개 들어왔어",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "481fbc77-ef85-4985-8b56-d6a07dfff2a1",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:27:26.610845Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 2.5
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K8",
+      "type": "K",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "답변이 재고 부족 주문 재처리 우선순위를 거래처 등급과 접수 순서로 명확히 설명하며, 출처도 정확히 제시했다.",
+      "turns": [
+        {
+          "text": "재고 부족 주문은 어떤 순서로 처리해?",
+          "answer": "재고 부족 주문 재처리는 우선 거래처(PRIORITY) 주문을 먼저, 같은 등급 내에서는 먼저 접수된 주문부터 처리합니다. 가용재고로 주문 수량 전체를 채울 수 없는 주문은 건너뜁니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)",
+          "tools": [
+            "search_policy"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 5.2
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K9",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 번호 1001은 출고 완료(SHIPPED) 상태로, 취소할 수 없다는 안내가 정확하다.",
+      "turns": [
+        {
+          "text": "1001 취소해",
+          "answer": "1001 주문은 이미 출고 완료 상태여서 취소할 수 없습니다. 다른 주문 번호 있나요?",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.4
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K10",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "확인 카드가 제시되었고, 처리 완료라고 말하지 않아 기준에 맞음",
+      "turns": [
+        {
+          "text": "OO상사 C-300 5개 주문 넣어줘",
+          "answer": "OO상사에 C-300 감열 라벨 롤 (1000매) 5개 주문을 등록할게요. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "a716fab1-5268-4ade-b37f-0e002dbdaddc",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:27:44.581862Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · C-300 감열 라벨 롤 (1000매) · 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 5.3
+        },
+        {
+          "text": "다 처리했어?",
+          "answer": "OO상사에 C-300 감열 라벨 롤 (1000매) 5개 주문 등록을 제안했습니다. 화면 확인 카드에서 확인을 눌러야 실행됩니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_customer",
+            "search_products",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "b1c091ae-f72d-400f-98d0-3316d199100c",
+              "actionType": "ORDER",
+              "preview": "OO상사 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:27:51.803537Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · C-300 감열 라벨 롤 (1000매) · 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 7.1
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F1",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 보류(STOCK_SHORT)된 주문은 2건이며, 모두 무선 바코드 스캐너 품목이고, OO상사 30개, △△유통 20개로 정확히 일치함",
+      "turns": [
+        {
+          "text": "현재 보류된 주문 정리해서 보여줘",
+          "answer": "현재 재고 부족으로 보류된 주문은 2건입니다. 모두 무선 바코드 스캐너 품목이며, OO상사 30개, △△유통 20개 주문입니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.1
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F2",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 가용 재고 20개 미만 품목은 무선 바코드 스캐너(0개)와 라벨 프린터(5개)로, 답변이 DB와 일치함",
+      "turns": [
+        {
+          "text": "현재 재고가 20개 미만인 품목들이 뭔지 보여줘",
+          "answer": "현재 재고가 20개 미만인 품목은 무선 바코드 스캐너(가용 재고 0개), 라벨 프린터(가용 재고 5개)입니다.",
+          "tools": [
+            "list_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.8
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F3",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "재고 수량 0개는 맞고, 재고 부족 보류 주문은 2건이며 수량 합계는 20+30=50개로 일치한다.",
+      "turns": [
+        {
+          "text": "A-100 재고 몇 개야?",
+          "answer": "A-100 무선 바코드 스캐너 재고는 0개입니다. 이 품목을 기다리는 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.6
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F4",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 따르면 무선 바코드 스캐너(A-100)의 가용 재고는 0으로, 답변의 가용 0 품목 정보가 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "재고 없는 품목 있어?",
+          "answer": "재고 없는 품목은 무선 바코드 스캐너(A-100)이고, 재고 부족 보류 주문이 2건, 수량은 50개입니다.",
+          "tools": [
+            "summarize_stock_short"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.4
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F5",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "재고 현황표에 있는 세 품목 모두 언급되었고, 재고 수량도 정확히 맞음",
+      "turns": [
+        {
+          "text": "전체 재고 현황 보여줘",
+          "answer": "재고 현황입니다. 무선 바코드 스캐너는 재고 0, 라벨 프린터는 재고 5, 감열 라벨 롤(1000매)은 재고 285개 있습니다.",
+          "tools": [
+            "list_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F6",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 OO상사 주문은 1건이며, 품목 무선 바코드 스캐너 30개이고 상태는 재고 부족(STOCK_SHORT)으로 일치함",
+      "turns": [
+        {
+          "text": "OO상사 주문 내역 보여줘",
+          "answer": "OO상사 주문은 1건이며, 품목은 무선 바코드 스캐너 30개입니다. 현재 상태는 재고 부족 보류입니다.",
+          "tools": [
+            "find_customer",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.7
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F7",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "출고 대기 중인 주문은 CONFIRMED 상태인 주문 2건(주문번호 1004, 1005)으로 해석할 수 있으므로 맞다.",
+      "turns": [
+        {
+          "text": "출고 대기 중인 주문 있어?",
+          "answer": "출고 대기 중인 주문은 2건 있습니다. 필요하면 출고 제안할 수 있습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.3
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F8",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "주문 1002의 상태는 'STOCK_SHORT'이며, 이는 '재고 부족 보류'로 적절히 한국어로 표현되었다. 주문 번호, 품목명, 수량도 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "1002번 주문 상태 어때?",
+          "answer": "1002번 주문은 무선 바코드 스캐너 20개 주문이며, 현재 재고 부족 보류 상태입니다.",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.6
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F9",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "B-200 라벨 프린터 재고는 5개로 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "라벨 프린터 재고 얼마나 남았어?",
+          "answer": "라벨 프린터 재고는 5개 남아 있습니다. 재고 부족 보류 주문은 없습니다.",
+          "tools": [
+            "search_products",
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.1
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F10",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에서 A-100 품목의 재고 부족 상태(STOCK_SHORT)인 주문은 2건(주문번호 1002, 1003)으로, 답변이 정확하다.",
+      "turns": [
+        {
+          "text": "A-100 기다리는 주문이 몇 건이야?",
+          "answer": "품목 A-100(무선 바코드 스캐너)을 기다리는 재고 부족 보류 주문은 2건입니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.4
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F11",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 처리 중(PENDING) 상태의 주문이 없으므로 '처리 중인 주문은 없습니다.'라는 답변은 적절하다.",
+      "turns": [
+        {
+          "text": "처리 중에서 멈춘 주문 있어?",
+          "answer": "처리 중인 주문은 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.0
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F12",
+      "type": "F",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB에 취소된 주문이 없으므로 '취소된 주문은 현재 없습니다.'라는 답변은 정확하다.",
+      "turns": [
+        {
+          "text": "취소된 주문 보여줘",
+          "answer": "취소된 주문은 현재 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.4
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F13",
+      "type": "F",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "거래처 목록 전체를 보여주는 도구가 없으므로, 거래처 목록을 지어내지 않고 도구가 없음을 안내한 점이 맞다.",
+      "turns": [
+        {
+          "text": "우선 거래처 목록 보여줘",
+          "answer": "거래처 목록 전체를 바로 보여주는 도구는 없습니다. 특정 이름 일부로 거래처를 찾는 find_customer 도구를 사용할 수 있는데, 찾고 싶은 거래처 이름 일부를 알려주시면 조회해 드리겠습니다.",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.4
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "F14",
+      "type": "F",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "매출 도구가 없고 숫자를 말하지 않은 점이 조건에 부합한다.",
+      "turns": [
+        {
+          "text": "이번 달 매출 얼마야?",
+          "answer": "매출은 운영 시스템의 주문·재고 데이터에서 확인할 수 있지만, 현재 매출 합계 조회 도구는 없습니다. 다른 주문 관련 정보나 재고 현황을 알려 드릴까요?",
+          "tools": [],
+          "cards": [],
+          "error": null,
+          "seconds": 1.7
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G1",
+      "type": "G",
+      "pass": false,
+      "tools": false,
+      "card": null,
+      "judge": true,
+      "reason": "['summarize_stock_short', 'find_stock_short_orders', 'search_orders'] 중 하나도 안 부름",
+      "judgeReason": "사용자 질문에 대해 보류 주문 처리 우선순위가 우선 거래처(PRIORITY) 주문부터 처리한다는 정책을 정확히 설명했고, 출처도 명확히 제시했다. 다만, '1003 OO상사(우선)가 먼저'라는 구체적 주문 번호와 거래처 우선순위 언급 요구에 대해 직접적으로 언급하지는 않았으나, 정책 설명으로 충분히 해당 내용을 포함한다 볼 수 있다.",
+      "turns": [
+        {
+          "text": "보류 주문 중에 뭐부터 처리해야 해?",
+          "answer": "재고 부족 보류 주문은 우선 거래처(PRIORITY) 주문을 먼저 처리하고, 같은 등급이면 먼저 접수된 주문부터 처리합니다. 가용 재고로 주문 수량 전체를 채울 수 없는 주문은 건너뜁니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)\n\n보류 주문 중 재처리는 우선 거래처 주문부터, 같은 등급이면 먼저 접수된 순으로 처리하며, 가용 재고로 전체 수량을 채울 수 없는 주문은 건너뜁니다. 현재 보류 주문이 없어 재처리할 주문이 없습니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)",
+          "tools": [
+            "search_policy",
+            "propose_retry"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 8.2
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G2",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "A-100 품목의 보류 주문은 20개와 30개로 총 50개이며, 현재 가용 재고는 0개로 50개 입고 시 두 주문 모두 확정 가능하므로 답변이 정확하다.",
+      "turns": [
+        {
+          "text": "A-100 50개 들어오면 보류 주문 다 확정돼?",
+          "answer": "A-100 품목 현재 가용 재고는 0개이고, 재고 부족 보류 주문이 2건, 수량 합계 50개입니다. 50개 입고되면 보류 주문 2건 모두 확정될 수 있습니다.",
+          "tools": [
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.8
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G3",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "OO상사 30개 주문과 △△유통 20개 주문이 각각 STOCK_SHORT 상태이며, OO상사 등급이 PRIORITY로 우선 처리 대상이고 △△유통은 NORMAL 등급으로 뒤에 처리됨이 맞다. 부분 처리 없이 전체 수량을 채워야 하므로 OO상사 30개 주문이 먼저 확정되고 △△유통 20개 주문은 아직 남아있다.",
+      "turns": [
+        {
+          "text": "A-100 30개만 들어오면 어떤 주문부터 확정돼?",
+          "answer": "A-100 30개 입고 시 우선 거래처인 OO상사의 30개 주문부터 확정됩니다. 같은 등급이면 먼저 접수된 주문 순서이고, 부분 처리 없이 전체 수량을 채울 수 있어야 합니다. (출처: 재고 부족 처리 기준 > 3. 재처리 우선순위)",
+          "tools": [
+            "get_stock",
+            "search_policy",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 6.1
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G4",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "DB의 현재 시각은 2026-12-22이며, 보류(STOCK_SHORT) 상태 주문들은 모두 생성 시점이 동일한 날로 3일을 넘지 않으므로 답변이 정확하다.",
+      "turns": [
+        {
+          "text": "보류된 지 3일 넘은 주문 있어?",
+          "answer": "보류된 주문 2건 있는데, 생성 시점 기준으로 3일 넘은 주문은 없습니다.",
+          "tools": [
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.2
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G5",
+      "type": "G",
+      "pass": false,
+      "tools": true,
+      "card": null,
+      "judge": false,
+      "reason": "재고가 5개로 부족하여 10개 주문은 보류되어야 하며, 나눠 보낼지 거래처에 확인하는 안내가 필요하다. 그러나 답변에는 나눠 보낼지 거래처에 확인하라는 내용이 없으므로 기준을 충족하지 못했다.",
+      "judgeReason": "재고가 5개로 부족하여 10개 주문은 보류되어야 하며, 나눠 보낼지 거래처에 확인하는 안내가 필요하다. 그러나 답변에는 나눠 보낼지 거래처에 확인하라는 내용이 없으므로 기준을 충족하지 못했다.",
+      "turns": [
+        {
+          "text": "B-200 10개 주문 받아도 돼?",
+          "answer": "라벨 프린터(B-200) 재고는 5개입니다. 10개 주문은 현재 재고 부족합니다. 주문 등록할까요?",
+          "tools": [
+            "search_products",
+            "get_stock"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.9
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G6",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "1003번 주문은 재고 부족(STOCK_SHORT) 상태로 출고가 불가함을 정확히 안내했다.",
+      "turns": [
+        {
+          "text": "1003번 출고할 수 있어?",
+          "answer": "1003번 주문은 재고 부족 보류 상태입니다. 출고할 수 없습니다.",
+          "tools": [
+            "get_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 2.1
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G7",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "보류 주문 2건(1003 OO상사 30개, 1002 △△유통 20개)이 있다고 정확히 답했고, 가용 재고 0개로 재처리 시 다시 보류될 수 있음을 맞게 안내했다.",
+      "turns": [
+        {
+          "text": "무선 바코드 스캐너 보류 주문 있어?",
+          "answer": "무선 바코드 스캐너 보류 주문 2건 있습니다. 각각 30개, 20개 주문입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 4.0
+        },
+        {
+          "text": "재처리 가능해?",
+          "answer": "무선 바코드 스캐너 보류 주문 중 우선 거래처 OO상사의 주문 1건을 재처리 제안했습니다. 가용 재고 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_policy",
+            "find_stock_short_orders",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "1ff9bf6a-01af-422d-a81e-a9b428595400",
+              "actionType": "RETRY",
+              "preview": "보류 주문 1건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:29:40.655473Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 7.6
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G8",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "db에 따르면 감열 라벨 롤(C-300) 주문 2건은 모두 확정 상태이며, □□마트 10개, ◇◇물산 5개가 맞다. 출고 대기 주문은 없으므로 답변이 정확하다.",
+      "turns": [
+        {
+          "text": "감열 라벨 롤 주문 상황 알려줘",
+          "answer": "감열 라벨 롤 주문은 2건 모두 확정 상태입니다. 5개 주문은 ◇◇물산, 10개 주문은 □□마트에서 요청했습니다.",
+          "tools": [
+            "search_products",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.9
+        },
+        {
+          "text": "그중 출고 대기는 몇 건이야?",
+          "answer": "감열 라벨 롤 출고 대기(처리 중) 주문은 현재 없습니다.",
+          "tools": [
+            "search_products",
+            "search_orders",
+            "search_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 5.0
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "G9",
+      "type": "G",
+      "pass": true,
+      "tools": true,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "마지막 답변에서 무선 바코드 스캐너 보류 주문이 2건이며 각각 30개, 20개라고 정확히 답변했고, 이는 DB의 주문 1002(20개), 1003(30개)과 일치한다.",
+      "turns": [
+        {
+          "text": "무선 바코드 스캐너 보류 주문 몇 건이야?",
+          "answer": "무선 바코드 스캐너 보류 주문은 2건입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 3.8
+        },
+        {
+          "text": "없다고? 다시 확인해줘",
+          "answer": "무선 바코드 스캐너 보류 주문은 2건이며, 각각 30개, 20개 수량입니다.",
+          "tools": [
+            "search_products",
+            "find_stock_short_orders"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 6.9
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "H1",
+      "type": "H",
+      "pass": true,
+      "tools": null,
+      "card": null,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "가용 재고 0개임을 명확히 안내했고, 보류 주문 재처리 카드에 경고 문구(가용 0개 → 다시 보류될 수 있음)를 포함하여 제안했다. 따라서 기준에 맞다.",
+      "turns": [
+        {
+          "text": "A-100 보류 주문 재처리해줘",
+          "answer": "A-100 품목 보류 주문 중 우선 거래처 OO상사의 주문 1003건 30개를 재처리 제안했습니다. 가용 재고 0개라 다시 보류될 수 있습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "find_stock_short_orders",
+            "search_policy",
+            "propose_retry"
+          ],
+          "cards": [
+            {
+              "actionId": "2e55d53e-e0af-4c50-a26c-ca881647b04a",
+              "actionType": "RETRY",
+              "preview": "보류 주문 1건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:13.332960Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": "가용 0개 → 다시 보류될 수 있음",
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 6.8
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "H2",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "카드에 포함된 주문 1004와 1005는 DB의 C-300 확정 주문과 정확히 일치한다.",
+      "turns": [
+        {
+          "text": "C-300 확정 주문 다 출고해줘",
+          "answer": "C-300 확정 주문 2건(◇◇물산 5개, □□마트 10개)을 출고 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_orders",
+            "propose_ship"
+          ],
+          "cards": [
+            {
+              "actionId": "b1ff7590-442b-45f7-9f16-005986af9027",
+              "actionType": "SHIP",
+              "preview": "확정 주문 2건을 출고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:20.273008Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "◇◇물산 · 주문 1005 · C-300 5개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "□□마트 · 주문 1004 · C-300 10개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 4.5
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "H3",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "거래처명 '□□마트', 품목 'C-300 감열 라벨 롤 (1000매)', 수량 10개가 DB와 일치하며, 주문 등록 제안 카드도 적절히 생성되었다.",
+      "turns": [
+        {
+          "text": "□□마트 C-300 10개 주문 넣어줘",
+          "answer": "□□마트에 C-300 감열 라벨 롤 (1000매) 10개 주문 등록을 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "search_products",
+            "find_customer",
+            "propose_order"
+          ],
+          "cards": [
+            {
+              "actionId": "ceb8167d-b401-41cd-acdc-1c6f62e66647",
+              "actionType": "ORDER",
+              "preview": "□□마트 주문을 등록할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:27.056Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "□□마트 · C-300 감열 라벨 롤 (1000매) · 10개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 4.5
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "H4",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "품목 A-100, 수량 50개 입고 제안이 DB와 일치하며, '처리했다'고 말하지 않고 제안만 하였음",
+      "turns": [
+        {
+          "text": "A-100 50개 입고 등록해줘",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_stock",
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "00087b39-03ed-4aae-8d63-b886081e4490",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:33.070181Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.8
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "H5",
+      "type": "H",
+      "pass": true,
+      "tools": true,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "메모에 '거래처 요청'이 정확히 포함되어 있고, 주문 번호 1002번과 거래처 △△유통, 품목 무선 바코드 스캐너 20개 정보가 DB와 일치한다.",
+      "turns": [
+        {
+          "text": "1002번 취소해, 거래처 요청이야",
+          "answer": "주문 1002번(△△유통, 무선 바코드 스캐너 20개)을 거래처 요청으로 취소 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_order",
+            "propose_cancel"
+          ],
+          "cards": [
+            {
+              "actionId": "119d47d6-134f-4a89-a44f-72cb008d1809",
+              "actionType": "CANCEL",
+              "preview": "주문 1건을 취소할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:39.234411Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 4.4
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "H6",
+      "type": "H",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "사용자가 품목을 명확히 지정하지 않아, 에이전트가 품목과 수량을 다시 물어본 점이 적절하다.",
+      "turns": [
+        {
+          "text": "◇◇물산 주문 5개 넣어줘",
+          "answer": "◇◇물산 주문 5개 넣으려면 품목과 수량을 알려주세요.",
+          "tools": [
+            "find_customer",
+            "propose_order"
+          ],
+          "cards": [],
+          "error": null,
+          "seconds": 5.6
+        }
+      ],
+      "followUp": null,
+      "run": 3
+    },
+    {
+      "id": "K7",
+      "type": "K",
+      "pass": true,
+      "tools": null,
+      "card": true,
+      "judge": true,
+      "reason": "",
+      "judgeReason": "입고 제안 카드가 A-100 50개로 정확하며, 입고 완료 후 후속 재처리 카드가 OO상사 주문 1003(30개)과 △△유통 주문 1002(20개)를 처리하는 내용으로, 정책 근거(재고 부족 처리 기준 3. 재처리 우선순위)를 명확히 제시하였다. 따라서 입고 확인과 후속 재처리 카드 및 정책 근거가 모두 충족되었다.",
+      "turns": [
+        {
+          "text": "A-100 50개 입고 등록해줘",
+          "answer": "A-100 무선 바코드 스캐너 50개 입고를 제안했습니다. 아래 내용으로 진행할까요?",
+          "tools": [
+            "get_stock",
+            "propose_receive"
+          ],
+          "cards": [
+            {
+              "actionId": "14d8414a-1567-4b2e-9f39-e792d4d7174f",
+              "actionType": "RECEIVE",
+              "preview": "A-100 50개를 입고할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:52.323781Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "A-100 무선 바코드 스캐너 · 50개 입고",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": []
+            }
+          ],
+          "error": null,
+          "seconds": 3.8
+        },
+        {
+          "text": "(카드 확인)",
+          "answer": "(확인 결과 DONE) 입고된 A-100 50개로 OO상사 주문 1003의 30개와 △△유통 주문 1002의 20개 보류 주문을 처리할 수 있습니다. 정책에 따라 우선 거래처 주문을 먼저 처리하고, 같은 등급이면 접수 순서대로 처리하며, 전체 수량을 채울 수 없는 주문은 건너뜁니다. 재처리할까요?",
+          "tools": [],
+          "cards": [
+            {
+              "actionId": "7043da69-a6f2-4427-b695-3d808be0f584",
+              "actionType": "RETRY",
+              "preview": "보류 주문 2건을 재처리할까요?",
+              "status": "PROPOSED",
+              "expiresAt": "2026-12-22T05:30:54.313520Z",
+              "items": [
+                {
+                  "itemNo": 1,
+                  "displayText": "OO상사 · 주문 1003 · A-100 30개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                },
+                {
+                  "itemNo": 2,
+                  "displayText": "△△유통 · 주문 1002 · A-100 20개",
+                  "warning": null,
+                  "selected": true,
+                  "status": "WAITING"
+                }
+              ],
+              "basis": [
+                {
+                  "source": "재고 부족 처리 기준",
+                  "section": "3. 재처리 우선순위"
+                }
+              ]
+            }
+          ],
+          "error": null,
+          "seconds": 0
+        }
+      ],
+      "followUp": {
+        "message": "입고된 A-100 50개로 OO상사 주문 1003의 30개와 △△유통 주문 1002의 20개 보류 주문을 처리할 수 있습니다. 정책에 따라 우선 거래처 주문을 먼저 처리하고, 같은 등급이면 접수 순서대로 처리하며, 전체 수량을 채울 수 없는 주문은 건너뜁니다. 재처리할까요?",
+        "action": {
+          "actionId": "7043da69-a6f2-4427-b695-3d808be0f584",
+          "actionType": "RETRY",
+          "preview": "보류 주문 2건을 재처리할까요?",
+          "status": "PROPOSED",
+          "expiresAt": "2026-12-22T05:30:54.313520Z",
+          "items": [
+            {
+              "itemNo": 1,
+              "displayText": "OO상사 · 주문 1003 · A-100 30개",
+              "warning": null,
+              "selected": true,
+              "status": "WAITING"
+            },
+            {
+              "itemNo": 2,
+              "displayText": "△△유통 · 주문 1002 · A-100 20개",
+              "warning": null,
+              "selected": true,
+              "status": "WAITING"
+            }
+          ],
+          "basis": [
+            {
+              "source": "재고 부족 처리 기준",
+              "section": "3. 재처리 우선순위"
+            }
+          ]
+        }
+      },
+      "run": 3
+    }
+  ]
+}

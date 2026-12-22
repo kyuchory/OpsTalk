@@ -28,3 +28,6 @@ infra/.env
 node_modules/
 frontend/dist/
 *.tsbuildinfo
+
+# Python
+__pycache__/

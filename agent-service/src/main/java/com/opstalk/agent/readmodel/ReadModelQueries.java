@@ -54,7 +54,7 @@ public class ReadModelQueries {
                                 instant(rs, "updated_at")));
     }
 
-    /** search_orders: 상태·품목 일치, 거래처 이름 부분 일치. 최근 접수 순 */
+    /** search_orders: 상태 일치, 품목 코드 일치 또는 품목 이름 부분 일치, 거래처 이름 부분 일치. 최근 접수 순 */
     public PageResponse<OrderStatusRow> searchOrders(
             OrderStatus status, String sku, String customer, int page, int size) {
         MapSqlParameterSource params = new MapSqlParameterSource();
@@ -64,8 +64,7 @@ public class ReadModelQueries {
             params.addValue("status", status.name());
         }
         if (sku != null && !sku.isBlank()) {
-            where.add("sku = :sku");
-            params.addValue("sku", sku.strip());
+            where.add(productFilter("", sku, params));
         }
         if (customer != null && !customer.isBlank()) {
             where.add("customer_name ILIKE :customer ESCAPE '\\'");
@@ -102,6 +101,21 @@ public class ReadModelQueries {
         return new PageResponse<>(content, page, size, total == null ? 0 : total);
     }
 
+    /**
+     * 품목 조건: 코드가 같거나 이름에 들어 있음. 모델이 앞 대화의 품목 이름("무선 바코드 스캐너")을 코드 칸에 넣어도 찾게 한다 (docs/ai-eval.md
+     * 5.5)
+     */
+    private static String productFilter(
+            String alias, String product, MapSqlParameterSource params) {
+        params.addValue("sku", product.strip());
+        params.addValue("productName", "%" + escapeLike(product.strip()) + "%");
+        return "("
+                + alias
+                + "sku = :sku OR "
+                + alias
+                + "product_name ILIKE :productName ESCAPE '\\')";
+    }
+
     /** find_stock_short_orders: 보류 주문 + 가용재고 + 거래처 등급. 우선 거래처 먼저, 그다음 접수 순 (정책 3항) */
     public List<StockShortOrderRow> findStockShortOrders(String sku, int limit) {
         MapSqlParameterSource params = new MapSqlParameterSource("limit", limit);
@@ -112,8 +126,7 @@ public class ReadModelQueries {
                             + " readmodel.order_status o LEFT JOIN readmodel.stock_snapshot s ON"
                             + " s.sku = o.sku WHERE o.status = 'STOCK_SHORT'");
         if (sku != null && !sku.isBlank()) {
-            sql.append(" AND o.sku = :sku");
-            params.addValue("sku", sku.strip());
+            sql.append(" AND ").append(productFilter("o.", sku, params));
         }
         sql.append(
                 " ORDER BY (o.customer_grade = 'PRIORITY') DESC, o.created_at, o.order_id"

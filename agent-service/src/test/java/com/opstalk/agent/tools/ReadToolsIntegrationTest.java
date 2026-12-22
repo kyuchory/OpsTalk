@@ -334,6 +334,29 @@ class ReadToolsIntegrationTest {
     }
 
     @Test
+    void 품목_칸에_코드_대신_이름을_넣어도_보류_주문과_주문_목록을_찾는다() {
+        // given: 모델이 앞 대화의 품목 이름을 코드 칸에 넣는 경우 (docs/ai-eval.md 5.5)
+        stock("A-100", 70, 60);
+        order(1001, "△△유통", "NORMAL", "A-100", 20, "STOCK_SHORT", 1);
+        order(1002, "OO상사", "PRIORITY", "A-100", 30, "STOCK_SHORT", 2);
+        order(1003, "OO상사", "PRIORITY", "B-200", 5, "STOCK_SHORT", 3);
+
+        // when: 이름 전체, 이름 일부
+        @SuppressWarnings("unchecked")
+        List<StockShortOrderRow> byName =
+                (List<StockShortOrderRow>)
+                        orderTools.findStockShortOrders("A-100 품목", sink.toolContext());
+        OrderTools.OrderSearchResult byPart =
+                (OrderTools.OrderSearchResult)
+                        orderTools.searchOrders(
+                                "STOCK_SHORT", "A-100 품", null, null, sink.toolContext());
+
+        // then
+        assertThat(byName).extracting(StockShortOrderRow::orderId).containsExactly(1002L, 1001L);
+        assertThat(byPart.totalCount()).isEqualTo(2);
+    }
+
+    @Test
     void summarize_stock_short는_품목별_보류_건수와_수량을_보류_수량이_많은_순으로_준다() {
         // given
         stock("A-100", 70, 60);
