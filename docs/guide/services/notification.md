@@ -64,7 +64,7 @@ SSE 연결 목록이 메모리에 있다. 여러 대면 연결과 알림이 서�
 | ① | `application` | [NotificationService.java](../../../notification-service/src/main/java/com/opstalk/notification/application/NotificationService.java) | inbox → 문구 만들기 → 저장 → `NotificationSaved` 내부 이벤트 |
 | ② | `application` | [NotificationMessages.java](../../../notification-service/src/main/java/com/opstalk/notification/application/NotificationMessages.java) | 이벤트 → 문구·레벨 표. 표에 없는 이벤트는 알림을 만들지 않는다 |
 | ③ | `application` | [NotificationStream.java](../../../notification-service/src/main/java/com/opstalk/notification/application/NotificationStream.java) | SSE 연결 목록. 커밋 후 전송, 재연결 재전송, 하트비트, 종료 시 닫기 |
-| | `application` | [SseConnection.java](../../../notification-service/src/main/java/com/opstalk/notification/application/SseConnection.java) | 화면 하나의 연결. 마지막으로 보낸 id 를 기억해 같은 알림을 두 번 보내지 않는다 |
+| | `application` | [SseConnection.java](../../../notification-service/src/main/java/com/opstalk/notification/application/SseConnection.java) | 화면 하나의 연결. 최근에 보낸 id 를 기억해 같은 알림을 두 번 보내지 않는다 |
 | | `infra` | `NotificationHeartbeatScheduler.java` | 25초마다 `: ping` |
 | | `api` | [NotificationController.java](../../../notification-service/src/main/java/com/opstalk/notification/api/NotificationController.java) | `GET /notifications/stream`(SSE), `GET /notifications?afterId=&limit=` |
 
@@ -92,7 +92,7 @@ SSE 연결 목록이 메모리에 있다. 여러 대면 연결과 알림이 서�
 |---|---|---|
 | 1 | 연결을 **먼저** 목록에 넣는다 | 재전송 조회와 실시간 전송 사이에 생긴 알림도 실시간 쪽으로 받기 위해서이다 |
 | 2 | 놓친 알림을 조회해 보낸다 | — |
-| 3 | 두 경로로 같은 알림이 오면 `SseConnection` 이 "이미 보낸 id 이하면 건너뜀"으로 거른다 | 리스너가 한 스레드에서 차례로 저장하므로 id 는 늘어나는 순서로만 온다 |
+| 3 | 두 경로로 같은 알림이 오면 `SseConnection` 이 "보낸 적 있는 id 면 건너뜀"으로 거른다 | 리스너가 3스레드라 id 가 순서대로 오지 않는다. "이하면 건너뜀"은 늦게 커밋된 알림을 버린다 ([트러블슈팅 12](../../troubleshooting/12-sse-out-of-order-drop.md)) |
 
 **처음 연결할 때는 재전송하지 않는다.** 화면이 목록 API(`afterId=0`, 최신 50개)로 먼저 채우고 연결하기 때문이다 ([frontend.md 4장](frontend.md#4-알림-목록과-실시간-스트림)).
 

@@ -25,7 +25,7 @@
 
 **2. 같은 알림을 한 화면에 두 번 보내지 않는다.**
 
-`SseConnection` 이 마지막으로 보낸 id 를 기억하고, 그 이하의 알림은 건너뛴다. 재연결 때의 재전송과 실시간 전송이 겹쳐도 화면에는 한 번만 뜬다.
+`SseConnection` 이 최근에 보낸 id 1,000개를 기억하고, 그 안에 있는 알림은 건너뛴다. 재연결 때의 재전송과 실시간 전송이 겹쳐도 화면에는 한 번만 뜬다. "마지막 id 이하면 건너뜀"으로 거르지 않는다. 리스너가 3스레드라 커밋 순서가 id 순서와 다르기 때문이다 ([트러블슈팅 12](../../troubleshooting/12-sse-out-of-order-drop.md)).
 
 **3. 운영자를 구분하지 않는다.**
 
@@ -88,7 +88,7 @@
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
 | [`NotificationStream`](../../../notification-service/src/main/java/com/opstalk/notification/application/NotificationStream.java) | Service | 접속 중인 SSE 연결을 관리한다. `connect`, `onSaved`(커밋 뒤 모든 연결로 전송), `heartbeat`, `closeAll`(서버 종료 시) |
-| [`SseConnection`](../../../notification-service/src/main/java/com/opstalk/notification/application/SseConnection.java) | class | 화면 하나의 연결. 마지막으로 보낸 id 를 기억한다 |
+| [`SseConnection`](../../../notification-service/src/main/java/com/opstalk/notification/application/SseConnection.java) | class | 화면 하나의 연결. 최근에 보낸 id 1,000개를 기억한다 |
 | `application/view/` (1) | record | `NotificationView`: 화면에 보내는 알림. SSE `data` 와 목록 응답이 같은 모양이다 |
 
 **재연결은 연결을 먼저 등록하고 나서 놓친 알림을 보낸다.** 순서를 거꾸로 하면 재전송 조회와 등록 사이에 생긴 알림을 놓친다. 먼저 등록해서 생기는 중복은 `SseConnection` 이 거른다.

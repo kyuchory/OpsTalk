@@ -88,7 +88,7 @@
 
 ## 트러블슈팅
 
-원인을 찾아 고친 문제 10건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
+원인을 찾아 고친 문제 12건이다. 사례마다 수정 전후를 같은 방법으로 잰 결과가 있다. ([목록](docs/troubleshooting/README.md))
 
 | 증상 | 원인 → 해결 | 문서 |
 |---|---|---|
@@ -102,6 +102,8 @@
 | gateway 를 다시 만들면 화면 API 가 502 | Nginx 가 처음 IP 를 계속 씀 → 10초마다 다시 찾음 | [08](docs/troubleshooting/08-nginx-stale-gateway-ip.md) |
 | 서비스를 다시 켜도 90초 넘게 503 | Docker DNS TTL 600초 → gateway DNS 캐시 5초 | [09](docs/troubleshooting/09-gateway-dns-cache.md) |
 | 주문이 초당 60건을 넘으면 확정이 몇 초씩 늦어짐 | outbox 릴레이가 배치마다 0.5초 쉼 → 밀려 있으면 이어 보냄 (초당 60 → 150건) | [10](docs/troubleshooting/10-outbox-relay-throughput.md) |
+| 주문 처리량 병목을 단계별로 찾아 품 | 릴레이 쉼 → 리스너 1스레드 → 릴레이 응답 대기 (초당 60 → 200건) | [11](docs/troubleshooting/11-saga-throughput-bottlenecks.md) |
+| 재처리 후 "확정됨"이 새로고침해야 보임 | 리스너 3스레드로 알림 순서가 섞임 → 보낸 id 목록으로 중복 검사 | [12](docs/troubleshooting/12-sse-out-of-order-drop.md) |
 
 ## 빠른 시작
 
