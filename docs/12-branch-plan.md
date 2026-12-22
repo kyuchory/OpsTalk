@@ -457,6 +457,10 @@ flowchart LR
 #### `test/33c-load-k6` · 사람 1
 - [x] k6 부하 시나리오(주문 등록 단계별, 같은 품목 동시, 출고·취소 혼합)와 측정 결과 문서 ([performance.md](performance.md), [load-test/](../load-test/README.md))
 
+#### `perf/listener-concurrency` · 사람 1
+- [x] 리스너 동시성 3, outbox 릴레이 묶음 비동기 발행, Saga 히스토그램 5분, 부하 대시보드 리스너 패널. 재측정: 초당 150 → 200건 ([performance.md](performance.md) 6장)
+- [ ] 여러 품목 L2, 부하 발생기 분리 (업무 TPS 상한 약 180 의 원인 나누기)
+
 ### AI 고도화 · 사람 1
 
 #### `test/rag-eval`

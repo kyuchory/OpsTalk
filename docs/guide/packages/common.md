@@ -116,7 +116,7 @@
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
 | [`OutboxAppender`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxAppender.java) | class | `append(...)`: 보낼 이벤트를 현재 트랜잭션에서 `outbox` 테이블에 기록한다. 롤백되면 기록도 사라진다 |
-| [`OutboxRelay`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java) | class | 미발행 행을 id 순서로 잠가(`FOR UPDATE SKIP LOCKED`) 한 행씩 동기 전송하고 `published_at` 을 기록한다. 배치가 가득 차면 쉬지 않고 다음 배치를 보낸다(한 주기 최대 `max-drain`) |
+| [`OutboxRelay`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java) | class | 미발행 행을 id 순서로 잠가(`FOR UPDATE SKIP LOCKED`) 묶음을 모두 보낸 뒤 응답을 한꺼번에 확인하고, 앞에서부터 연달아 성공한 행의 `published_at` 을 한 번에 기록한다. 배치가 가득 차면 쉬지 않고 다음 배치를 보낸다(한 주기 최대 `max-drain`) |
 | [`OutboxCleanupScheduler`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxCleanupScheduler.java) | class | 매일 04시에 발행 후 보관 기간(기본 7일)이 지난 행을 지운다. 미발행 행은 지우지 않는다 |
 | [`OutboxProperties`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxProperties.java) | Properties | `opstalk.outbox.*` 설정 값 (아래 표) |
 | [`OutboxAutoConfiguration`](../../../common/src/main/java/com/opstalk/common/outbox/OutboxAutoConfiguration.java) | AutoConfig | `opstalk.outbox.enabled: true` 인 서비스에 위 세 가지를 붙인다. Micrometer 가 있으면 `OutboxMetrics` 도 붙인다 |
@@ -207,7 +207,7 @@
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
 | [`kafka/CommonKafkaAutoConfiguration`](../../../common/src/main/java/com/opstalk/common/kafka/CommonKafkaAutoConfiguration.java) | AutoConfig | 리스너 공통 오류 처리. 예외면 1초 간격으로 3번 다시 시도하고, 그래도 실패하면 ERROR 로그를 남기고 다음 레코드로 넘어간다 |
-| [`kafka/KafkaDefaultsEnvironmentPostProcessor`](../../../common/src/main/java/com/opstalk/common/kafka/KafkaDefaultsEnvironmentPostProcessor.java) | class | 모든 서비스의 Kafka 기본값을 가장 낮은 우선순위로 넣는다. `spring.factories` 로 등록한다 |
+| [`kafka/KafkaDefaultsEnvironmentPostProcessor`](../../../common/src/main/java/com/opstalk/common/kafka/KafkaDefaultsEnvironmentPostProcessor.java) | class | 모든 서비스의 Kafka 기본값(리스너 동시성 3 포함)을 가장 낮은 우선순위로 넣는다. `spring.factories` 로 등록한다 |
 | [`trace/TraceContext`](../../../common/src/main/java/com/opstalk/common/trace/TraceContext.java) | class | 현재 스레드의 traceId (MDC 키 `traceId`). outbox 가 이 값을 봉투에 싣는다 |
 | [`package-info`](../../../common/src/main/java/com/opstalk/common/package-info.java) | — | 모듈 설명 주석 |
 
