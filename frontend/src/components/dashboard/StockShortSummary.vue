@@ -36,12 +36,12 @@ defineProps<{ rows: StockShortSummary[]; loaded: boolean }>()
 
 <style scoped>
 .summary {
-  padding: 0.75rem;
+  padding: var(--space-3);
   border: 1px solid var(--color-divider);
   background: var(--color-surface);
 }
 h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-lg);
 }
 table {
@@ -51,7 +51,7 @@ table {
 }
 th,
 td {
-  padding: 0.375rem 0.75rem;
+  padding: var(--space-1-5) var(--space-3);
   border-bottom: 1px solid var(--color-divider);
   text-align: left;
 }

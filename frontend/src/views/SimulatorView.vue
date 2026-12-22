@@ -203,20 +203,20 @@ onUnmounted(() => clearInterval(timer))
   width: 100%;
   max-width: 48rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: var(--space-4);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 .card {
-  padding: 1.25rem;
+  padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
 h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-xl);
 }
 h2 small {
@@ -230,25 +230,25 @@ h2 small {
   font-size: var(--text-md);
 }
 .form {
-  margin-top: 1rem;
+  margin-top: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 .row {
   display: flex;
   align-items: flex-end;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 label {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 input {
-  padding: 0.5rem 0.625rem;
+  padding: var(--space-2) var(--space-2-5);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   font: inherit;
@@ -258,28 +258,28 @@ input {
   width: 7rem;
 }
 .estimate {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 fieldset {
   margin: 0;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
 }
 legend {
-  padding: 0 0.25rem;
+  padding: 0 var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 .check {
   flex-direction: row;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   font-size: var(--text-md);
   color: var(--color-text);
 }
@@ -292,13 +292,13 @@ legend {
   font-size: var(--text-sm);
 }
 .extra {
-  margin-top: 0.375rem;
+  margin-top: var(--space-1-5);
 }
 .actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 .invalid,
 .error,
@@ -310,7 +310,7 @@ legend {
   margin: 0;
 }
 button {
-  padding: 0.625rem 1.25rem;
+  padding: var(--space-2-5) var(--space-5);
   border: none;
   border-radius: var(--radius-md);
   background: var(--color-primary);
@@ -328,12 +328,12 @@ button:disabled {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 .head {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 .id {
   font-family: var(--font-mono);
@@ -348,7 +348,7 @@ button:disabled {
   color: var(--color-success-text);
 }
 .bar {
-  margin: 0.375rem 0;
+  margin: var(--space-1-5) 0;
   height: 0.5rem;
   display: flex;
   background: var(--color-surface-hover);

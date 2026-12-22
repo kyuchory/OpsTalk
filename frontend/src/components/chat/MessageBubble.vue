@@ -49,20 +49,20 @@ const waiting = computed(
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 .row.user {
   align-items: flex-end;
 }
 .bubble {
   max-width: min(42rem, 85%);
-  padding: 0.625rem 0.875rem;
+  padding: var(--space-2-5) var(--space-3-5);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .bubble.user {
   background: var(--color-primary);
@@ -81,8 +81,8 @@ const waiting = computed(
 .thinking {
   margin: 0;
   display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem 0;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
 }
 .thinking span {
   width: 0.375rem;
@@ -113,7 +113,7 @@ const waiting = computed(
   font-size: var(--text-md);
 }
 .retry {
-  padding: 0.125rem 0.625rem;
+  padding: var(--space-0-5) var(--space-2-5);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);

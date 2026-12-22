@@ -37,12 +37,14 @@ async function logout() {
 <style scoped>
 .operator {
   display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   font-size: var(--text-md);
 }
 button {
-  padding: 0.25rem 0.75rem;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);

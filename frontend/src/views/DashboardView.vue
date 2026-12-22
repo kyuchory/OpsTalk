@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { getStockShortSummary, getStocks } from '@/api/views'
+import type { StockRow, StockShortSummary } from '@/api/types'
+import DashboardSummary from '@/components/dashboard/DashboardSummary.vue'
 import OrderTab from '@/components/dashboard/OrderTab.vue'
 import StockTab from '@/components/dashboard/StockTab.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
@@ -20,12 +23,47 @@ const tab = computed<TabId>(() => (route.query.tab === 'orders' ? 'orders' : 'st
 function select(id: TabId) {
   void router.replace({ query: id === 'stock' ? {} : { tab: id } })
 }
+
+/** 요약 줄 숫자. 탭과 같은 10초마다, 화면이 보일 때만 (readModel 은 0.5~2초 늦음) */
+const SUMMARY_REFRESH_MS = 10_000
+const stocks = ref<StockRow[]>([])
+const shorts = ref<StockShortSummary[]>([])
+const summaryLoaded = ref(false)
+let timer: ReturnType<typeof setInterval> | undefined
+
+async function loadSummary() {
+  try {
+    const [s, short] = await Promise.all([getStocks(), getStockShortSummary()])
+    stocks.value = s
+    shorts.value = short
+    summaryLoaded.value = true
+  } catch {
+    // 요약은 보조 정보. 실패하면 이전 숫자를 두고 탭의 에러 표시에 맡김
+  }
+}
+
+onMounted(() => {
+  void loadSummary()
+  timer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      void loadSummary()
+    }
+  }, SUMMARY_REFRESH_MS)
+})
+onUnmounted(() => clearInterval(timer))
 </script>
 
 <template>
   <div class="page">
     <AppHeader />
     <main class="content">
+      <DashboardSummary
+        :stocks="stocks"
+        :shorts="shorts"
+        :loaded="summaryLoaded"
+        @select="select"
+      />
+
       <div class="tabs" role="tablist">
         <button
           v-for="t in TABS"
@@ -59,19 +97,19 @@ function select(id: TabId) {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: var(--space-4);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 .tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
   border-bottom: 1px solid var(--color-border);
 }
 .tabs button {
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   border: none;
   border-bottom: 2px solid transparent;
   background: none;

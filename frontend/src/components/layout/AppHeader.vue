@@ -38,14 +38,16 @@ const isActive = (names: string[]) => names.includes(String(route.name))
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.625rem 1rem;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 .left {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: var(--space-6);
 }
 h1 {
   margin: 0;
@@ -53,14 +55,16 @@ h1 {
 }
 nav {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--space-1);
+  overflow-x: auto; /* 좁은 화면: 메뉴는 줄바꿈 대신 옆으로 밀기 */
 }
 .link {
-  padding: 0.25rem 0.625rem;
+  padding: var(--space-1) var(--space-2-5);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: var(--text-md);
   text-decoration: none;
+  white-space: nowrap;
 }
 .link:hover {
   background: var(--color-surface-muted);
@@ -68,5 +72,13 @@ nav {
 .link.active {
   background: var(--color-primary-soft);
   color: var(--color-primary-strong);
+}
+@media (max-width: 640px) {
+  .left {
+    gap: var(--space-3);
+  }
+  h1 {
+    font-size: var(--text-lg);
+  }
 }
 </style>

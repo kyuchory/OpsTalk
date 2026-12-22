@@ -70,15 +70,15 @@ defineExpose({ fill })
   margin: 0 auto;
   width: 100%;
   box-sizing: border-box;
-  padding: 0.75rem 1rem 1rem;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: flex-end;
 }
 textarea {
   flex: 1;
   resize: none;
-  padding: 0.625rem 0.75rem;
+  padding: var(--space-2-5) var(--space-3);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   font: inherit;
@@ -89,7 +89,7 @@ textarea:focus {
   outline-offset: -1px;
 }
 button {
-  padding: 0.625rem 1rem;
+  padding: var(--space-2-5) var(--space-4);
   border: none;
   border-radius: var(--radius-md);
   background: var(--color-primary);

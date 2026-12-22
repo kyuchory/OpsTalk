@@ -17,6 +17,20 @@
   --text-xl: 1.25rem; /* 20px 화면 제목 */
   --text-2xl: 1.5rem; /* 24px 로그인 제목 */
 
+  /* 간격 (padding·margin·gap). 4px 단위, 사이값은 -5 */
+  --space-px: 1px;
+  --space-0-5: 0.125rem; /* 2px */
+  --space-1: 0.25rem; /* 4px */
+  --space-1-5: 0.375rem; /* 6px */
+  --space-2: 0.5rem; /* 8px */
+  --space-2-5: 0.625rem; /* 10px */
+  --space-3: 0.75rem; /* 12px */
+  --space-3-5: 0.875rem; /* 14px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+
   /* 둥글기 */
   --radius-sm: 4px; /* 버튼·입력·배지 */
   --radius-md: 6px; /* 카드·패널 */
