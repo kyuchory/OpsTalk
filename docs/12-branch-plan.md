@@ -488,6 +488,9 @@ flowchart LR
 #### `fix/noti-out-of-order` · 사람 1
 - [x] 알림 SSE 중복 검사를 "마지막 id 이하"에서 "최근 보낸 id 1,000개"로. 리스너 3스레드에서 늦게 커밋된 알림이 버려지던 문제 ([트러블슈팅 12](troubleshooting/12-sse-out-of-order-drop.md))
 
+#### `fe/chat-smooth` · 사람 1
+- [x] 채팅 답변 글자를 화면 갱신마다 고르게 붙임(`utils/smoothText`), 답변이 끝날 때 말풍선·카드가 다시 그려지던 깜빡임 제거, 확인 카드 결과 알림이 덜 오면 5·15초 뒤 목록 API 로 보완
+
 ## 6. 매일·매주 같이 할 것
 
 | 언제 | 무엇 | 시간 |

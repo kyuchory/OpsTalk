@@ -91,6 +91,18 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }
 
+  /**
+   * afterId 이후 알림을 목록 API 로 다시 받아 합침. 실시간 전송에서 빠진 알림 보완용
+   * (확인 카드가 결과를 오래 기다릴 때). 실패하면 조용히 넘어감 (다음 확인 때 다시)
+   */
+  async function refreshFrom(afterId: number) {
+    try {
+      add(await fetchNotifications(afterId, 100))
+    } catch {
+      // 연결 상태는 스트림 쪽에서 보여 줌
+    }
+  }
+
   function open() {
     close = connectNotifications({
       onNotify: (n) => add([n]),
@@ -129,6 +141,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     status,
     loadError,
     latestForOrder,
+    refreshFrom,
     start,
     stop,
   }

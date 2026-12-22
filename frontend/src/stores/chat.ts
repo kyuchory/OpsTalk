@@ -4,6 +4,7 @@ import * as agentApi from '@/api/agent'
 import type { ActionCard, ApiError, ChatMessage, Conversation, MessageRole } from '@/api/types'
 import { sendMessage } from '@/sse/chatStream'
 import { newId } from '@/utils/id'
+import { createSmoothText } from '@/utils/smoothText'
 
 /** 화면에 그리는 메시지 한 줄. 서버 기록(ChatMessage)에 스트리밍 중 상태를 더함 */
 export interface UiMessage {
@@ -123,8 +124,14 @@ export const useChatStore = defineStore('chat', () => {
     const answer = messages.value[userIndex + 1]
     const abort = new AbortController()
     controller = abort
+    // 몰려 오는 토큰을 고르게 붙임. 다른 이벤트 전에는 flush 로 쌓인 글자를 먼저 내보내 순서를 지킴
+    const smooth = createSmoothText((chunk) => {
+      answer.text += chunk
+    })
+    abort.signal.addEventListener('abort', () => smooth.cancel())
 
     const fail = (e: ApiError) => {
+      smooth.flush()
       answer.tools = []
       answer.status = 'failed'
       answer.error = e.message
@@ -143,9 +150,10 @@ export const useChatStore = defineStore('chat', () => {
         { text, clientMessageId },
         {
           onToken(token) {
-            answer.text += token
+            smooth.push(token)
           },
           onTool(event) {
+            smooth.flush()
             if (event.phase === 'start') {
               answer.tools.push({ name: event.name, label: event.label })
             } else {
@@ -156,10 +164,12 @@ export const useChatStore = defineStore('chat', () => {
             }
           },
           onAction(card) {
+            smooth.flush()
             answer.action = card
           },
-          onDone(messageId) {
-            answer.key = String(messageId)
+          onDone() {
+            // key 는 바꾸지 않음: 바꾸면 말풍선과 확인 카드를 지웠다가 다시 그려 끝날 때마다 깜빡임
+            smooth.flush()
             answer.tools = []
             answer.status = 'done'
           },
