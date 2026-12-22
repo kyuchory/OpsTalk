@@ -1,6 +1,6 @@
 # 11. 주문 처리량 병목을 단계별로 찾아 푼 과정 (초당 60 → 200건)
 
-> 분야: 성능 · 서비스: 주문·재고·readModel·알림 (common outbox·kafka) · 해결: [#55](https://github.com/kyuchory/OpsTalk/pull/55) (2026-12-21), `perf/listener-concurrency` (2026-12-22) · 측정: [performance.md](../performance.md) 4~6장 · 코드: [`OutboxRelay`](../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java), [`KafkaDefaultsEnvironmentPostProcessor`](../../common/src/main/java/com/opstalk/common/kafka/KafkaDefaultsEnvironmentPostProcessor.java)
+> 분야: 성능 · 서비스: 주문·재고·readModel·알림 (common outbox·kafka) · 해결: [#55](https://github.com/kyuchory/OpsTalk/pull/55) (2026-12-21), `refactor/listener-concurrency` (2026-12-22) · 측정: [performance.md](../performance.md) 4~6장 · 코드: [`OutboxRelay`](../../common/src/main/java/com/opstalk/common/outbox/OutboxRelay.java), [`KafkaDefaultsEnvironmentPostProcessor`](../../common/src/main/java/com/opstalk/common/kafka/KafkaDefaultsEnvironmentPostProcessor.java)
 >
 > 1단계는 [10](10-outbox-relay-throughput.md) 의 사례를 이 흐름 안에서 다시 요약한 것이다. 1단계 자세한 내용은 10 에 있다.
 

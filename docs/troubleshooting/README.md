@@ -46,7 +46,7 @@
 | [08](08-nginx-stale-gateway-ip.md) | gateway 를 다시 만들면 화면 API 가 502 | Nginx 가 처음 찾은 IP 를 계속 씀 | 10초마다 다시 찾음 | [#39](https://github.com/kyuchory/OpsTalk/pull/39) |
 | [09](09-gateway-dns-cache.md) | 서비스를 다시 켜도 90초 넘게 503 | Docker DNS TTL 600초 | gateway DNS 캐시 5초 | [#43](https://github.com/kyuchory/OpsTalk/pull/43) |
 | [10](10-outbox-relay-throughput.md) | 주문이 초당 60건을 넘으면 확정이 몇 초씩 늦어짐 | outbox 릴레이가 배치마다 0.5초 쉼 | 밀려 있으면 쉬지 않고 이어 보냄 (초당 60 → 150건) | [#55](https://github.com/kyuchory/OpsTalk/pull/55) |
-| [11](11-saga-throughput-bottlenecks.md) | 주문 처리량 병목을 단계별로 찾아 푼 과정 (Grafana 사진 포함) | 릴레이 쉼 → 리스너 1스레드 → 릴레이 행마다 응답 대기 | drain → 리스너 동시성 3 → 릴레이 묶음 비동기 발행 (초당 60 → 150 → 200건) | [#55](https://github.com/kyuchory/OpsTalk/pull/55), `perf/listener-concurrency` |
+| [11](11-saga-throughput-bottlenecks.md) | 주문 처리량 병목을 단계별로 찾아 푼 과정 (Grafana 사진 포함) | 릴레이 쉼 → 리스너 1스레드 → 릴레이 행마다 응답 대기 | drain → 리스너 동시성 3 → 릴레이 묶음 비동기 발행 (초당 60 → 150 → 200건) | [#55](https://github.com/kyuchory/OpsTalk/pull/55), `refactor/listener-concurrency` |
 
 > 11건 중 6건은 CI 로그나 전체 기동 점검에서, 2건은 부하 측정에서 먼저 드러났다. 기능 테스트가 통과해도 로그와 종료·재시작을 따로 본다.
 

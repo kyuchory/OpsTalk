@@ -2,7 +2,7 @@
 
 > 주문 등록을 중심으로 OpsTalk 이 초당 몇 건까지 버티는지, 먼저 밀리는 곳이 어디인지 잰 기록이다. 스크립트와 실행 방법은 [load-test/](../load-test/README.md)에 있다.
 >
-> 기준: 2026-12-21 · `develop` 4191b89 (#52 머지 직후) · 로컬 compose 한 대. 6장은 2026-12-22 `perf/listener-concurrency`
+> 기준: 2026-12-21 · `develop` 4191b89 (#52 머지 직후) · 로컬 compose 한 대. 6장은 2026-12-22 `refactor/listener-concurrency`
 
 ## 0. 한눈에 보기
 
@@ -236,7 +236,7 @@ Saga p95 가 "30 이상"에서 멈춘 것은 Micrometer 히스토그램 기본 �
 
 ## 6. 개선 2·3: 리스너 동시성과 릴레이 묶음 발행
 
-`perf/listener-concurrency` (2026-12-22). 리스너를 3스레드로 늘렸더니 병목이 릴레이로 돌아가서, 릴레이도 묶음 발행으로 바꿨다. 순서대로 쓴다. 단계마다 Grafana 화면은 [트러블슈팅 11](troubleshooting/11-saga-throughput-bottlenecks.md) 에 있다.
+`refactor/listener-concurrency` (2026-12-22). 리스너를 3스레드로 늘렸더니 병목이 릴레이로 돌아가서, 릴레이도 묶음 발행으로 바꿨다. 순서대로 쓴다. 단계마다 Grafana 화면은 [트러블슈팅 11](troubleshooting/11-saga-throughput-bottlenecks.md) 에 있다.
 
 ### 6.1 바꾸기 전 근거 (5.1 측정을 다시 읽음)
 
