@@ -38,30 +38,34 @@
   --radius-full: 999px;
 
   /* 바탕 */
-  --color-bg: #f5f6f8; /* 페이지 */
-  --color-surface: #fff; /* 카드·패널 */
-  --color-surface-subtle: #f8f9fa; /* 표 머리·사이드바 */
-  --color-surface-muted: #f1f3f5; /* 코드·비활성 칸 */
-  --color-surface-hover: #e9ecef; /* 마우스 올림·선택 */
+  --color-bg: #f8fafc; /* 페이지 (스킬 background) */
+  --color-surface: #fff; /* 카드·패널 (스킬 card) */
+  --color-surface-subtle: #f1f5f9; /* 표 머리·사이드바 */
+  --color-surface-muted: #e9eff8; /* 코드·비활성 칸 (스킬 muted) */
+  --color-surface-hover: #e2e8f0; /* 마우스 올림·선택 */
 
   /* 선 */
-  --color-divider: #e9ecef; /* 목록 사이 */
-  --color-border: #dde1e6; /* 카드·영역 */
-  --color-border-strong: #c4cad1; /* 버튼 */
-  --color-border-input: #8d96a0; /* 입력칸 테두리, 바탕과 3:1 (WCAG 1.4.11) */
+  --color-divider: #eef2f6; /* 목록 사이 */
+  --color-border: #e2e8f0; /* 카드·영역 (스킬 border) */
+  --color-border-strong: #cbd5e1; /* 버튼 */
+  --color-border-input: #7c8aa0; /* 입력칸 테두리, 바탕과 3:1 이상 (WCAG 1.4.11) */
 
   /* 글자 */
-  --color-text: #212529; /* 15.4:1 */
-  --color-text-secondary: #495057; /* 8.2:1 */
-  --color-text-muted: #5f6b7a; /* 5.4:1 시각·보조 설명 (전 #868e96 3.3:1) */
+  --color-text: #1e293b; /* 14.6:1 (스킬 foreground) */
+  --color-text-secondary: #334155; /* 10.4:1 */
+  --color-text-muted: #475569; /* 7.6:1 시각·보조 설명 (스킬 muted-foreground) */
 
-  /* 메인 (파랑) */
-  --color-primary: #3b6fd8; /* 버튼 바탕, 흰 글자 4.7:1 */
-  --color-primary-strong: #1c4fb8; /* 링크·마우스 올림, 7.3:1 */
-  --color-primary-soft: #e7eefb; /* 선택된 메뉴·태그 바탕 */
-  --color-primary-disabled: #9db3e3;
+  /* 메인 (파랑) — 색은 ui-ux-pro-max 운영 콘솔 추천 팔레트 (2026-12-22 결정) */
+  --color-primary: #2563eb; /* 버튼 바탕, 흰 글자 5.2:1 (스킬 primary) */
+  --color-primary-strong: #1d4ed8; /* 링크·마우스 올림, 6.7:1 */
+  --color-primary-soft: #dbeafe; /* 선택된 메뉴·태그 바탕 */
+  --color-primary-disabled: #93c5fd;
   --color-on-primary: #fff;
-  --color-focus: #3b6fd8;
+  --color-secondary: #3b82f6; /* 스킬 secondary. 지금은 쓰는 곳 없음 */
+  /* 스킬 accent(CTA). 주황이 경고(보류) 색과 겹쳐 아직 쓰지 않음. 흰 글자는 3.6:1 이라 검정 글자와 짝 */
+  --color-accent: #ea580c;
+  --color-on-accent: #000;
+  --color-focus: #2563eb; /* 스킬 ring */
 
   /* 상태: 선·점은 기본 색, 글자는 -text (4.5:1 이상) */
   --color-success: #2e9e5b;
@@ -73,11 +77,11 @@
   --color-warning-soft: #fff3bf;
   --color-warning-surface: #fff8ec;
 
-  --color-danger: #c92a2a; /* 흰 글자 5.5:1 */
-  --color-danger-text: #c92a2a;
-  --color-danger-soft: #ffe3e3;
-  --color-danger-surface: #fff5f5;
-  --color-danger-border: #f1aeb5;
+  --color-danger: #dc2626; /* 흰 글자 4.8:1 (스킬 destructive) */
+  --color-danger-text: #b91c1c; /* 6.5:1 */
+  --color-danger-soft: #fee2e2;
+  --color-danger-surface: #fef2f2;
+  --color-danger-border: #fca5a5;
 
   /* 움직임 */
   --duration-fast: 150ms;
