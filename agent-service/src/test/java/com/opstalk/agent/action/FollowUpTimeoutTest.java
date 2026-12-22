@@ -71,7 +71,7 @@ class FollowUpTimeoutTest {
                         null,
                         null,
                         slow,
-                        new PolicyProperties(false, 4, 0.35),
+                        new PolicyProperties(false, 4, 0.35, null, null, null, null),
                         properties,
                         null,
                         mock(PlatformTransactionManager.class));

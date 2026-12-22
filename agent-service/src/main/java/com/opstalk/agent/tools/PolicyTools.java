@@ -1,24 +1,19 @@
 package com.opstalk.agent.tools;
 
-import com.opstalk.agent.config.PolicyProperties;
-import com.opstalk.agent.rag.PolicyIngestor;
+import com.opstalk.agent.rag.PolicySearch;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
-import org.springframework.ai.document.Document;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
 
-/** 정책 문서 검색 도구 (docs/08 9.3) */
+/** 정책 문서 검색 도구 (docs/08 9.3). 검색 방식은 {@link PolicySearch} */
 @Component
 @RequiredArgsConstructor
 public class PolicyTools implements AgentTools {
 
-    private final VectorStore vectorStore;
-    private final PolicyProperties properties;
+    private final PolicySearch policySearch;
 
     /**
      * 검색된 정책 조각. title·section 은 답변 출처이자 확인 카드 basis(source, section) 값.
@@ -55,30 +50,8 @@ public class PolicyTools implements AgentTools {
     }
 
     List<PolicyHit> search(String question) {
-        List<Document> found =
-                vectorStore.similaritySearch(
-                        SearchRequest.builder()
-                                .query(question)
-                                .topK(properties.topK())
-                                .similarityThreshold(properties.similarityThreshold())
-                                .build());
-        return found == null
-                ? List.of()
-                : found.stream()
-                        .map(
-                                d ->
-                                        new PolicyHit(
-                                                String.valueOf(
-                                                        d.getMetadata().get(PolicyIngestor.DOC_ID)),
-                                                String.valueOf(
-                                                        d.getMetadata().get(PolicyIngestor.TITLE)),
-                                                String.valueOf(
-                                                        d.getMetadata()
-                                                                .get(PolicyIngestor.SECTION)),
-                                                d.getText(),
-                                                d.getScore() == null
-                                                        ? 0
-                                                        : Math.round(d.getScore() * 1000) / 1000.0))
-                        .toList();
+        return policySearch.search(question).stream()
+                .map(h -> new PolicyHit(h.docId(), h.title(), h.section(), h.content(), h.score()))
+                .toList();
     }
 }
