@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { StockRow } from '@/api/types'
+import AppIcon from '@/components/common/AppIcon.vue'
 import { stockLevel as level } from './stockLevel'
 
 /** loaded: 한 번이라도 받아 왔는지 (받기 전에는 "없음" 대신 불러오는 중) */
@@ -37,7 +38,11 @@ const formatTime = (iso: string) => KST.format(new Date(iso))
         <td class="num">{{ row.reserved.toLocaleString() }}</td>
         <td class="num">
           <span class="available" :class="level(row.available)">
+            <AppIcon v-if="level(row.available)" name="alert" />
             {{ row.available.toLocaleString() }}
+            <span v-if="level(row.available)" class="sr-only">
+              {{ level(row.available) === 'out' ? '가용 없음' : '부족 임박' }}
+            </span>
           </span>
         </td>
         <td class="time">{{ formatTime(row.updatedAt) }}</td>

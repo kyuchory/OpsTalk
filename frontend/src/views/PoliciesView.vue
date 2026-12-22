@@ -6,6 +6,7 @@ import type { ApiError, PolicyDocument } from '@/api/types'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import PolicyList from '@/components/policy/PolicyList.vue'
 import { newId } from '@/utils/id'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 정책 문서 (10 문서 1장): 목록·편집, 저장하면 서버가 다시 적재(임베딩) → AI 정책 검색에 바로 반영
 // 고른 문서는 주소(?doc=)에 둬 새로고침해도 유지
@@ -222,11 +223,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
         @create="onCreate"
       />
 
-      <main class="editor">
-        <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <main id="main" tabindex="-1" class="editor">
+        <StatusNote v-if="error" kind="error">{{ error }}</StatusNote>
         <p v-if="notice" class="notice" role="status">{{ notice }}</p>
 
-        <p v-if="loading" class="muted">문서를 불러오는 중…</p>
+        <StatusNote v-if="loading" kind="loading">문서를 불러오는 중…</StatusNote>
         <section v-else-if="!open" class="empty">
           <h2>정책 문서</h2>
           <p class="muted">
@@ -303,7 +304,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
 
 <style scoped>
 .page {
-  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans);
@@ -435,16 +436,11 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-.error,
 .notice {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   font-size: var(--text-md);
-}
-.error {
-  background: var(--color-danger-surface);
-  color: var(--color-danger-text);
 }
 .notice {
   background: var(--color-success-soft);

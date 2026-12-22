@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted } from 'vue'
 import { useNotificationsStore } from '@/stores/notifications'
 import NotificationItem from './NotificationItem.vue'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 메인 화면 오른쪽 실시간 알림 (docs/10 1장·6장)
 const store = useNotificationsStore()
@@ -25,11 +26,13 @@ onUnmounted(() => store.stop())
       <h2>실시간 알림</h2>
       <span class="status" :class="store.status" role="status">{{ statusLabel }}</span>
     </header>
-    <p v-if="store.loadError" class="error">{{ store.loadError }}</p>
+    <StatusNote v-if="store.loadError" kind="error" class="note">{{ store.loadError }}</StatusNote>
     <ul v-if="store.latestFirst.length" class="list">
       <NotificationItem v-for="n in store.latestFirst" :key="n.id" :notification="n" />
     </ul>
-    <p v-else-if="!store.loadError" class="empty">아직 알림이 없습니다.</p>
+    <StatusNote v-else-if="!store.loadError" kind="empty" class="note"
+      >아직 알림이 없습니다.</StatusNote
+    >
   </section>
 </template>
 
@@ -78,14 +81,7 @@ h2 {
   list-style: none;
   overflow-y: auto;
 }
-.empty,
-.error {
-  margin: 0;
-  padding: var(--space-4) var(--space-3);
-  font-size: var(--text-md);
-  color: var(--color-text-muted);
-}
-.error {
-  color: var(--color-danger-text);
+.note {
+  margin: var(--space-3);
 }
 </style>

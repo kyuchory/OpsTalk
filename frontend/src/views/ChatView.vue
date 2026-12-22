@@ -7,6 +7,7 @@ import MessageList from '@/components/chat/MessageList.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import NotificationPanel from '@/components/notification/NotificationPanel.vue'
 import { useChatStore } from '@/stores/chat'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 운영 채팅 (10 문서 1장). / = 새 대화, /conversations/:conversationId = 기존 대화 (새로고침해도 복원)
 // 3단: 대화 목록 / 채팅 / 실시간 알림(fe/18). 상단 바는 AppHeader
@@ -81,10 +82,12 @@ function onCreate() {
         @create="onCreate"
       />
 
-      <main class="chat">
-        <p v-if="chat.error" class="banner" role="alert">{{ chat.error }}</p>
+      <main id="main" tabindex="-1" class="chat">
+        <StatusNote v-if="chat.error" kind="error" class="banner">{{ chat.error }}</StatusNote>
 
-        <p v-if="chat.loading" class="center muted">대화를 불러오는 중…</p>
+        <div v-if="chat.loading" class="center">
+          <StatusNote kind="loading">대화를 불러오는 중…</StatusNote>
+        </div>
         <section v-else-if="chat.messages.length === 0" class="center intro">
           <h2>무엇을 도와드릴까요?</h2>
           <p class="muted">재고·주문 현황을 묻거나, 처리 기준을 물어보세요.</p>
@@ -115,7 +118,7 @@ function onCreate() {
 
 <style scoped>
 .page {
-  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans);
@@ -143,11 +146,7 @@ function onCreate() {
   background: var(--color-surface);
 }
 .banner {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-danger-surface);
-  color: var(--color-danger-text);
-  font-size: var(--text-md);
+  margin: var(--space-3) var(--space-4) 0;
 }
 .center {
   flex: 1;
@@ -233,7 +232,7 @@ function onCreate() {
     border-top: 1px solid var(--color-border);
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .examples {
     grid-template-columns: 1fr;
   }

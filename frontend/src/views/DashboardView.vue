@@ -56,7 +56,7 @@ onUnmounted(() => clearInterval(timer))
 <template>
   <div class="page">
     <AppHeader />
-    <main class="content">
+    <main id="main" tabindex="-1" class="content">
       <DashboardSummary
         :stocks="stocks"
         :shorts="shorts"
@@ -86,7 +86,7 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans);

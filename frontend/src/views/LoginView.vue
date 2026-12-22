@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { safeRedirect } from '@/router'
 import type { ApiError } from '@/api/types'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -85,7 +86,7 @@ async function submit() {
         />
       </label>
 
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <StatusNote v-if="error" kind="error">{{ error }}</StatusNote>
 
       <button type="submit" :disabled="!canSubmit">
         {{ submitting ? '로그인 중…' : '로그인' }}
@@ -96,7 +97,7 @@ async function submit() {
 
 <style scoped>
 .login {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   background: var(--color-bg);
@@ -151,11 +152,6 @@ button {
 button:disabled {
   background: var(--color-primary-disabled);
   cursor: default;
-}
-.error {
-  margin: 0;
-  color: var(--color-danger-text);
-  font-size: var(--text-md);
 }
 .notice {
   margin: 0;

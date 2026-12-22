@@ -14,6 +14,7 @@ const isActive = (names: string[]) => names.includes(String(route.name))
 </script>
 
 <template>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
   <header class="top">
     <div class="left">
       <h1>OpsTalk</h1>
@@ -34,6 +35,22 @@ const isActive = (names: string[]) => names.includes(String(route.name))
 </template>
 
 <style scoped>
+/* 키보드 첫 Tab 에만 보이는 건너뛰기 링크 */
+.skip {
+  position: absolute;
+  left: var(--space-2);
+  top: -3rem;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+.skip:focus {
+  top: var(--space-2);
+}
 .top {
   display: flex;
   justify-content: space-between;
@@ -73,7 +90,7 @@ nav {
   background: var(--color-primary-soft);
   color: var(--color-primary-strong);
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .left {
     gap: var(--space-3);
   }
