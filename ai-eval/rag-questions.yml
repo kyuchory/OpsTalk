@@ -1,0 +1,194 @@
+# RAG 검색 평가 세트 (docs/ai-eval.md). expect: 정답 섹션 "문서번호-장". 첫 값이 주 정답, 나머지는 함께 인정. 비어 있으면 근거 없음이 정답
+# type: A 문서 표현과 비슷 · B 구어체 · C 코드명·영문 · D 숫자·조건 · E 무관
+- id: 1
+  type: A
+  q: "보류 주문은 자동으로 취소돼?"
+  expect: ["01-1"]
+- id: 2
+  type: A
+  q: "재고 부족 주문 재처리 우선순위"
+  expect: ["01-3"]
+- id: 3
+  type: A
+  q: "보류 주문은 언제 다시 처리할 수 있어?"
+  expect: ["01-2"]
+- id: 4
+  type: A
+  q: "보류된 지 오래된 주문은 어떻게 해?"
+  expect: ["01-4"]
+- id: 5
+  type: A
+  q: "어떤 주문을 출고할 수 있어?"
+  expect: ["02-1"]
+- id: 6
+  type: A
+  q: "출고는 어떤 순서로 해?"
+  expect: ["02-2"]
+- id: 7
+  type: A
+  q: "출고한 주문도 취소할 수 있어?"
+  expect: ["02-3", "02-4"]
+- id: 8
+  type: A
+  q: "확정 주문을 취소하면 재고는 어떻게 돼?"
+  expect: ["02-4"]
+- id: 9
+  type: A
+  q: "취소할 때 메모 남겨야 해?"
+  expect: ["02-5"]
+- id: 10
+  type: A
+  q: "처리 중 주문이 10분 넘으면?"
+  expect: ["02-6", "05-1"]
+- id: 11
+  type: A
+  q: "우선 거래처가 뭐야?"
+  expect: ["03-1"]
+- id: 12
+  type: A
+  q: "여러 품목을 한 주문에 넣을 수 있어?"
+  expect: ["03-2"]
+- id: 13
+  type: A
+  q: "같은 거래처가 같은 품목을 또 주문하면?"
+  expect: ["03-3"]
+- id: 14
+  type: A
+  q: "거래처 이름으로 찾았더니 여러 곳이 나와"
+  expect: ["03-4"]
+- id: 15
+  type: A
+  q: "주문 상태 종류 알려줘"
+  expect: ["04-1"]
+- id: 16
+  type: A
+  q: "가용재고가 뭐야?"
+  expect: ["04-2"]
+- id: 17
+  type: A
+  q: "확인 카드가 뭐야?"
+  expect: ["04-3"]
+- id: 18
+  type: A
+  q: "주문이 처리 중에서 안 넘어가"
+  expect: ["05-1"]
+- id: 19
+  type: A
+  q: "현황 숫자가 이상해"
+  expect: ["05-2", "04-3"]
+- id: 20
+  type: A
+  q: "확인 카드 일부만 실패했어"
+  expect: ["05-3"]
+- id: 21
+  type: A
+  q: "AI가 답을 안 해"
+  expect: ["05-4"]
+- id: 22
+  type: A
+  q: "재처리해도 계속 보류야"
+  expect: ["05-5", "01-4"]
+- id: 23
+  type: B
+  q: "재고 모자라서 멈춘 주문 누구부터 풀어줘?"
+  expect: ["01-3"]
+- id: 24
+  type: B
+  q: "물건 들어왔는데 밀린 주문 처리해도 돼?"
+  expect: ["01-2"]
+- id: 25
+  type: B
+  q: "이미 나간 물건 주문 취소 가능?"
+  expect: ["02-3"]
+- id: 26
+  type: B
+  q: "창고에 실제 있는 수량이랑 주문 가능한 수량 차이가 뭐야"
+  expect: ["04-2"]
+- id: 27
+  type: B
+  q: "카드 눌렀는데 몇 개만 안 됐어"
+  expect: ["05-3"]
+- id: 28
+  type: B
+  q: "주문이 계속 대기 상태야"
+  expect: ["05-1"]
+- id: 29
+  type: B
+  q: "대시보드 재고가 방금 입고한 거랑 달라"
+  expect: ["05-2"]
+- id: 30
+  type: B
+  q: "반품은 어떻게 해?"
+  expect: ["02-3"]
+- id: 31
+  type: C
+  q: "TIMEOUT 이 뭐야?"
+  expect: ["04-1", "02-6"]
+- id: 32
+  type: C
+  q: "STOCK_SHORT 상태 뜻"
+  expect: ["04-1", "01-1"]
+- id: 33
+  type: C
+  q: "PRIORITY 거래처"
+  expect: ["03-1"]
+- id: 34
+  type: C
+  q: "UNKNOWN_SKU 보류는 어떻게 해?"
+  expect: ["01-1"]
+- id: 35
+  type: C
+  q: "INSUFFICIENT 사유"
+  expect: ["01-1"]
+- id: 36
+  type: C
+  q: "onHand reserved available 차이"
+  expect: ["04-2"]
+- id: 37
+  type: C
+  q: "retry 하면 상태가 어떻게 돼?"
+  expect: ["04-3"]
+- id: 38
+  type: D
+  q: "메모 몇 자까지 쓸 수 있어?"
+  expect: ["02-5"]
+- id: 39
+  type: D
+  q: "보류 며칠 지나면 거래처에 연락해?"
+  expect: ["01-4"]
+- id: 40
+  type: D
+  q: "재처리 몇 번까지 해?"
+  expect: ["01-4"]
+- id: 41
+  type: D
+  q: "확인 카드 몇 분 지나면 만료돼?"
+  expect: ["04-3"]
+- id: 42
+  type: D
+  q: "재고가 일부만 있으면 나눠서 확정해?"
+  expect: ["01-3", "03-2"]
+- id: 43
+  type: E
+  q: "점심 메뉴 추천해줘"
+  expect: []
+- id: 44
+  type: E
+  q: "내일 날씨 어때?"
+  expect: []
+- id: 45
+  type: E
+  q: "휴가 신청은 어떻게 해?"
+  expect: []
+- id: 46
+  type: E
+  q: "비밀번호 바꾸는 법"
+  expect: []
+- id: 47
+  type: E
+  q: "택배 송장 번호 어디서 봐?"
+  expect: []
+- id: 48
+  type: E
+  q: "환율 알려줘"
+  expect: []

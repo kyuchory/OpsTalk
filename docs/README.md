@@ -2,7 +2,7 @@
 
 > **서버를 몰라도 말로 하는 재고·주문 운영** · 주문·재고·알림 MSA + 운영 AI 에이전트
 
-> 문서 버전: **v1.5.0** · 기준일: 2026-12-21
+> 문서 버전: **v1.6.0** · 기준일: 2026-12-21
 > 이 디렉토리는 저장소 루트의 `docs/`에 두고, 개발하면서 함께 갱신합니다.
 
 ## 읽는 순서
@@ -18,6 +18,7 @@ docs/
 ├── demo-runbook      운영: 시연 준비와 대처
 ├── troubleshooting/  운영: 원인을 찾아 고친 문제 사례
 ├── performance       운영: k6 부하 측정 결과
+├── ai-eval           운영: RAG·대화 평가 결과
 └── ddl/ diagrams/    자료
 ```
 
@@ -63,6 +64,7 @@ docs/
 | [local-setup.md](local-setup.md) | 실행 방법, 포트, 확인 명령, 실행 중 문제 해결, 저장소 구조, 협업 규칙 (루트 README 에서 옮김) | 처음 띄울 때 |
 | [troubleshooting/](troubleshooting/README.md) | 원인을 찾아 고친 문제 10건: 증상 → 원인 → 해결 → 수정 전후 확인 | 비슷한 문제를 만났을 때 |
 | [performance.md](performance.md) | k6 부하 측정: 환경, 시나리오, 단계별 요청·업무 TPS, 병목(주문 outbox 릴레이)과 개선 후보 | 성능을 말할 때, 릴레이를 고칠 때 |
+| [ai-eval.md](ai-eval.md) | RAG·대화 평가: 평가 세트(검색 48, 업무 대화 36), 재는 방법, 정책 검색 기준선과 약한 유형 | 검색·프롬프트를 고치기 전후 |
 | [demo-runbook.md](demo-runbook.md) | 시연 준비, 대본, 장애 시연, 실패 시 대처 | 시연 전 |
 | [ddl/](ddl/) | Flyway 마이그레이션 SQL 원본 | DB 작업 |
 | [diagrams/](diagrams/) | 그림 PNG·SVG. 원본은 `diagrams/src/*.html` (diagram-design 으로 그림, 브라우저로 열어 확인) | 발표·문서 |
@@ -83,6 +85,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v1.6.0 | 2026-12-22 | AI 평가 1단계(`test/rag-eval`). `ai-eval/` 평가 세트 2개(RAG 검색 48, 업무 대화 36)와 실행기(`:agent-service:aiEval`, 평소 빌드 제외), `ai-eval.md` 추가: 정책 검색 기준선 1위 57% · 4개 안 76% · MRR 0.736, 숫자·조건·구어체가 약함, 기준 0.35 만으로는 무관 질문과 못 가름. 12 AI 고도화 계획. |
 | v1.5.0 | 2026-12-21 | outbox 릴레이 개선(`feat/outbox-relay-drain`): 가득 찬 배치는 쉬지 않고 이어 보냄(`OutboxRelay.drain()`, 한 주기 최대 `max-drain` 5초). performance.md 5장(개선 후 L2: 초당 60 → 150건, 다음 병목은 리스너 1스레드), L2 중단 기준에 Saga p95 10초. 07 8.1·8.2, 패키지 안내서 common, 15 7장, 루트 README 검증, 트러블슈팅 10. |
 | v1.4.0 | 2026-12-21 | k6 부하 측정(`test/33c-load-k6`). `load-test/` 시나리오 4개(L1 기준선, L2 단계 증가와 중단 기준, L3 같은 품목 동시, L4 혼합), `performance.md` 추가(측정 결과, [15](15-load-test.md) 는 시나리오 명세): 주문 등록 초당 60건까지 Saga 가 따라감, 병목은 주문 서비스 outbox 릴레이. Prometheus remote write 수신, 「OpsTalk 부하 테스트」 대시보드. 11 9장 설정·9.2, 12 33c, 루트 README 검증. |
 | v1.3.0 | 2026-12-21 | 15 부하 테스트 시나리오 추가(`test/33c-load-k6` 의 시나리오 부분). 질문 Q1~Q5, 병목 가설 H1~H6, 시나리오 L0~L6(설정 실험 E1~E5), 목표치(제안), 측정 SQL, k6 골격, 결과 기록표. 명세 목록에 15. |
