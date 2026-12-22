@@ -457,6 +457,17 @@ flowchart LR
 #### `test/33c-load-k6` · 사람 1
 - [x] k6 부하 시나리오(주문 등록 단계별, 같은 품목 동시, 출고·취소 혼합)와 측정 결과 문서 ([performance.md](performance.md), [load-test/](../load-test/README.md))
 
+### AI 고도화 · 사람 1
+
+#### `test/rag-eval`
+- [x] 평가 세트(RAG 검색 48, 업무 대화 36)와 실행기, 정책 검색 기준선 ([ai-eval.md](ai-eval.md))
+
+#### `feat/rag-hybrid-search`
+- [ ] 키워드 검색(`pg_trgm`)을 더한 하이브리드 검색, LLM 재순위 비교와 재측정
+
+#### `feat/agent-eval`
+- [ ] 업무 대화 세트 실행기(항목당 3회), 후속 질문 검색어 보강과 재측정
+
 ## 6. 매일·매주 같이 할 것
 
 | 언제 | 무엇 | 시간 |
