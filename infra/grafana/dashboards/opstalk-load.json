@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
   "time": {
     "from": "now-30m",
@@ -381,6 +381,208 @@
           "refId": "C",
           "expr": "100 * process_cpu_usage{application=~\"order-service|stock-service|gateway\"}",
           "legendFormat": "CPU% {{application}}"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "이벤트 소비 (리스너)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "리스너 바쁨 비율",
+      "description": "1초 중 리스너가 메시지를 처리한 시간(초). 리스너 스레드 수만큼이 상한이다: 1스레드면 1.0 이 꽉 찬 것",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (rate(spring_kafka_listener_seconds_sum{application=~\"stock-service|order-service|readmodel-projector|notification-service\"}[1m]))",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "poll 대기 비율",
+      "description": "리스너 스레드가 새 메시지를 기다리며 쉰 시간의 비율. 0 이면 쉴 틈 없이 처리 중",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 28,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min by (application) (kafka_consumer_poll_idle_ratio_avg{application=~\"stock-service|order-service|readmodel-projector|notification-service\"})",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "컨슈머 지연 (처리 못 한 메시지)",
+      "description": "파티션에 쌓였지만 아직 처리하지 않은 메시지 수. 리스너가 꽉 찼을 때 대기 중인 일",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (kafka_consumer_fetch_manager_records_lag{application=~\"stock-service|order-service|readmodel-projector|notification-service\"})",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "소비 속도 · 1건 처리 시간",
+      "description": "왼쪽: 초당 처리한 메시지. 오른쪽(ms, 점선): 메시지 1건 처리 시간 (초당 1건 넘게 처리할 때만). 1스레드 상한 ≈ 1000 / 1건 ms",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 28,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "1건 ms.*"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (kafka_consumer_fetch_manager_records_consumed_rate{application=~\"stock-service|order-service|readmodel-projector|notification-service\"})",
+          "legendFormat": "소비/s {{application}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(1000 * sum by (application) (rate(spring_kafka_listener_seconds_sum{application=~\"stock-service|order-service|readmodel-projector|notification-service\"}[1m])) / sum by (application) (rate(spring_kafka_listener_seconds_count{application=~\"stock-service|order-service|readmodel-projector|notification-service\"}[1m]))) and on (application) (sum by (application) (rate(spring_kafka_listener_seconds_count{application=~\"stock-service|order-service|readmodel-projector|notification-service\"}[1m])) > 1)",
+          "legendFormat": "1건 ms {{application}}"
         }
       ]
     }
