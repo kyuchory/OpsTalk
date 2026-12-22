@@ -5,7 +5,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import com.opstalk.common.event.EnvelopeReader;
 import com.opstalk.common.event.EventHeaders;
 import com.opstalk.common.trace.TraceContext;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
@@ -21,8 +23,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <ul>
  *   <li>미발행 행을 id 순서로 잠그고, 다른 릴레이가 잡은 행은 건너뜀 ({@code FOR UPDATE SKIP LOCKED})
- *   <li>한 행씩 동기 전송 (acks=all 확인까지 대기) → 성공하면 {@code published_at} 기록
- *   <li>실패하면 사유를 기록하고 <b>그 자리에서 멈춤</b>. 뒤 행을 먼저 보내면 같은 주문의 이벤트 순서가 뒤집힐 수 있기 때문. 다음 주기에 그 행부터 다시 보냄
+ *   <li>묶음을 id 순서로 모두 보낸 뒤 응답(acks=all)을 한꺼번에 기다림 → 앞에서부터 연달아 성공한 행에 {@code published_at} 기록
+ *       (docs/performance.md 6장)
+ *   <li>실패하면 처음 실패한 행에 사유를 기록하고 <b>그 자리에서 멈춤</b>. 그 행 뒤는 발행 표시를 하지 않아, 다음 주기에 그 행부터 순서대로 다시 보냄
  *   <li>배치가 가득 차면(밀려 있으면) 쉬지 않고 다음 배치를 이어 보냄. 한 주기에 최대 {@code max-drain}(기본 5초)까지
  *       (docs/performance.md 5장)
  * </ul>
@@ -86,6 +89,11 @@ public class OutboxRelay {
     /**
      * 미발행 행을 최대 {@code batchSize} 개 발행합니다.
      *
+     * <p>묶음의 행을 id 순서대로 모두 {@code send()} 한 뒤 응답을 한꺼번에 기다리고, 앞에서부터 연달아 성공한 행만 한 번의 UPDATE 로 발행
+     * 표시합니다. 행마다 응답을 기다리면 Kafka 왕복 시간만큼 줄을 서서, 주문 서비스가 초당 약 320행에서 밀렸다 (docs/performance.md 6장).
+     *
+     * <p>순서: 프로듀서 하나가 id 순서로 보내고 멱등 프로듀서가 파티션 안 순서를 지킨다. 같은 키(주문)는 같은 파티션이라 주문별 순서가 그대로다.
+     *
      * @return 이번에 발행한 행 수
      */
     public int publishBatch() {
@@ -104,47 +112,78 @@ public class OutboxRelay {
                                             """,
                                             OutboxRow.MAPPER,
                                             properties.batchSize());
-                            int count = 0;
-                            for (OutboxRow row : rows) {
-                                if (!send(row)) {
-                                    break;
-                                }
-                                count++;
-                            }
+                            List<Sent> sent = sendAll(rows);
+                            int count = awaitInOrder(sent);
+                            markPublished(sent.subList(0, count));
                             return count;
                         });
         return published == null ? 0 : published;
     }
 
-    private boolean send(OutboxRow row) {
-        String traceId = envelopeReader.read(row.payload()).traceId();
-        // 발행 로그에도 처음 요청의 traceId 가 찍히도록
-        try (var ignored = TraceContext.open(traceId)) {
-            ProducerRecord<String, String> record =
-                    new ProducerRecord<>(row.topic(), row.key(), row.payload());
-            record.headers().add(EventHeaders.EVENT_TYPE, row.eventType().getBytes(UTF_8));
-            if (traceId != null) {
-                record.headers().add(EventHeaders.TRACE_ID, traceId.getBytes(UTF_8));
+    /** 응답을 기다리지 않고 차례로 보냄. 보내는 단계에서 바로 실패하면(버퍼 가득 등) 그 행에서 멈춤 */
+    private List<Sent> sendAll(List<OutboxRow> rows) {
+        List<Sent> sent = new ArrayList<>(rows.size());
+        for (OutboxRow row : rows) {
+            String traceId = envelopeReader.read(row.payload()).traceId();
+            try {
+                sent.add(new Sent(row, traceId, kafka.send(record(row, traceId))));
+            } catch (Exception e) {
+                // 경계: 보내기 전 단계의 Kafka 오류. 뒤 행은 보내지 않음 (순서 유지)
+                sent.add(new Sent(row, traceId, CompletableFuture.failedFuture(e)));
+                break;
             }
-
-            kafka.send(record).get(properties.sendTimeout().toMillis(), TimeUnit.MILLISECONDS);
-
-            jdbc.update(
-                    "UPDATE outbox SET published_at = now(), attempt_count = attempt_count + 1"
-                            + " WHERE id = ?",
-                    row.id());
-            log.info(
-                    "이벤트 발행 outboxId={} eventType={} key={}", row.id(), row.eventType(), row.key());
-            return true;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            recordFailure(row, e);
-            return false;
-        } catch (Exception e) {
-            // 경계: Kafka 장애·타임아웃. 기록만 하고 이번 주기를 멈춤 → 다음 주기에 이 행부터 다시
-            recordFailure(row, e);
-            return false;
         }
+        return sent;
+    }
+
+    /**
+     * id 순서로 응답을 확인해 앞에서부터 연달아 성공한 수를 돌려줌. 처음 실패한 행만 사유를 기록하고 멈춤 → 다음 주기에 그 행부터 다시 보냄. 뒤 행 중 이미 나간
+     * 것은 한 번 더 나가고 수신 측 Inbox 가 거름.
+     */
+    private int awaitInOrder(List<Sent> sent) {
+        long deadline = System.nanoTime() + properties.sendTimeout().toNanos();
+        for (int i = 0; i < sent.size(); i++) {
+            Sent s = sent.get(i);
+            try (var ignored = TraceContext.open(s.traceId())) {
+                long waitNanos = Math.max(0, deadline - System.nanoTime());
+                s.result().get(waitNanos, TimeUnit.NANOSECONDS);
+                log.info(
+                        "이벤트 발행 outboxId={} eventType={} key={}",
+                        s.row().id(),
+                        s.row().eventType(),
+                        s.row().key());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                recordFailure(s.row(), e);
+                return i;
+            } catch (Exception e) {
+                // 경계: Kafka 장애·타임아웃
+                recordFailure(s.row(), e);
+                return i;
+            }
+        }
+        return sent.size();
+    }
+
+    private void markPublished(List<Sent> published) {
+        if (published.isEmpty()) {
+            return;
+        }
+        Long[] ids = published.stream().map(s -> s.row().id()).toArray(Long[]::new);
+        jdbc.update(
+                "UPDATE outbox SET published_at = now(), attempt_count = attempt_count + 1"
+                        + " WHERE id = ANY (?)",
+                ps -> ps.setArray(1, ps.getConnection().createArrayOf("bigint", ids)));
+    }
+
+    private static ProducerRecord<String, String> record(OutboxRow row, String traceId) {
+        ProducerRecord<String, String> record =
+                new ProducerRecord<>(row.topic(), row.key(), row.payload());
+        record.headers().add(EventHeaders.EVENT_TYPE, row.eventType().getBytes(UTF_8));
+        if (traceId != null) {
+            record.headers().add(EventHeaders.TRACE_ID, traceId.getBytes(UTF_8));
+        }
+        return record;
     }
 
     private void recordFailure(OutboxRow row, Exception e) {
@@ -165,6 +204,8 @@ public class OutboxRelay {
                 ? message
                 : message.substring(0, MAX_ERROR_LENGTH);
     }
+
+    private record Sent(OutboxRow row, String traceId, CompletableFuture<?> result) {}
 
     private record OutboxRow(long id, String eventType, String topic, String key, String payload) {
 
