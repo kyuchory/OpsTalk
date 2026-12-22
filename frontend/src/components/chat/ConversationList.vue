@@ -42,12 +42,12 @@ const formatTime = (iso: string) => KST.format(new Date(iso))
 .list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
+  gap: var(--space-2);
+  padding: var(--space-3);
   overflow-y: auto;
 }
 .new {
-  padding: 0.5rem;
+  padding: var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -60,11 +60,11 @@ ul {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-0-5);
 }
 .item {
   width: 100%;
-  padding: 0.5rem 0.625rem;
+  padding: var(--space-2) var(--space-2-5);
   border: none;
   border-radius: var(--radius-md);
   background: transparent;
@@ -72,7 +72,7 @@ ul {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-0-5);
 }
 .item:hover {
   background: var(--color-surface-hover);
@@ -92,7 +92,7 @@ ul {
   color: var(--color-text-muted);
 }
 .empty {
-  margin: 0.5rem 0;
+  margin: var(--space-2) 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   text-align: center;

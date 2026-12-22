@@ -80,7 +80,9 @@ onUnmounted(() => clearInterval(timer))
     </form>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <StockTable :rows="rows" :loaded="loadedAt !== null" />
+    <div class="scroll">
+      <StockTable :rows="rows" :loaded="loadedAt !== null" />
+    </div>
   </section>
 </template>
 
@@ -88,28 +90,33 @@ onUnmounted(() => clearInterval(timer))
 .tab {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
+}
+.scroll {
+  overflow-x: auto; /* 좁은 화면: 표는 옆으로 밀어 보기 */
 }
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   font-size: var(--text-md);
 }
 label {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  white-space: nowrap;
+  gap: var(--space-1-5);
 }
 input {
   width: 5rem;
-  padding: 0.375rem 0.5rem;
+  padding: var(--space-1-5) var(--space-2);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-sm);
   font: inherit;
 }
 button {
-  padding: 0.375rem 0.75rem;
+  padding: var(--space-1-5) var(--space-3);
   border: none;
   border-radius: var(--radius-sm);
   background: var(--color-primary);

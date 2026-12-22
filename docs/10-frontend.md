@@ -9,7 +9,7 @@
 | `/login` | 로그인 | 아이디·비밀번호 → 쿠키 발급 |
 | `/` | 운영 채팅 (메인) | 왼쪽: 대화 목록 / 가운데: 채팅 + 확인 카드 / 오른쪽: 실시간 알림. `/` 는 새 대화 |
 | `/conversations/:conversationId` | 운영 채팅 (기존 대화) | `/` 와 같은 화면. 대화 ID 가 주소에 있어 새로고침해도 그 대화로 돌아옴 (25) |
-| `/dashboard` | 현황 | 재고 현황 표, 주문 현황 표(상태 필터), 보류 요약 |
+| `/dashboard` | 현황 | 요약 줄, 재고 현황 표, 주문 현황 표(상태 필터), 보류 요약 |
 | `/policies` | 정책 문서 | 목록, 편집(마크다운), 저장 시 재적재 |
 | `/simulator` | 시뮬레이터 | 주문 N건 생성 버튼 (시연용) |
 
@@ -202,6 +202,7 @@ export async function sendMessage(conversationId: string, text: string, h: ChatH
 ### 5.2 현황(재고)·정책 문서 화면 메모 (29에서 결정)
 
 - **주소**: `/dashboard`(재고 탭, `?tab=orders` 는 주문 탭, 5.4), `/policies?doc={docId}`. 고른 탭·문서가 주소에 있어 새로고침해도 유지.
+- **요약 줄** (`components/dashboard/DashboardSummary.vue`, `fe/design-layout`): 탭 위에 가용 0 품목, 가용 10개 미만, 재고 부족 보류 주문(건·수량), 전체 품목. `DashboardView` 가 `GET /agent/views/stocks`·`stock-short-summary` 를 10초마다(화면이 보일 때만) 조회. 누르면 해당 탭으로. 기준(10개)은 재고 표 색과 같은 `stockLevel.ts`.
 - **재고 탭** (`components/dashboard/StockTab.vue` + `StockTable.vue`): `GET /agent/views/stocks`, "가용 N개 미만만" 필터, 10초마다 자동 갱신(탭이 보일 때만). 가용 0 이하 빨강, 10 미만 노랑.
 - **정책 문서** (`views/PoliciesView.vue`, `components/policy/PolicyList.vue`): 목록·편집·새 문서·삭제. 저장(`PUT`)마다 새 `Idempotency-Key`(UUID), 버튼은 저장 중 잠금. 저장 결과의 조각 수를 안내. 503 `LLM_UNAVAILABLE` 이면 "기존 문서는 그대로" 안내. 입력 검증은 서버와 같게(docId 소문자·숫자·하이픈 1~50자, 제목 200자, 본문 2만 자).
 - **저장 안 한 내용**: 다른 문서·화면으로 옮기거나 새로고침하면 확인을 물음.

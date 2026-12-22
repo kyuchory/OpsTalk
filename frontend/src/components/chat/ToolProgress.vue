@@ -18,14 +18,14 @@ defineProps<{ tools: { name: string; label: string }[] }>()
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 li {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
 }
 .spinner {
   width: 0.75rem;

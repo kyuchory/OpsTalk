@@ -86,10 +86,10 @@ const CARDS: Card[] = [
 .page {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: var(--space-6) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-5);
   font-family: var(--font-sans);
 }
 h1 {
@@ -99,7 +99,7 @@ h1 {
 .slot {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 code {
   font-size: var(--text-xs);

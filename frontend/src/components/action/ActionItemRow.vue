@@ -81,9 +81,9 @@ const inputId = useId()
 .item {
   display: grid;
   grid-template-columns: 1.25rem 1fr;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: start;
-  padding: 0.375rem 0;
+  padding: var(--space-1-5) 0;
   font-size: var(--text-md);
   line-height: 1.45;
 }
@@ -91,7 +91,7 @@ const inputId = useId()
   border-top: 1px solid var(--color-divider);
 }
 .check {
-  margin: 0.2rem 0 0;
+  margin: var(--space-1) 0 0;
   width: 1rem;
   height: 1rem;
 }
@@ -111,7 +111,7 @@ const inputId = useId()
 .body {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-0-5);
   min-width: 0;
 }
 .text {
@@ -134,7 +134,7 @@ label.text {
 }
 .notice {
   align-self: flex-start;
-  padding: 0 0.375rem;
+  padding: 0 var(--space-1-5);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
 }

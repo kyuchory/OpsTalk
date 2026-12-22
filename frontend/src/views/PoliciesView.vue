@@ -323,21 +323,21 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   background: var(--color-bg);
 }
 .empty h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   font-size: var(--text-xl);
 }
 .muted {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-md);
 }
 code {
-  padding: 0 0.25rem;
+  padding: 0 var(--space-1);
   background: var(--color-surface-hover);
   border-radius: var(--radius-sm);
 }
@@ -346,16 +346,16 @@ code {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 .row {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 label {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
@@ -367,7 +367,7 @@ label {
 }
 input,
 textarea {
-  padding: 0.5rem 0.625rem;
+  padding: var(--space-2) var(--space-2-5);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-md);
   font: inherit;
@@ -398,7 +398,7 @@ textarea {
 .actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .meta {
   flex: 1;
@@ -413,7 +413,7 @@ textarea {
   font-size: var(--text-sm);
 }
 button {
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   border: none;
   border-radius: var(--radius-md);
   background: var(--color-primary);
@@ -438,7 +438,7 @@ button:disabled {
 .error,
 .notice {
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   font-size: var(--text-md);
 }
@@ -449,5 +449,12 @@ button:disabled {
 .notice {
   background: var(--color-success-soft);
   color: var(--color-success-text);
+}
+
+/* 좁은 화면: 문서 목록을 줄임 */
+@media (max-width: 1024px) {
+  .body {
+    grid-template-columns: 12rem 1fr;
+  }
 }
 </style>

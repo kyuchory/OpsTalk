@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import type { StockRow } from '@/api/types'
+import { stockLevel as level } from './stockLevel'
 
 /** loaded: 한 번이라도 받아 왔는지 (받기 전에는 "없음" 대신 불러오는 중) */
 defineProps<{ rows: StockRow[]; loaded: boolean }>()
-
-/** 이 개수 미만이면 "부족 임박" 표시 */
-const LOW = 10
 
 const KST = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
@@ -17,12 +15,6 @@ const KST = new Intl.DateTimeFormat('ko-KR', {
   hour12: false,
 })
 const formatTime = (iso: string) => KST.format(new Date(iso))
-
-function level(available: number) {
-  if (available <= 0) return 'out'
-  if (available < LOW) return 'low'
-  return ''
-}
 </script>
 
 <template>
@@ -68,7 +60,7 @@ table {
 }
 th,
 td {
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-divider);
   text-align: left;
 }
@@ -88,7 +80,7 @@ th {
 .available {
   display: inline-block;
   min-width: 2.5rem;
-  padding: 0.0625rem 0.375rem;
+  padding: var(--space-px) var(--space-1-5);
   border-radius: var(--radius-sm);
 }
 .available.low {
@@ -105,8 +97,12 @@ th {
   font-size: var(--text-sm);
 }
 .empty {
-  padding: 1.5rem;
+  padding: var(--space-6);
   text-align: center;
   color: var(--color-text-muted);
+}
+th,
+td {
+  white-space: nowrap;
 }
 </style>

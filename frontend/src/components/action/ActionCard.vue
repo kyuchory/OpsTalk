@@ -163,8 +163,8 @@ function onExpired() {
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 0.875rem;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3-5);
   border: 1px solid var(--color-border);
   border-left: 4px solid var(--color-primary);
   border-radius: var(--radius-md);
@@ -187,7 +187,7 @@ function onExpired() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .type {
   font-size: var(--text-xs);
@@ -201,7 +201,7 @@ function onExpired() {
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
@@ -232,12 +232,12 @@ function onExpired() {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
+  gap: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 .source {
-  padding: 0 0.375rem;
+  padding: 0 var(--space-1-5);
   border-radius: var(--radius-sm);
   background: var(--color-surface-hover);
 }
@@ -254,10 +254,10 @@ function onExpired() {
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 button {
-  padding: 0.3rem 0.9rem;
+  padding: var(--space-1-5) var(--space-3-5);
   border-radius: var(--radius-md);
   font-size: var(--text-md);
   cursor: pointer;

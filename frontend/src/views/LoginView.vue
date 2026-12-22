@@ -104,32 +104,32 @@ async function submit() {
 }
 .card {
   width: 320px;
-  padding: 2rem;
+  padding: var(--space-8);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 h1 {
   margin: 0;
   font-size: var(--text-2xl);
 }
 .subtitle {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-md);
 }
 label {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   font-size: var(--text-md);
   color: var(--color-text);
 }
 input {
-  padding: 0.5rem 0.625rem;
+  padding: var(--space-2) var(--space-2-5);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius-sm);
   font-size: var(--text-lg);
@@ -139,8 +139,8 @@ input:focus {
   outline-offset: -1px;
 }
 button {
-  margin-top: 0.5rem;
-  padding: 0.625rem;
+  margin-top: var(--space-2);
+  padding: var(--space-2-5);
   border: none;
   border-radius: var(--radius-sm);
   background: var(--color-primary);
@@ -159,7 +159,7 @@ button:disabled {
 }
 .notice {
   margin: 0;
-  padding: 0.5rem;
+  padding: var(--space-2);
   background: var(--color-warning-soft);
   border-radius: var(--radius-sm);
   font-size: var(--text-md);

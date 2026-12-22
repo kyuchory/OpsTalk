@@ -31,7 +31,7 @@
 
 출고·취소·재처리 같은 쓰기는 채팅의 확인 카드로만 한다. 현황 탭에는 쓰기 버튼이 없다.
 
-**4. 색·글자 크기·둥글기는 `styles/tokens.css` 변수로 쓴다.**
+**4. 색·글자 크기·둥글기·간격은 `styles/tokens.css` 변수로 쓴다.**
 
 컴포넌트에 hex 를 직접 쓰지 않는다. 글자 색은 흰 배경과 페이지 배경에서 대비 4.5:1 이상으로 정해 두었고, 색을 바꿀 때 한 곳만 고친다 ([14](../../14-code-convention.md) 10장).
 
@@ -67,7 +67,7 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 | [`main.ts`](../../../frontend/src/main.ts) | 앱을 만들고 Pinia·라우터를 등록한다. 쓰는 중에 세션이 만료되면(401) 로그인 화면으로 보내고, 로그인 후 보던 화면으로 돌아오게 한다 |
 | [`App.vue`](../../../frontend/src/App.vue) | `<RouterView />` 하나뿐인 최상위 틀 |
 | [`env.d.ts`](../../../frontend/src/env.d.ts) | Vite 타입과 `.vue` 모듈 선언 |
-| [`styles/tokens.css`](../../../frontend/src/styles/tokens.css) | 디자인 토큰: 글꼴, 글자 크기 6단계, 둥글기, 색(바탕·선·글자·메인·성공·경고·위험) |
+| [`styles/tokens.css`](../../../frontend/src/styles/tokens.css) | 디자인 토큰: 글꼴, 글자 크기 6단계, 간격(4px 단위), 둥글기, 색(바탕·선·글자·메인·성공·경고·위험) |
 | [`styles/base.css`](../../../frontend/src/styles/base.css) | 전역 기본값: 글꼴·글자 색·배경, 키보드 포커스 테두리(`:focus-visible`), 움직임 줄이기 설정 |
 
 ## 2. `router/` — 경로와 로그인 가드
@@ -93,7 +93,7 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 | 파일 | 경로 | 하는 일 |
 |---|---|---|
 | [`ChatView.vue`](../../../frontend/src/views/ChatView.vue) | `/`, `/conversations/:id` | 운영 채팅. 왼쪽 대화 목록, 가운데 메시지·확인 카드, 오른쪽 실시간 알림. 새로고침해도 대화를 복원한다 |
-| [`DashboardView.vue`](../../../frontend/src/views/DashboardView.vue) | `/dashboard` | 현황. 탭마다 컴포넌트를 나눈다 (주문 탭 사람 1, 재고 탭 사람 2) |
+| [`DashboardView.vue`](../../../frontend/src/views/DashboardView.vue) | `/dashboard` | 현황. 맨 위 요약 줄(재고·보류 요약을 10초마다 조회), 그 아래 탭마다 컴포넌트를 나눈다 (주문 탭 사람 1, 재고 탭 사람 2) |
 | [`PoliciesView.vue`](../../../frontend/src/views/PoliciesView.vue) | `/policies` | 정책 문서 목록·편집. 저장하면 서버가 다시 임베딩해 AI 정책 검색에 바로 반영된다 |
 | [`SimulatorView.vue`](../../../frontend/src/views/SimulatorView.vue) | `/simulator` | 시연용. 외부 채널 주문 N건을 간격대로 등록하고 진행 상황을 보여 준다 |
 | [`LoginView.vue`](../../../frontend/src/views/LoginView.vue) | `/login` | 로그인. 세션 만료로 넘어왔으면 안내 문구를 보여 준다 |
@@ -103,7 +103,7 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 
 ## 4. `components/` — 화면 조각
 
-파일 20개이다. 폴더가 곧 기능이며, 기능 7개와 공통(`common/`)으로 나뉜다.
+파일 22개이다. 폴더가 곧 기능이며, 기능 7개와 공통(`common/`)으로 나뉜다.
 
 **서버를 직접 부르는 컴포넌트는 현황 탭 두 개(`OrderTab`, `StockTab`)뿐이다.** 나머지는 props 로 데이터를 받거나 store 를 거친다.
 
@@ -127,7 +127,7 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 | [`ChatInput.vue`](../../../frontend/src/components/chat/ChatInput.vue) | 입력창. 서버 제한(2000자)을 넘지 않게 막는다 |
 | [`ConversationList.vue`](../../../frontend/src/components/chat/ConversationList.vue) | 대화 목록과 새 대화 버튼. 서버 시각(UTC)을 KST 로 보여 준다 |
 
-### 4.3 `dashboard/` — 현황 탭 (6)
+### 4.3 `dashboard/` — 현황 탭 (8)
 
 | 파일 | 담당 | 하는 일 |
 |---|---|---|
@@ -135,6 +135,8 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 | [`OrderTable.vue`](../../../frontend/src/components/dashboard/OrderTable.vue) | 사람 1 | 주문 표 |
 | [`StockShortSummary.vue`](../../../frontend/src/components/dashboard/StockShortSummary.vue) | 사람 1 | 품목별 보류 주문 요약 (주문 탭 위쪽) |
 | [`orderStatus.ts`](../../../frontend/src/components/dashboard/orderStatus.ts) | 사람 1 | 주문 상태 표시 이름. 필터와 표가 같이 쓴다 |
+| [`DashboardSummary.vue`](../../../frontend/src/components/dashboard/DashboardSummary.vue) | 사람 1 | 현황 맨 위 요약 줄: 가용 0 품목, 가용 10개 미만, 재고 부족 보류 주문, 전체 품목. 누르면 해당 탭으로 |
+| [`stockLevel.ts`](../../../frontend/src/components/dashboard/stockLevel.ts) | 사람 1 | 가용 수준(0 이하 빨강, 10 미만 노랑). 재고 표와 요약 줄이 같이 쓴다 |
 | [`StockTab.vue`](../../../frontend/src/components/dashboard/StockTab.vue) | 사람 2 | 재고 탭. readModel 재고 현황을 가용 수량 기준(`below`)으로 거른다 |
 | [`StockTable.vue`](../../../frontend/src/components/dashboard/StockTable.vue) | 사람 2 | 재고 표 |
 

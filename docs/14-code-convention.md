@@ -410,7 +410,7 @@ class OrderTest {
 | API 호출 | 컴포넌트에서 axios를 직접 쓰지 않고 `api/{대상}.ts` 함수를 거침 |
 | 상태 | Pinia setup store, 이름 `use{대상}Store` (`useChatStore`), 파일 `stores/{대상}.ts` |
 | 스타일 | `<style scoped>`. 전역 스타일은 `src/styles/`에만 |
-| 색·글자 크기·둥글기 | hex·rem 을 직접 쓰지 않고 [`styles/tokens.css`](../frontend/src/styles/tokens.css) 변수(`var(--color-text-muted)`, `var(--text-sm)`)를 씀. 글자 색은 대비 4.5:1 이상, 입력칸 테두리는 3:1 이상 |
+| 색·글자 크기·둥글기·간격 | hex·rem 을 직접 쓰지 않고 [`styles/tokens.css`](../frontend/src/styles/tokens.css) 변수(`var(--color-text-muted)`, `var(--text-sm)`, `var(--space-3)`)를 씀. 글자 색은 대비 4.5:1 이상, 입력칸 테두리는 3:1 이상 |
 | 아이콘 | 글자 기호(✓ ✕ ⚠) 대신 `components/common/AppIcon.vue` SVG. 꾸밈용은 `aria-hidden` |
 | 이름 | 변수·함수 camelCase, 컴포넌트 PascalCase, 상수 UPPER_SNAKE_CASE, 이벤트 핸들러 `on{동작}` (`onConfirm`) |
 | 화면 문구 | 한국어. 서버 에러는 응답의 `message`를 그대로 보여 줌 |

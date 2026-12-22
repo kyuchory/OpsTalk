@@ -30,9 +30,9 @@ const time = computed(() => TIME_FORMAT.format(new Date(props.notification.creat
 .item {
   display: grid;
   grid-template-columns: 1rem 1fr auto;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: baseline;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   border-left: 3px solid transparent;
   font-size: var(--text-md);
   line-height: 1.4;

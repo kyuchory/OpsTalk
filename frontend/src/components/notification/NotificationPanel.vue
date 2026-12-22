@@ -44,7 +44,7 @@ onUnmounted(() => store.stop())
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem;
+  padding: var(--space-3);
   border-bottom: 1px solid var(--color-divider);
 }
 h2 {
@@ -60,7 +60,7 @@ h2 {
   display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
-  margin-right: 0.35rem;
+  margin-right: var(--space-1-5);
   border-radius: 50%;
   background: var(--color-border-strong);
 }
@@ -81,7 +81,7 @@ h2 {
 .empty,
 .error {
   margin: 0;
-  padding: 1rem 0.75rem;
+  padding: var(--space-4) var(--space-3);
   font-size: var(--text-md);
   color: var(--color-text-muted);
 }

@@ -73,7 +73,7 @@ table {
 }
 th,
 td {
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-divider);
   text-align: left;
 }
@@ -91,8 +91,8 @@ th {
   font-family: var(--font-mono);
 }
 .priority {
-  margin-left: 0.25rem;
-  padding: 0.0625rem 0.375rem;
+  margin-left: var(--space-1);
+  padding: var(--space-px) var(--space-1-5);
   border-radius: var(--radius-sm);
   background: var(--color-primary-soft);
   color: var(--color-primary-strong);
@@ -100,7 +100,7 @@ th {
 }
 .status {
   display: inline-block;
-  padding: 0.0625rem 0.5rem;
+  padding: var(--space-px) var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-surface-hover);
   color: var(--color-text-secondary);
@@ -123,7 +123,7 @@ th {
   color: var(--color-danger-text);
 }
 .reason {
-  margin-left: 0.375rem;
+  margin-left: var(--space-1-5);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
@@ -133,8 +133,12 @@ th {
   white-space: nowrap;
 }
 .empty {
-  padding: 1.5rem;
+  padding: var(--space-6);
   text-align: center;
   color: var(--color-text-muted);
+}
+th,
+td {
+  white-space: nowrap;
 }
 </style>
