@@ -195,9 +195,9 @@ onUnmounted(() => clearInterval(timer))
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: system-ui, sans-serif;
-  color: #212529;
-  background: #f5f6f8;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 .content {
   width: 100%;
@@ -211,23 +211,23 @@ onUnmounted(() => clearInterval(timer))
 }
 .card {
   padding: 1.25rem;
-  background: #fff;
-  border: 1px solid #dde1e6;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
 }
 h2 small {
-  color: #868e96;
+  color: var(--color-text-muted);
   font-weight: normal;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 .muted {
   margin: 0;
-  color: #5f6b7a;
-  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
 }
 .form {
   margin-top: 1rem;
@@ -244,52 +244,52 @@ label {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.8125rem;
-  color: #495057;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
 }
 input {
   padding: 0.5rem 0.625rem;
-  border: 1px solid #c4cad1;
-  border-radius: 6px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--text-lg);
 }
 .row input {
   width: 7rem;
 }
 .estimate {
   margin: 0 0 0.5rem;
-  color: #868e96;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 fieldset {
   margin: 0;
   padding: 0.75rem 1rem;
-  border: 1px solid #dde1e6;
-  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
 }
 legend {
   padding: 0 0.25rem;
-  font-size: 0.8125rem;
-  color: #495057;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
 }
 .check {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.875rem;
-  color: #212529;
+  font-size: var(--text-md);
+  color: var(--color-text);
 }
 .sku {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .avail {
   margin-left: auto;
-  color: #868e96;
-  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 .extra {
   margin-top: 0.375rem;
@@ -303,8 +303,8 @@ legend {
 .invalid,
 .error,
 .error-inline {
-  color: #c92a2a;
-  font-size: 0.875rem;
+  color: var(--color-danger-text);
+  font-size: var(--text-md);
 }
 .error {
   margin: 0;
@@ -312,14 +312,14 @@ legend {
 button {
   padding: 0.625rem 1.25rem;
   border: none;
-  border-radius: 6px;
-  background: #3b6fd8;
-  color: #fff;
-  font-size: 0.9375rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-lg);
   cursor: pointer;
 }
 button:disabled {
-  background: #9db3e3;
+  background: var(--color-primary-disabled);
   cursor: default;
 }
 .bursts {
@@ -336,36 +336,36 @@ button:disabled {
   gap: 0.75rem;
 }
 .id {
-  font-family: ui-monospace, monospace;
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
 }
 .status {
   margin-left: auto;
-  font-size: 0.8125rem;
-  color: #1c4fb8;
+  font-size: var(--text-sm);
+  color: var(--color-primary-strong);
 }
 .status.done {
-  color: #2b8a3e;
+  color: var(--color-success-text);
 }
 .bar {
   margin: 0.375rem 0;
   height: 0.5rem;
   display: flex;
-  background: #e9ecef;
-  border-radius: 999px;
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 .bar .sent {
-  background: #40c057;
+  background: var(--color-success);
   transition: width 0.3s;
 }
 .bar .failed {
-  background: #fa5252;
+  background: var(--color-danger);
   transition: width 0.3s;
 }
 .numbers {
   margin: 0;
-  font-size: 0.8125rem;
-  color: #495057;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
 }
 </style>

@@ -90,11 +90,11 @@ const CARDS: Card[] = [
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 h1 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
 }
 .slot {
   display: flex;
@@ -102,7 +102,7 @@ h1 {
   gap: 0.25rem;
 }
 code {
-  font-size: 0.75rem;
-  color: #5f6b76;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import type { ActionItem, Notification } from '@/api/types'
+import AppIcon from '@/components/common/AppIcon.vue'
 
 // 확인 카드 항목 한 줄. 제안 중이면 체크박스, 실행 후면 ✓ / ✕ + 실패 사유 + 알림 결과 (docs/10 7장)
 const props = defineProps<{
@@ -15,7 +16,7 @@ const props = defineProps<{
 }>()
 const checked = defineModel<boolean>('checked', { default: false })
 
-const MARKS = { DONE: '✓', FAILED: '✕', SKIPPED: '–', WAITING: '' } as const
+const MARKS = { DONE: 'check', FAILED: 'x', SKIPPED: 'minus', WAITING: null } as const
 
 /** 알림 종류 → 항목 옆 짧은 결과 (06 5장 eventType 표) */
 const NOTICE_LABELS: Record<string, string> = {
@@ -42,7 +43,9 @@ const inputId = useId()
       class="check"
       :disabled="disabled"
     />
-    <span v-else class="mark" aria-hidden="true">{{ MARKS[item.status] }}</span>
+    <span v-else class="mark"
+      ><AppIcon v-if="MARKS[item.status]" :name="MARKS[item.status]!"
+    /></span>
 
     <div class="body">
       <component
@@ -54,7 +57,7 @@ const inputId = useId()
       </component>
       <span v-if="!selectable && item.status === 'SKIPPED'" class="sub">제외함</span>
       <span v-if="item.warning && (selectable || item.status === 'WAITING')" class="warning">
-        ⚠ {{ item.warning }}
+        <AppIcon name="alert" /> {{ item.warning }}
       </span>
       <span v-if="item.status === 'FAILED'" class="failure" role="alert">
         {{ item.errorMessage ?? '실행하지 못했습니다.' }}
@@ -81,11 +84,11 @@ const inputId = useId()
   gap: 0.5rem;
   align-items: start;
   padding: 0.375rem 0;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 .item + .item {
-  border-top: 1px solid #eef0f2;
+  border-top: 1px solid var(--color-divider);
 }
 .check {
   margin: 0.2rem 0 0;
@@ -97,13 +100,13 @@ const inputId = useId()
   font-weight: 700;
 }
 .done .mark {
-  color: #2e9e5b;
+  color: var(--color-success-text);
 }
 .failed .mark {
-  color: #c92a2a;
+  color: var(--color-danger-text);
 }
 .skipped {
-  color: #8a939c;
+  color: var(--color-text-muted);
 }
 .body {
   display: flex;
@@ -118,33 +121,33 @@ label.text {
   cursor: pointer;
 }
 .sub {
-  color: #8a939c;
-  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
 .warning {
-  color: #a86400;
-  font-size: 0.8125rem;
+  color: var(--color-warning-text);
+  font-size: var(--text-sm);
 }
 .failure {
-  color: #c92a2a;
-  font-size: 0.8125rem;
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
 }
 .notice {
   align-self: flex-start;
   padding: 0 0.375rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
 }
 .notice.success {
-  background: #e6f4ec;
-  color: #1f7a45;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 .notice.info {
-  background: #e8effb;
-  color: #2f5fb3;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
 }
 .notice.warn {
-  background: #fff3dd;
-  color: #a86400;
+  background: var(--color-warning-surface);
+  color: var(--color-warning-text);
 }
 </style>

@@ -110,8 +110,8 @@ function onCreate() {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: system-ui, sans-serif;
-  color: #212529;
+  font-family: var(--font-sans);
+  color: var(--color-text);
 }
 .body {
   flex: 1;
@@ -120,26 +120,26 @@ function onCreate() {
   grid-template-columns: 15rem 1fr 20rem;
 }
 .side {
-  border-right: 1px solid #dde1e6;
-  background: #f8f9fa;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
 }
 .chat {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #f5f6f8;
+  background: var(--color-bg);
 }
 .notifications {
   min-height: 0;
-  border-left: 1px solid #dde1e6;
-  background: #fff;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 .banner {
   margin: 0;
   padding: 0.5rem 1rem;
-  background: #fff5f5;
-  color: #c92a2a;
-  font-size: 0.875rem;
+  background: var(--color-danger-surface);
+  color: var(--color-danger-text);
+  font-size: var(--text-md);
 }
 .center {
   flex: 1;
@@ -153,12 +153,12 @@ function onCreate() {
 }
 .intro h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 .muted {
   margin: 0;
-  color: #5f6b7a;
-  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
 }
 .examples {
   margin-top: 0.75rem;
@@ -170,14 +170,14 @@ function onCreate() {
 }
 .examples button {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #c4cad1;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 0.8125rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 .examples button:hover {
-  border-color: #3b6fd8;
-  color: #3b6fd8;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 </style>

@@ -51,9 +51,9 @@ function select(id: TabId) {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: system-ui, sans-serif;
-  color: #212529;
-  background: #f5f6f8;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 .content {
   width: 100%;
@@ -68,20 +68,20 @@ function select(id: TabId) {
 .tabs {
   display: flex;
   gap: 0.25rem;
-  border-bottom: 1px solid #dde1e6;
+  border-bottom: 1px solid var(--color-border);
 }
 .tabs button {
   padding: 0.5rem 1rem;
   border: none;
   border-bottom: 2px solid transparent;
   background: none;
-  font-size: 0.9375rem;
-  color: #5f6b7a;
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
   cursor: pointer;
 }
 .tabs button.active {
-  border-bottom-color: #3b6fd8;
-  color: #1c4fb8;
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-weight: 600;
 }
 </style>

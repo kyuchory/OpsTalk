@@ -36,10 +36,10 @@ const emit = defineEmits<{ select: [docId: string]; create: [] }>()
 }
 .new {
   padding: 0.5rem;
-  border: 1px solid #c4cad1;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 0.875rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-md);
   cursor: pointer;
 }
 ul {
@@ -54,7 +54,7 @@ ul {
   width: 100%;
   padding: 0.5rem 0.625rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -63,24 +63,24 @@ ul {
   gap: 0.125rem;
 }
 .item:hover {
-  background: #eceff3;
+  background: var(--color-surface-hover);
 }
 .item.active {
-  background: #e3ebfb;
+  background: var(--color-primary-soft);
 }
 .title {
-  font-size: 0.875rem;
-  color: #212529;
+  font-size: var(--text-md);
+  color: var(--color-text);
 }
 .meta {
-  font-size: 0.75rem;
-  color: #868e96;
-  font-family: ui-monospace, monospace;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
 }
 .empty {
   margin: 0.5rem 0;
-  font-size: 0.8125rem;
-  color: #868e96;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
   text-align: center;
 }
 </style>

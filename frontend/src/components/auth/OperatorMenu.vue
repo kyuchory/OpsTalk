@@ -39,13 +39,13 @@ async function logout() {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 button {
   padding: 0.25rem 0.75rem;
-  border: 1px solid #c4cad1;
-  border-radius: 4px;
-  background: #fff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   cursor: pointer;
 }
 </style>

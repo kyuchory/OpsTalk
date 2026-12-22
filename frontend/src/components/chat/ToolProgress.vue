@@ -19,8 +19,8 @@ defineProps<{ tools: { name: string; label: string }[] }>()
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.8125rem;
-  color: #5f6b7a;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 li {
   display: flex;
@@ -30,8 +30,8 @@ li {
 .spinner {
   width: 0.75rem;
   height: 0.75rem;
-  border: 2px solid #c4cad1;
-  border-top-color: #3b6fd8;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
