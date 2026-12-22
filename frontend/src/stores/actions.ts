@@ -40,6 +40,14 @@ const GIVE_UP_ON: ApiError['code'][] = ['ACTION_NOT_FOUND', 'FORBIDDEN', 'UNAUTH
 /** 다른 곳에서 실행 중인 카드(EXECUTING)를 다시 확인하는 간격 */
 const POLL_MS = 2000
 
+/**
+ * 실행 뒤 결과 알림이 안 오면 목록 API 로 다시 받는 시점(ms). 보통 1~2초 안에 오므로 5초부터 봄.
+ * 실시간 전송이 끊긴 사이 늦게 커밋된 알림을 보완 (트러블슈팅 12 "남은 것")
+ */
+const NOTICE_CHECKS_MS = [5000, 15000]
+/** 최종 결과가 아닌 알림. 이것만 왔으면 아직 기다리는 중 */
+const INTERIM_EVENTS = ['OrderRetryRequested']
+
 /** 확정/보류 결과를 알림으로 받는 작업 (resultRef = 주문 ID). RECEIVE 의 resultRef 는 입고 ID */
 const ORDER_ACTIONS: ActionCard['actionType'][] = ['ORDER', 'RETRY', 'SHIP', 'CANCEL']
 
@@ -54,6 +62,7 @@ export const useActionsStore = defineStore('actions', () => {
   /** actionId → 마지막으로 받은 서버 카드 객체 (같은 객체면 덮지 않음) */
   const sources = new Map<string, ActionCard>()
   const pollTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  const noticeTimers = new Set<ReturnType<typeof setTimeout>>()
 
   /** 카드를 등록하거나, 서버에서 새로 받은 카드면 덮어씀. 화면은 이 결과를 그림 */
   function track(card: ActionCard): CardState {
@@ -168,6 +177,7 @@ export const useActionsStore = defineStore('actions', () => {
         state.card.status = result
       } else {
         apply(state.card, result)
+        watchNotices(actionId)
         return result.followUp ?? null
       }
     } catch (e) {
@@ -187,6 +197,39 @@ export const useActionsStore = defineStore('actions', () => {
     state.error = e.message
     if (RELOAD_ON.includes(e.code)) {
       await reload(state.card.actionId)
+    }
+  }
+
+  /** 결과 알림이 아직 안 온(또는 중간 알림만 온) 항목. 다시 받을 기준 id 의 최솟값, 없으면 null */
+  function waitingSince(state: CardState): number | null {
+    if (!ORDER_ACTIONS.includes(state.card.actionType)) {
+      return null
+    }
+    const waiting = state.card.items.filter((item) => {
+      if (item.status !== 'DONE') {
+        return false
+      }
+      const notice = noticeFor(state, item)
+      return !notice || INTERIM_EVENTS.includes(notice.eventType)
+    })
+    if (waiting.length === 0) {
+      return null
+    }
+    return Math.min(...waiting.map((item) => state.noticeAfter[item.itemNo] ?? 0))
+  }
+
+  /** 실행 뒤 정해진 시점마다 결과 알림이 다 왔는지 보고, 덜 왔으면 목록 API 로 보완 */
+  function watchNotices(actionId: string) {
+    for (const delay of NOTICE_CHECKS_MS) {
+      const timer = setTimeout(() => {
+        noticeTimers.delete(timer)
+        const state = cards.value[actionId]
+        const since = state ? waitingSince(state) : null
+        if (since !== null) {
+          void useNotificationsStore().refreshFrom(since)
+        }
+      }, delay)
+      noticeTimers.add(timer)
     }
   }
 
@@ -213,6 +256,8 @@ export const useActionsStore = defineStore('actions', () => {
   function reset() {
     pollTimers.forEach((timer) => clearTimeout(timer))
     pollTimers.clear()
+    noticeTimers.forEach((timer) => clearTimeout(timer))
+    noticeTimers.clear()
     sources.clear()
     cards.value = {}
   }

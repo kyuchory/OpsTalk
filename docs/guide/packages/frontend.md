@@ -1,8 +1,8 @@
 # frontend 폴더
 
-> 프론트엔드의 폴더 7개와 파일 44개가 각각 무슨 일을 하는지 정리한 문서이다. 파일을 열었을 때 찾아보는 사전 역할을 하며, 흐름과 규칙은 [프론트엔드 안내서](../services/frontend.md)가 맡는다.
+> 프론트엔드의 폴더 7개와 파일 49개가 각각 무슨 일을 하는지 정리한 문서이다. 파일을 열었을 때 찾아보는 사전 역할을 하며, 흐름과 규칙은 [프론트엔드 안내서](../services/frontend.md)가 맡는다.
 >
-> 경로 기준: `frontend/src/` · 파일 44개(`.ts`·`.vue`) · 담당 사람 1·2 (화면별 분담의 원본은 [10 1장](../../10-frontend.md)이다)
+> 경로 기준: `frontend/src/` · 파일 49개(`.ts`·`.vue`) · 담당 사람 1·2 (화면별 분담의 원본은 [10 1장](../../10-frontend.md)이다)
 
 ## 0. 한눈에 보기
 
@@ -169,9 +169,9 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 
 | 파일 | 담는 상태 | 주요 동작 |
 |---|---|---|
-| [`chat.ts`](../../../frontend/src/stores/chat.ts) | 대화 목록, 현재 대화의 메시지 (서버 기록 + 스트리밍 중 상태) | `send`·`retry`, 대화 열기·새 대화. 답변 스트림은 `sse/chatStream` 으로 받는다 |
-| [`actions.ts`](../../../frontend/src/stores/actions.ts) | 확인 카드의 화면 상태 | `confirm`·`reject`·`retryFailed`·`expire`. 실행 중이면 결과가 나올 때까지 다시 조회한다 |
-| [`notifications.ts`](../../../frontend/src/stores/notifications.ts) | 실시간 알림 (최근 200개) | `start` 로 목록을 받고 스트림을 연결한다. 끊기면 `catchUp` 후 5초 뒤 다시 연결한다 |
+| [`chat.ts`](../../../frontend/src/stores/chat.ts) | 대화 목록, 현재 대화의 메시지 (서버 기록 + 스트리밍 중 상태) | `send`·`retry`, 대화 열기·새 대화. 답변 스트림은 `sse/chatStream` 으로 받고, 글자는 `utils/smoothText` 로 고르게 붙인다. 답변이 끝나도 메시지 `key` 는 바꾸지 않는다(바꾸면 말풍선·카드가 다시 그려져 깜빡임) |
+| [`actions.ts`](../../../frontend/src/stores/actions.ts) | 확인 카드의 화면 상태 | `confirm`·`reject`·`retryFailed`·`expire`. 실행 중이면 결과가 나올 때까지 다시 조회한다. 실행 5초·15초 뒤 결과 알림이 덜 온 항목이 있으면 알림 목록을 다시 받는다 |
+| [`notifications.ts`](../../../frontend/src/stores/notifications.ts) | 실시간 알림 (최근 200개) | `start` 로 목록을 받고 스트림을 연결한다. 끊기면 `catchUp` 후 5초 뒤 다시 연결한다. `refreshFrom(afterId)` 는 빠진 알림 보완용 |
 | [`auth.ts`](../../../frontend/src/stores/auth.ts) | 로그인한 운영자 | 새로고침해도 쿠키가 살아 있으면 `/api/auth/me` 로 다시 채운다 |
 
 **확인 카드와 결과 알림은 두 store 가 이어 준다.** `actions.ts` 의 `noticeFor` 가 `notifications.ts` 의 `latestForOrder` 로 주문별 결과 알림을 찾아 카드 항목에 붙인다. 자세한 기준점(`noticeAfter`)은 [프론트엔드 안내서 3장](../services/frontend.md)에 있다.
@@ -207,11 +207,12 @@ router ─▶ views ─▶ components ─▶ stores ─▶ sse ─▶ api
 
 ## 8. `utils/`
 
-파일 1개이다.
+파일 2개이다.
 
 | 파일 | 하는 일 |
 |---|---|
 | [`id.ts`](../../../frontend/src/utils/id.ts) | UUID v4. 멱등성 키와 `clientMessageId` 에 쓴다 |
+| [`smoothText.ts`](../../../frontend/src/utils/smoothText.ts) | 몰려 오는 답변 토큰을 쌓아 두고 화면 갱신마다 나눠 붙인다(밀린 글자의 1/6씩). 움직임 줄이기·가려진 탭이면 바로 붙인다 |
 
 ## 더 보기
 
