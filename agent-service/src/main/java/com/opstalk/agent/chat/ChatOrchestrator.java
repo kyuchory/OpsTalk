@@ -68,7 +68,10 @@ public class ChatOrchestrator {
         this.systemPrompt = systemPrompt;
         this.conversations = conversations;
         this.properties = properties;
-        this.tools = List.of(ToolCallbacks.from(tools.toArray()));
+        this.tools =
+                java.util.Arrays.stream(ToolCallbacks.from(tools.toArray()))
+                        .<ToolCallback>map(LoggingToolCallback::new)
+                        .toList();
     }
 
     /** 대화 확인, 최근 기록 로드, 질문 저장. 남의 대화면 404, 같은 clientMessageId 면 409 */
