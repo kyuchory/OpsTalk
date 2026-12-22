@@ -44,7 +44,7 @@
 | 패키지 | 파일 | 하는 일 | 하지 않는 일 |
 |---|---:|---|---|
 | `api` | 11 | HTTP 입구: 대화, 확인 카드, 정책 문서, 현황 조회 | 업무 판단 |
-| `chat` | 6 | 채팅 한 바퀴: 기록 → LLM 스트리밍 → SSE → 저장 | 도구 구현 |
+| `chat` | 7 | 채팅 한 바퀴: 기록 → LLM 스트리밍 → SSE → 저장 | 도구 구현 |
 | `tools` | 7 | LLM 이 부르는 도구 14개 (조회 8 · 정책 검색 1 · 제안 5) | 쓰기 실행 |
 | `action` | 27 | 확인 카드: 제안 저장, 확인 3단계, 후속 제안, 정리 스케줄러 | `chat` 참조 |
 | `conversation` | 9 | 대화·메시지 저장 | LLM 호출 |
@@ -88,7 +88,7 @@
 
 ## 2. `chat/` — 채팅 한 바퀴
 
-파일 6개이다.
+파일 7개이다.
 
 | 파일 | 종류 | 하는 일 |
 |---|---|---|
@@ -96,6 +96,7 @@
 | [`ChatStreamSink`](../../../agent-service/src/main/java/com/opstalk/agent/chat/ChatStreamSink.java) | interface | 한 채팅 요청의 SSE 출력 계약: `token`, `toolStart`·`toolEnd`, `action`(확인 카드), `done`, `error`. 사람 1·2 의 경계이다 ([08 11장](../../08-agent-ai.md)) |
 | [`SseChatStreamSink`](../../../agent-service/src/main/java/com/opstalk/agent/chat/SseChatStreamSink.java) | class | 위 계약의 `SseEmitter` 구현 |
 | [`ChatTurn`](../../../agent-service/src/main/java/com/opstalk/agent/chat/ChatTurn.java) | record | 질문 한 번의 처리 단위: 대화 ID, 운영자, traceId, 질문, 이전 기록, 저장된 질문 ID |
+| [`LoggingToolCallback`](../../../agent-service/src/main/java/com/opstalk/agent/chat/LoggingToolCallback.java) | class | 도구 호출마다 이름과 인자를 로그로 남긴다 (`도구 호출 tool=… input=…`). 모델이 무엇을 넣었는지 확인하려는 것 |
 | [`SystemPromptProvider`](../../../agent-service/src/main/java/com/opstalk/agent/chat/SystemPromptProvider.java) | Component | `prompts/system-prompt.txt` 를 시작할 때 한 번 읽는다 |
 | [`ToolContextKeys`](../../../agent-service/src/main/java/com/opstalk/agent/chat/ToolContextKeys.java) | class | `ToolContext` 키 이름 `sink`, `conversationId`, `operatorId`, `traceId`. 오케스트레이터가 넣고 도구가 꺼낸다 |
 

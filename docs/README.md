@@ -85,7 +85,7 @@ docs/
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
-| v1.8.0 | 2026-12-22 | AI 고도화 3단계(`feat/agent-eval`). 업무 대화 실행기 `ai-eval/chat_eval.py`(`run.sh chat`, 로컬 compose·reset-demo 사용, 도구·카드 기계 채점 + LLM 심판). 시스템 프롬프트 2·3항 수정, 7항 추가(카드 없이 "진행할까요?" 금지, 조회 먼저 되묻기 나중, 판단 질문은 조회 + 정책). `ai-eval.md` 5장: 통과율 84.3% → 93.5%, 작업 요청·카드 100%. 08 5장. |
+| v1.8.0 | 2026-12-22 | AI 고도화 3단계(`feat/agent-eval`). 업무 대화 실행기 `ai-eval/chat_eval.py`(`run.sh chat`, 로컬 compose·reset-demo 사용, 도구·카드 기계 채점 + LLM 심판, 연결 끊김은 재시도). 시스템 프롬프트 2·3·5항 수정, 7·9항 추가. 실사용 오답(이름으로 물으면 보류 주문 "없다") 수정: 주문 조회 품목 칸이 이름도 받음, 도구 호출 로그(`LoggingToolCallback`), 평가 문항 G7~G9. `ai-eval.md` 5장: 기존 36문항 84.3% → 93.5%, 39문항 94.0%, 작업 요청·카드 100%. 08 5장, guide agent 패키지. |
 | v1.7.0 | 2026-12-22 | AI 고도화 2단계(`feat/rag-hybrid-search`). 정책 검색을 하이브리드(임베딩 + BM25, RRF) + LLM 재순위로 바꿈(`agent.policy.search-mode`, 기본 `HYBRID_RERANK`, 실패 시 하이브리드). `ai-eval.md` 4장: 1위 정답률 57% → 95~98%, 검색 평균 0.45초 → 1.8초. 08 9.3·9.5, guide agent 서비스·패키지, 12. |
 | v1.6.0 | 2026-12-22 | AI 평가 1단계(`test/rag-eval`). `ai-eval/` 평가 세트 2개(RAG 검색 48, 업무 대화 36)와 실행기(`:agent-service:aiEval`, 평소 빌드 제외), `ai-eval.md` 추가: 정책 검색 기준선 1위 57% · 4개 안 76% · MRR 0.736, 숫자·조건·구어체가 약함, 기준 0.35 만으로는 무관 질문과 못 가름. 12 AI 고도화 계획. |
 | v1.5.0 | 2026-12-21 | outbox 릴레이 개선(`feat/outbox-relay-drain`): 가득 찬 배치는 쉬지 않고 이어 보냄(`OutboxRelay.drain()`, 한 주기 최대 `max-drain` 5초). performance.md 5장(개선 후 L2: 초당 60 → 150건, 다음 병목은 리스너 1스레드), L2 중단 기준에 Saga p95 10초. 07 8.1·8.2, 패키지 안내서 common, 15 7장, 루트 README 검증, 트러블슈팅 10. |
