@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import { getStocks } from '@/api/views'
 import type { ApiError, StockRow } from '@/api/types'
 import StockTable from './StockTable.vue'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 현황 > 재고 탭 (사람 2, 29). 주문 탭은 사람 1의 27
 /** 자동 새로고침 간격. readModel 은 원본보다 0.5~2초 늦음 (06 6장) */
@@ -79,7 +80,7 @@ onUnmounted(() => clearInterval(timer))
       <button type="button" class="plain" :disabled="loading" @click="load">새로고침</button>
     </form>
 
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <StatusNote v-if="error" kind="error">{{ error }}</StatusNote>
     <div class="scroll">
       <StockTable :rows="rows" :loaded="loadedAt !== null" />
     </div>
@@ -139,10 +140,5 @@ button:disabled {
 .meta {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-.error {
-  margin: 0;
-  color: var(--color-danger-text);
-  font-size: var(--text-md);
 }
 </style>

@@ -4,6 +4,7 @@ import * as simulatorApi from '@/api/simulator'
 import { getStocks } from '@/api/views'
 import type { ApiError, BurstProgress, StockRow } from '@/api/types'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 시뮬레이터 (10 문서 1장, 시연용): 외부 채널 주문 N건을 간격대로 등록. 재고가 모자라면 주문은 보류(STOCK_SHORT)
 /** 서버 검증과 같게 (06 7장) */
@@ -109,7 +110,7 @@ onUnmounted(() => clearInterval(timer))
 <template>
   <div class="page">
     <AppHeader />
-    <main class="content">
+    <main id="main" tabindex="-1" class="content">
       <section class="card">
         <h2>주문 몰아 넣기 <small>(시연용 외부 채널)</small></h2>
         <p class="muted">
@@ -151,7 +152,7 @@ onUnmounted(() => clearInterval(timer))
               {{ starting ? '시작하는 중…' : `주문 ${form.count}건 보내기` }}
             </button>
           </div>
-          <p v-if="error" class="error" role="alert">{{ error }}</p>
+          <StatusNote v-if="error" kind="error">{{ error }}</StatusNote>
         </form>
       </section>
 
@@ -192,7 +193,7 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans);
@@ -301,13 +302,9 @@ legend {
   gap: var(--space-4);
 }
 .invalid,
-.error,
 .error-inline {
   color: var(--color-danger-text);
   font-size: var(--text-md);
-}
-.error {
-  margin: 0;
 }
 button {
   padding: var(--space-2-5) var(--space-5);

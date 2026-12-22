@@ -4,6 +4,7 @@ import type { ActionCard, ActionItem, ActionStatus, ActionType, FollowUp } from 
 import { useActionsStore } from '@/stores/actions'
 import ActionItemRow from './ActionItemRow.vue'
 import ExpiryTimer from './ExpiryTimer.vue'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 확인 카드 (docs/10 7장, 컴포넌트 계약은 8장). 채팅 화면(사람 2)이 메시지의 카드를 넘겨 줌
 const props = defineProps<{ card: ActionCard }>()
@@ -132,7 +133,7 @@ function onExpired() {
       </span>
     </p>
 
-    <p v-if="state.error" class="error" role="alert">{{ state.error }}</p>
+    <StatusNote v-if="state.error" kind="error">{{ state.error }}</StatusNote>
     <p
       v-if="
         (status === 'DONE' || status === 'PARTIAL') && ASYNC_RESULT.includes(current.actionType)
@@ -192,7 +193,7 @@ function onExpired() {
 .type {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
 }
 .closed .type,
 .closed :deep(.warning) {
@@ -240,11 +241,6 @@ function onExpired() {
   padding: 0 var(--space-1-5);
   border-radius: var(--radius-sm);
   background: var(--color-surface-hover);
-}
-.error {
-  margin: 0;
-  color: var(--color-danger-text);
-  font-size: var(--text-sm);
 }
 .hint {
   margin: 0;

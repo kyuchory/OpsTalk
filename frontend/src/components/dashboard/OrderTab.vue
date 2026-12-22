@@ -11,6 +11,7 @@ import type {
 import OrderTable from './OrderTable.vue'
 import StockShortSummary from './StockShortSummary.vue'
 import { ORDER_STATUS_LABELS, ORDER_STATUSES } from './orderStatus'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 현황 > 주문 탭 (사람 1, 27). 조회 전용: 출고·취소·재처리는 채팅의 확인 카드로만
 /** 자동 새로고침 간격. 재고 탭과 같음 */
@@ -148,7 +149,7 @@ onUnmounted(() => {
 
 <template>
   <section class="tab">
-    <p v-if="summaryError" class="error" role="alert">보류 요약: {{ summaryError }}</p>
+    <StatusNote v-if="summaryError" kind="error">보류 요약: {{ summaryError }}</StatusNote>
     <StockShortSummary
       v-if="summaryLoaded || !summaryError"
       :rows="summary"
@@ -182,7 +183,7 @@ onUnmounted(() => {
       <button type="button" class="plain" :disabled="loading" @click="load">새로고침</button>
     </form>
 
-    <p v-if="ordersError" class="error" role="alert">{{ ordersError }}</p>
+    <StatusNote v-if="ordersError" kind="error">{{ ordersError }}</StatusNote>
     <div v-if="ordersLoaded || !ordersError" class="scroll">
       <OrderTable :rows="orders" :loaded="ordersLoaded" />
     </div>
@@ -256,11 +257,6 @@ button:disabled {
 .meta {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-}
-.error {
-  margin: 0;
-  color: var(--color-danger-text);
-  font-size: var(--text-md);
 }
 .pager {
   display: flex;

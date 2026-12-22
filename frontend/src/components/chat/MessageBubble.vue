@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import ActionCard from '@/components/action/ActionCard.vue'
 import { useChatStore, type UiMessage } from '@/stores/chat'
 import ToolProgress from './ToolProgress.vue'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 const props = defineProps<{ message: UiMessage }>()
 const emit = defineEmits<{ retry: [message: UiMessage] }>()
@@ -36,7 +37,7 @@ const waiting = computed(
         @follow-up="(text, card) => chat.appendAssistant(text, card)"
       />
 
-      <p v-if="message.error" class="error" role="alert">{{ message.error }}</p>
+      <StatusNote v-if="message.error" kind="error">{{ message.error }}</StatusNote>
     </div>
     <button v-if="message.retry" type="button" class="retry" @click="emit('retry', message)">
       다시 보내기
@@ -107,13 +108,8 @@ const waiting = computed(
     opacity: 1;
   }
 }
-.error {
-  margin: 0;
-  color: var(--color-danger-text);
-  font-size: var(--text-md);
-}
 .retry {
-  padding: var(--space-0-5) var(--space-2-5);
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
