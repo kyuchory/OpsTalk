@@ -80,7 +80,7 @@ const inputId = useId()
 <style scoped>
 .item {
   display: grid;
-  grid-template-columns: 1.25rem 1fr;
+  grid-template-columns: 1.5rem 1fr;
   gap: var(--space-2);
   align-items: start;
   padding: var(--space-1-5) 0;
@@ -91,9 +91,7 @@ const inputId = useId()
   border-top: 1px solid var(--color-divider);
 }
 .check {
-  margin: var(--space-1) 0 0;
-  width: 1rem;
-  height: 1rem;
+  margin: var(--space-0-5) 0 0;
 }
 .mark {
   text-align: center;

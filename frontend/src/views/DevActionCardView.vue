@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ActionCard from '@/components/action/ActionCard.vue'
 import type { ActionCard as Card, ActionItem } from '@/api/types'
+import StatusNote from '@/components/common/StatusNote.vue'
 
 // 개발용: 확인 카드 상태별 모양 확인 (npm run dev 에서만 /dev/action-card, docs/10 8장).
 // 버튼은 실제 API 를 부르므로 목 카드에서는 ACTION_NOT_FOUND 안내가 뜨는 것이 정상
@@ -75,6 +76,12 @@ const CARDS: Card[] = [
 <template>
   <main class="page">
     <h1>확인 카드 (개발용)</h1>
+    <div class="slot">
+      <code>StatusNote</code>
+      <StatusNote kind="error">요청을 처리하지 못했습니다. 잠시 후 다시 시도하세요.</StatusNote>
+      <StatusNote kind="loading">불러오는 중…</StatusNote>
+      <StatusNote kind="empty">아직 알림이 없습니다.</StatusNote>
+    </div>
     <div v-for="c in CARDS" :key="c.actionId" class="slot">
       <code>{{ c.status }}</code>
       <ActionCard :card="c" />

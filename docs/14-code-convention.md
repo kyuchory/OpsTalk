@@ -412,6 +412,7 @@ class OrderTest {
 | 스타일 | `<style scoped>`. 전역 스타일은 `src/styles/`에만 |
 | 색·글자 크기·둥글기·간격 | hex·rem 을 직접 쓰지 않고 [`styles/tokens.css`](../frontend/src/styles/tokens.css) 변수(`var(--color-text-muted)`, `var(--text-sm)`, `var(--space-3)`)를 씀. 글자 색은 대비 4.5:1 이상, 입력칸 테두리는 3:1 이상 |
 | 아이콘 | 글자 기호(✓ ✕ ⚠) 대신 `components/common/AppIcon.vue` SVG. 꾸밈용은 `aria-hidden` |
+| 상태 표시 | 오류·불러오는 중·빈 목록은 `components/common/StatusNote.vue` (`kind="error"` 는 `role=alert`). 색만으로 뜻을 전하지 않고 아이콘이나 글자를 함께 둠 |
 | 이름 | 변수·함수 camelCase, 컴포넌트 PascalCase, 상수 UPPER_SNAKE_CASE, 이벤트 핸들러 `on{동작}` (`onConfirm`) |
 | 화면 문구 | 한국어. 서버 에러는 응답의 `message`를 그대로 보여 줌 |
 
